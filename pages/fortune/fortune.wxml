@@ -1,0 +1,67 @@
+<view class="page">
+  <navigation-bar title="今日运程" color="#2E2937" background="transparent" back="{{false}}" animated="{{false}}"></navigation-bar>
+
+  <shake-detector
+    enabled="{{shakeEnabled}}"
+    bind:shake="onShake"
+    bind:burst="onBurst"
+    bind:unavailable="onShakeUnavailable"
+  ></shake-detector>
+
+  <view class="page__body fortune">
+    <view class="head">
+      <text class="head__date num">{{dateText}}</text>
+      <text class="head__sub">每日一签 · 0 点重置</text>
+    </view>
+
+    <view class="stage">
+      <view class="tube {{stage === 1 ? 'tube--shake' : ''}} {{drawn ? 'tube--lit' : ''}}">
+        <view class="tube__sticks">
+          <view
+            class="tube__stick"
+            wx:for="{{tubeSticks}}"
+            wx:key="id"
+            style="transform: rotate({{item.rot}}deg) translateY({{item.y}}rpx)"
+          ></view>
+        </view>
+        <view class="tube__body">
+          <view class="tube__band"></view>
+          <text class="tube__glyph serif">签</text>
+        </view>
+      </view>
+
+      <view class="flying {{stage === 2 ? 'flying--on' : ''}}">
+        <view class="flying__stick"></view>
+        <view class="flying__tip"></view>
+      </view>
+
+      <view class="glow"></view>
+    </view>
+
+    <view class="panel">
+      <view class="panel__slip" wx:if="{{drawn && slip}}">
+        <text class="panel__level" style="color: {{slip.levelColor}}">{{slip.levelName}}</text>
+        <text class="panel__title serif">{{slip.title}}</text>
+        <text class="panel__no num">{{slip.noText}} · {{slip.keyword}}</text>
+      </view>
+
+      <text class="panel__hint">{{hint}}</text>
+
+      <view
+        class="btn-primary panel__btn {{drawing || loading ? 'btn-primary--disabled' : ''}}"
+        bindtap="onPrimary"
+        hover-class="{{drawing || loading ? '' : 'press'}}"
+        aria-role="button"
+        aria-label="{{buttonText}}"
+      >
+        <text class="panel__btn-text">{{loading ? '正在请签…' : buttonText}}</text>
+      </view>
+
+      <view class="panel__skip" wx:if="{{drawing}}" bindtap="onSkip" hover-class="press">
+        <text class="panel__skip-text">跳过动画</text>
+      </view>
+
+      <text class="disclaimer">签文为传统文化娱乐内容，不构成任何建议</text>
+    </view>
+  </view>
+</view>

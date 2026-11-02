@@ -1,0 +1,79 @@
+/*
+ * Skyline 下 root-portal 会把节点挂到小程序根节点，脱离 page 节点树，
+ * page 上定义的设计 token / color / font-family 都不会继承下来，
+ * 因此在 portal 根上重建一份最小 token（与 app.wxss 的 page 保持一致）。
+ */
+.ro-root {
+  --accent-1: #cf4f3b;
+  --accent-ink: #b8422e;
+  --ink-1: #2e2937;
+  --ink-2: #5e5768;
+  --ink-3: #746d7c;
+  --gold-1: #bf8a42;
+  --line-gold: 1px solid rgba(191, 138, 66, 0.24);
+
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* 自绘 tabBar 在 Skyline 下是独立原生层，始终盖在页面上，垫高让出悬浮胶囊 */
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+  color: var(--ink-1);
+  font-family: -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', sans-serif;
+}
+
+.ro-mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(46, 41, 55, 0.22);
+}
+
+/* 弹层：3 处玻璃之一。不透明度保持 ≥0.9，保证文字在任何背景上都可读 */
+.ro-panel {
+  position: relative;
+  border-top-left-radius: 40rpx;
+  border-top-right-radius: 40rpx;
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.9) 100%);
+  padding: 16rpx 40rpx 40rpx;
+  box-shadow: 0 -8rpx 24rpx rgba(60, 50, 70, 0.08);
+  animation: ro-up 300ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+@keyframes ro-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.ro-handle {
+  width: 64rpx;
+  height: 4rpx;
+  border-radius: 2rpx;
+  background: rgba(60, 50, 70, 0.12);
+  margin: 0 auto 16rpx;
+}
+
+.ro-title {
+  display: flex;
+  justify-content: center;
+  padding: 8rpx 0 0;
+}
+
+.ro-title-text {
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: var(--ink-1);
+}

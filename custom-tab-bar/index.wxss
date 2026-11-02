@@ -1,0 +1,86 @@
+/*
+ * 浮动玻璃胶囊 tabBar —— 3 处玻璃之一
+ * Skyline 适配：pointer-events: auto + position: absolute 缺一不可
+ * 高度约定：胶囊 100rpx + 离底 20rpx + safe-area，与 --tabbar-h(132rpx) 对齐
+ * 说明：tabBar 属系统级 UI，label 允许 20rpx 例外（内容层最小档为 22rpx）
+ */
+.tabbar {
+  position: absolute;
+  pointer-events: auto;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: calc(20rpx + env(safe-area-inset-bottom));
+  z-index: 900;
+  border-radius: 999rpx;
+  border: 1px solid rgba(60, 50, 70, 0.06);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.8) 100%);
+  box-shadow: 0 8rpx 24rpx rgba(60, 50, 70, 0.08);
+}
+
+.tabbar__line {
+  display: none;
+}
+
+.tabbar__inner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  height: 100rpx;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  height: 100rpx;
+  transition: transform 160ms cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.tab--press {
+  transform: scale(0.95);
+}
+
+/* 未选中：不加任何底衬，靠留白与字色区分 */
+.glyph-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 16rpx;
+  transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.glyph {
+  font-family: 'Songti SC', serif;
+  font-size: 22rpx;
+  color: #746d7c;
+  line-height: 1;
+  transition: color 180ms ease;
+}
+
+.label {
+  font-size: 20rpx;
+  color: #746d7c;
+  margin-top: 8rpx;
+  letter-spacing: 1rpx;
+  transition: color 180ms ease;
+}
+
+/* 选中：一块安静的实色珊瑚方印，不旋转、不加光晕 */
+.tab--active .glyph-box {
+  background: #c2472f;
+  transform: translateY(-2rpx);
+}
+
+.tab--active .glyph {
+  color: #ffffff;
+}
+
+.tab--active .label {
+  color: #b8422e;
+  font-weight: 600;
+}

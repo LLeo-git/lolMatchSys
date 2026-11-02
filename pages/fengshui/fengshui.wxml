@@ -1,0 +1,39 @@
+<view class="page">
+  <navigation-bar title="宅相" color="#2E2937" background="transparent" back="{{false}}" animated="{{false}}"></navigation-bar>
+
+  <view class="page__body fengshui">
+    <scroll-view class="scroll" scroll-y>
+      <view class="inner">
+        <view class="compass {{reduceMotion ? '' : 'compass--spin'}}">
+          <view class="compass__ring compass__ring--outer"></view>
+          <view class="compass__ring compass__ring--mid"></view>
+          <view class="compass__ticks">
+            <view class="tick" wx:for="{{ticks}}" wx:key="*this" style="transform: rotate({{item}}deg)"></view>
+          </view>
+          <view class="compass__core">
+            <text class="compass__glyph serif">☰</text>
+          </view>
+        </view>
+
+        <text class="title serif">宅相，还在画图</text>
+        <text class="subtitle">先看看家里的气口和走道</text>
+
+        <view class="list">
+          <view class="item" wx:for="{{previews}}" wx:key="key">
+            <text class="item__index num">0{{index + 1}}</text>
+            <view class="item__body">
+              <text class="item__title">{{item.title}}</text>
+              <text class="item__desc">{{item.desc}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="btn-ghost disabled" bindtap="onPreview" aria-role="button" aria-label="敬请期待">
+          <text class="disabled__text">还在赶工中</text>
+        </view>
+
+        <text class="disclaimer">传统文化娱乐内容，不构成任何建议；户型与坐向数据仅在本人设备与账号内使用</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

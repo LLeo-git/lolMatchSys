@@ -1,0 +1,331 @@
+/* 卦象结果页：白面细边卡 + 1px 时间轴
+ * 刻度：字号 56/40/32/28/22；间距 8/16/24/32/48/64；圆角 16/32/40/999 */
+
+.result {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.scroll {
+  flex: 1;
+  height: 100%;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  padding: 24rpx 40rpx 64rpx;
+}
+
+/* 三宫路径 */
+.path {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 32rpx 0 40rpx;
+}
+
+.badge {
+  width: 96rpx;
+  height: 112rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24rpx;
+  border: 1px solid rgba(60, 50, 70, 0.06);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.badge--final {
+  width: 112rpx;
+  height: 128rpx;
+  border-color: rgba(207, 79, 59, 0.14);
+  background: #ffffff;
+  box-shadow: 0 2rpx 12rpx rgba(60, 50, 70, 0.05);
+}
+
+.badge__glyph {
+  font-size: 32rpx;
+  color: var(--ink-2);
+}
+
+.badge--final .badge__glyph {
+  font-size: 40rpx;
+  color: var(--accent-1);
+}
+
+.badge__label {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-3);
+}
+
+.badge--final .badge__label {
+  color: var(--accent-ink);
+}
+
+.path__arrow {
+  width: 40rpx;
+  height: 1px;
+  margin: 0 16rpx;
+  background: rgba(60, 50, 70, 0.1);
+}
+
+/* 主断 */
+.verdict {
+  display: flex;
+  flex-direction: column;
+}
+
+.verdict__head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.verdict__name {
+  font-family: 'Songti SC', 'Noto Serif SC', serif;
+  font-size: 56rpx;
+  letter-spacing: 6rpx;
+  line-height: 1.4;
+  color: var(--ink-1);
+}
+
+.verdict__tag {
+  margin-left: 16rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  border: 1px solid rgba(60, 50, 70, 0.08);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.verdict__tag--gold {
+  color: var(--gold-2);
+  border-color: rgba(191, 138, 66, 0.24);
+}
+
+.verdict__tag--cyan {
+  color: var(--mint-1);
+  border-color: rgba(47, 156, 146, 0.22);
+}
+
+.verdict__tag--violet {
+  color: var(--lilac-1);
+  border-color: rgba(133, 112, 196, 0.22);
+}
+
+.verdict__image {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-2);
+}
+
+.verdict__divider {
+  margin: 32rpx 0;
+}
+
+.verdict__line {
+  font-size: 28rpx;
+  line-height: 1.9;
+  color: var(--ink-1);
+}
+
+/* 区块 */
+.section {
+  margin-top: 48rpx;
+}
+
+.section__title {
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: var(--ink-3);
+}
+
+/* 三宫时间轴 */
+.timeline {
+  margin-top: 24rpx;
+  padding: 32rpx 32rpx 8rpx;
+  border-radius: 32rpx;
+  border: 1px solid rgba(60, 50, 70, 0.05);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2rpx 12rpx rgba(60, 50, 70, 0.04);
+}
+
+.tl {
+  display: flex;
+  flex-direction: row;
+}
+
+.tl__axis {
+  width: 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tl__dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-top: 16rpx;
+  border-radius: 50%;
+  background: rgba(60, 50, 70, 0.18);
+}
+
+.tl__dot.is-final {
+  width: 12rpx;
+  height: 12rpx;
+  background: var(--accent-1);
+}
+
+.tl__line {
+  flex: 1;
+  width: 1px;
+  margin: 8rpx 0;
+  background: rgba(60, 50, 70, 0.08);
+}
+
+.tl__body {
+  flex: 1;
+  padding-bottom: 32rpx;
+}
+
+.tl__head {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+}
+
+.tl__label {
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-3);
+}
+
+.tl__name {
+  margin-left: 16rpx;
+  font-size: 32rpx;
+  color: var(--ink-1);
+}
+
+.tl__pos {
+  margin-left: 8rpx;
+  font-size: 22rpx;
+  color: var(--ink-3);
+}
+
+.tl__text {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+/* 四域矩阵 */
+.matrix {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 24rpx;
+}
+
+.cell {
+  width: 325rpx;
+  box-sizing: border-box;
+  margin-bottom: 20rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  border: 1px solid rgba(60, 50, 70, 0.05);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2rpx 12rpx rgba(60, 50, 70, 0.04);
+}
+
+.cell__name {
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--accent-ink);
+}
+
+.cell__text {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+
+/* 建议 */
+.advice {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  margin-top: 24rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  border: 1px solid rgba(207, 79, 59, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.advice__no {
+  width: 40rpx;
+  font-size: 22rpx;
+  color: var(--accent-ink);
+}
+
+.advice__text {
+  flex: 1;
+  font-size: 28rpx;
+  line-height: 1.8;
+  color: var(--ink-1);
+}
+
+/* 说明 */
+.meta {
+  display: flex;
+  flex-direction: column;
+  margin-top: 48rpx;
+  padding-top: 32rpx;
+  border-top: 1px solid rgba(60, 50, 70, 0.06);
+}
+
+.meta__line {
+  font-size: 22rpx;
+  line-height: 1.8;
+  color: var(--ink-3);
+}
+
+.meta__note {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--lilac-1);
+}
+
+/* 操作 */
+.actions {
+  display: flex;
+  flex-direction: row;
+  margin-top: 48rpx;
+}
+
+.actions__btn {
+  flex: 1;
+}
+
+.actions__btn + .actions__btn {
+  margin-left: 16rpx;
+}
+
+.result .disclaimer {
+  margin-top: 32rpx;
+}

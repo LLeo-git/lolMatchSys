@@ -1,0 +1,9 @@
+{
+  "name": "submitIncense",
+  "version": "1.0.0",
+  "description": "上香记录写入与累计炷数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

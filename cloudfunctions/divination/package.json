@@ -1,0 +1,10 @@
+{
+  "name": "divination",
+  "version": "1.0.0",
+  "description": "小六壬三宫起卦（时间 / 三数 / 随机）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "lunar-javascript": "^1.6.13"
+  }
+}

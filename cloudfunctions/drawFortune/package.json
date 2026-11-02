@@ -1,0 +1,9 @@
+{
+  "name": "drawFortune",
+  "version": "1.0.0",
+  "description": "每日一签：权重抽取 + 每人每日唯一",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

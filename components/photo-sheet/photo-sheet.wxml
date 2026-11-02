@@ -1,0 +1,63 @@
+<root-portal wx:if="{{visible}}">
+  <view class="ps-root">
+    <view class="ps-mask" bindtap="onMaskTap" catchtouchmove="noop"></view>
+
+    <view class="ps-sheet">
+      <view class="ps-head">
+        <text class="ps-title serif">供奉</text>
+        <view class="ps-close" bindtap="onClose" aria-role="button" aria-label="关闭">
+          <text class="ps-close-x">×</text>
+        </view>
+      </view>
+
+      <view class="ps-preview">
+        <image wx:if="{{previewUrl}}" class="ps-image" src="{{previewUrl}}" mode="{{fit === 'contain' ? 'aspectFit' : 'aspectFill'}}"></image>
+        <view wx:else class="ps-empty">
+          <text class="ps-empty-text">尚未供奉照片</text>
+          <text class="ps-empty-note">默认以香火红为背景</text>
+        </view>
+        <view class="ps-uploading" wx:if="{{uploading}}">
+          <view class="ps-spinner"></view>
+          <text class="ps-uploading-text">{{uploadingText}}</text>
+        </view>
+      </view>
+
+      <view class="ps-row">
+        <view class="ps-chip" bindtap="onToggleFit" hover-class="press">
+          <text class="ps-chip-text">{{fit === 'cover' ? '铺满画面' : '完整显示'}}</text>
+        </view>
+        <view class="ps-chip" bindtap="onRestore" hover-class="press">
+          <text class="ps-chip-text">恢复默认</text>
+        </view>
+      </view>
+
+      <view class="ps-adjust" wx:if="{{previewUrl}}">
+        <text class="ps-adjust-label">画面位置</text>
+        <slider
+          class="ps-slider"
+          min="0"
+          max="100"
+          value="{{focalPercent}}"
+          activeColor="#CF4F3B"
+          backgroundColor="rgba(60, 50, 70, 0.08)"
+          block-size="18"
+          bindchanging="onSlider"
+          bindchange="onSlider"
+        ></slider>
+      </view>
+
+      <view class="ps-actions">
+        <view class="ps-action" bindtap="onCamera" hover-class="press">
+          <text class="ps-action-glyph">摄</text>
+          <text class="ps-action-text">拍照</text>
+        </view>
+        <view class="ps-action ps-action--primary" bindtap="onAlbum" hover-class="press">
+          <text class="ps-action-glyph">相</text>
+          <text class="ps-action-text">从相册选择</text>
+        </view>
+      </view>
+
+      <text class="ps-note">照片仅自己可见；上传后需经内容安全校验</text>
+    </view>
+  </view>
+</root-portal>

@@ -1,0 +1,68 @@
+<view class="page">
+  <navigation-bar title="今日签文" color="#2E2937" background="transparent" back="{{true}}" animated="{{false}}"></navigation-bar>
+
+  <view class="page__body fr">
+    <scroll-view class="scroll" scroll-y>
+      <view class="inner" wx:if="{{ready}}">
+        <text class="date num">{{dateText}}{{isToday ? '' : ' · 往签'}}</text>
+
+        <view class="badge" style="border-color: {{slip.levelColor}}">
+          <text class="badge__text" style="color: {{slip.levelColor}}">{{slip.levelName}}</text>
+        </view>
+
+        <text class="no num">{{slip.noText}}</text>
+        <text class="title serif">{{slip.title}}</text>
+
+        <view class="verse">
+          <text class="verse__line serif" wx:for="{{verse}}" wx:key="*this">{{item}}</text>
+        </view>
+
+        <glass-card>
+          <text class="label">白话解读</text>
+          <text class="modern">{{slip.modern}}</text>
+          <view class="divider-gold modern__divider"></view>
+          <text class="label">今日提示</text>
+          <text class="advice">{{slip.advice}}</text>
+        </glass-card>
+
+        <view class="grid">
+          <view class="grid__cell">
+            <text class="grid__k">宜</text>
+            <text class="grid__v">{{good[0]}} · {{good[1]}}</text>
+          </view>
+          <view class="grid__cell">
+            <text class="grid__k">忌</text>
+            <text class="grid__v">{{bad[0]}} · {{bad[1]}}</text>
+          </view>
+          <view class="grid__cell">
+            <text class="grid__k">幸运色</text>
+            <text class="grid__v">{{color}}</text>
+          </view>
+          <view class="grid__cell">
+            <text class="grid__k">幸运方位</text>
+            <text class="grid__v">{{direction}}</text>
+          </view>
+        </view>
+
+        <view class="actions">
+          <view class="btn-ghost actions__btn" bindtap="onShare" hover-class="press">分享这支签</view>
+          <view class="btn-primary actions__btn" bindtap="onIncense" hover-class="press">去上柱香</view>
+        </view>
+
+        <text class="disclaimer">签文为传统文化娱乐内容，不构成任何建议</text>
+      </view>
+
+      <view class="state" wx:elif="{{error}}">
+        <text class="state__glyph serif">签</text>
+        <text class="state__title">签文还没请出来</text>
+        <text class="state__desc">网络有点卡，再试一次吧</text>
+        <view class="btn-ghost state__btn" bindtap="onRetry" hover-class="press">重新请签</view>
+      </view>
+
+      <view class="state" wx:else>
+        <text class="state__glyph serif">签</text>
+        <text class="state__title">正在请签…</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

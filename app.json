@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/incense/incense",
+    "pages/divination/divination",
+    "pages/divination-result/divination-result",
+    "pages/fortune/fortune",
+    "pages/fortune-result/fortune-result",
+    "pages/fengshui/fengshui"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom",
+    "backgroundColor": "#FAF8FA",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8A8494",
+    "selectedColor": "#CF4F3B",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/incense/incense",
+        "text": "上香"
+      },
+      {
+        "pagePath": "pages/divination/divination",
+        "text": "算卦"
+      },
+      {
+        "pagePath": "pages/fortune/fortune",
+        "text": "运程"
+      },
+      {
+        "pagePath": "pages/fengshui/fengshui",
+        "text": "风水"
+      }
+    ]
+  },
+  "style": "v2",
+  "renderer": "skyline",
+  "rendererOptions": {
+    "skyline": {
+      "defaultDisplayBlock": true,
+      "defaultContentBox": true,
+      "tagNameStyleIsolation": "legacy",
+      "disableABTest": true,
+      "sdkVersionBegin": "3.0.0",
+      "sdkVersionEnd": "15.255.255"
+    }
+  },
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

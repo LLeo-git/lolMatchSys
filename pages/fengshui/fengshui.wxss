@@ -1,0 +1,183 @@
+/* 宅相页：极淡刻度罗盘 + 白面预告卡
+ * 刻度：字号 56/40/32/28/22；间距 8/16/24/32/48/64；圆角 16/32/40/999 */
+
+.fengshui {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scroll {
+  flex: 1;
+  height: 100%;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32rpx 40rpx 48rpx;
+}
+
+/* 罗盘：三层细环 + 旋转刻度，不做渐变填充 */
+.compass {
+  position: relative;
+  width: 520rpx;
+  height: 520rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compass--spin .compass__ticks {
+  animation: compass-spin 24s linear infinite;
+}
+
+@keyframes compass-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.compass__ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(60, 50, 70, 0.08);
+}
+
+.compass__ring--outer {
+  left: 0;
+  top: 0;
+  width: 520rpx;
+  height: 520rpx;
+  border-style: dashed;
+  border-color: rgba(60, 50, 70, 0.1);
+}
+
+.compass__ring--mid {
+  left: 70rpx;
+  top: 70rpx;
+  width: 380rpx;
+  height: 380rpx;
+  border-color: rgba(60, 50, 70, 0.06);
+}
+
+.compass__ticks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 520rpx;
+  height: 520rpx;
+}
+
+.tick {
+  position: absolute;
+  left: 50%;
+  top: 8rpx;
+  width: 1px;
+  height: 16rpx;
+  margin-left: -0.5px;
+  background: rgba(60, 50, 70, 0.18);
+  transform-origin: 50% 252rpx;
+}
+
+.compass__core {
+  position: relative;
+  width: 208rpx;
+  height: 208rpx;
+  border-radius: 50%;
+  border: 1px solid rgba(60, 50, 70, 0.05);
+  background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(60, 50, 70, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compass__glyph {
+  font-family: 'Songti SC', 'Noto Serif SC', serif;
+  font-size: 56rpx;
+  color: var(--accent-1);
+}
+
+.title {
+  margin-top: 48rpx;
+  font-family: 'Songti SC', 'Noto Serif SC', serif;
+  font-size: 40rpx;
+  letter-spacing: 4rpx;
+  color: var(--ink-1);
+}
+
+.subtitle {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-3);
+}
+
+/* 预告列表 */
+.list {
+  width: 100%;
+  margin-top: 48rpx;
+}
+
+.item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  margin-bottom: 20rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  border: 1px solid rgba(60, 50, 70, 0.05);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2rpx 12rpx rgba(60, 50, 70, 0.04);
+}
+
+.item__index {
+  width: 48rpx;
+  font-size: 22rpx;
+  color: var(--accent-ink);
+}
+
+.item__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.item__title {
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--ink-1);
+}
+
+.item__desc {
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  line-height: 1.8;
+  color: var(--ink-3);
+}
+
+/* 禁用按钮：灰面灰字，无渐变 */
+.disabled {
+  width: 100%;
+  margin-top: 32rpx;
+  border-color: rgba(60, 50, 70, 0.06);
+  background: rgba(60, 50, 70, 0.03);
+  color: var(--ink-3);
+  box-shadow: none;
+}
+
+.disabled__text {
+  font-size: 28rpx;
+  letter-spacing: 2rpx;
+  color: var(--ink-3);
+}
+
+.fengshui .disclaimer {
+  margin-top: 32rpx;
+}

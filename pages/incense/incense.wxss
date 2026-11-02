@@ -1,0 +1,381 @@
+/* 上香页：近白底 + 白瓷香炉 + 细进度条
+ * 刻度：字号 56/40/32/28/22；间距 8/16/24/32/48/64；圆角 16/32/40/999 */
+
+navigation-bar {
+  position: relative;
+  z-index: 3;
+}
+
+.bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 10%, rgba(207, 79, 59, 0.07) 0%, rgba(207, 79, 59, 0.02) 24%, rgba(207, 79, 59, 0) 48%),
+    linear-gradient(180deg, #fcfafb 0%, #faf8fa 100%);
+  overflow: hidden;
+}
+
+.bg__img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 有照片时压一层白纱，保证香与文字始终清晰 */
+.bg__veil {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(253, 251, 252, 0.74) 0%,
+    rgba(252, 249, 250, 0.48) 34%,
+    rgba(252, 250, 251, 0.9) 76%,
+    #faf8fa 100%
+  );
+}
+
+/* 供奉入口：白底细边胶囊 */
+.offer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56rpx;
+  padding: 0 24rpx;
+  margin-right: 8rpx;
+  border-radius: 999rpx;
+  border: 1px solid rgba(60, 50, 70, 0.08);
+  background: rgba(255, 255, 255, 0.7);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+}
+
+.offer__text {
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-2);
+}
+
+.incense {
+  display: flex;
+  flex-direction: column;
+  padding-left: 40rpx;
+  padding-right: 40rpx;
+}
+
+.meta {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16rpx 0 0;
+}
+
+.meta__date {
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-3);
+}
+
+.meta__count {
+  font-size: 22rpx;
+  color: var(--ink-3);
+}
+
+.meta__num {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+/* 香炉与香 */
+.altar {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 16rpx;
+}
+
+.sticks {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sticks incense-stick {
+  margin: 0 20rpx;
+}
+
+.censer {
+  position: relative;
+  width: 300rpx;
+  height: 128rpx;
+  margin-top: -10rpx;
+}
+
+.censer__rim {
+  position: absolute;
+  left: 8rpx;
+  right: 8rpx;
+  top: 0;
+  height: 24rpx;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f8f0ec 0%, #eddbd3 100%);
+}
+
+.censer__bowl {
+  position: absolute;
+  left: 26rpx;
+  right: 26rpx;
+  top: 12rpx;
+  height: 76rpx;
+  border-radius: 12rpx 12rpx 50% 50%;
+  background: linear-gradient(180deg, #ffffff 0%, #fdf7f4 100%);
+  border: 1px solid rgba(60, 50, 70, 0.06);
+  border-top: none;
+  box-shadow: 0 8rpx 24rpx rgba(60, 50, 70, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.censer__glyph {
+  font-size: 22rpx;
+  letter-spacing: 4rpx;
+  color: rgba(110, 102, 118, 0.85);
+}
+
+.censer__leg {
+  position: absolute;
+  bottom: 0;
+  width: 12rpx;
+  height: 40rpx;
+  border-radius: 8rpx;
+  background: linear-gradient(180deg, #f2e3dd 0%, #e5cfc6 100%);
+}
+
+.censer__leg--left {
+  left: 62rpx;
+  transform: rotate(6deg);
+}
+
+.censer__leg--right {
+  right: 62rpx;
+  transform: rotate(-6deg);
+}
+
+.censer__leg--center {
+  left: 50%;
+  margin-left: -6rpx;
+  height: 34rpx;
+}
+
+.censer__halo {
+  position: absolute;
+  left: -80rpx;
+  right: -80rpx;
+  top: -120rpx;
+  bottom: -40rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, rgba(207, 79, 59, 0.1) 0%, rgba(207, 79, 59, 0) 62%);
+  animation: halo-rise 900ms ease-out both;
+}
+
+@keyframes halo-rise {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 完成粒子 */
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 40rpx;
+  width: 0;
+  height: 0;
+  z-index: 6;
+}
+
+.particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.particle__dot {
+  position: absolute;
+  left: -4rpx;
+  top: -4rpx;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #e8806b;
+  animation: particle-fly 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes particle-fly {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-160rpx) scale(1);
+  }
+}
+
+/* HUD */
+.hud {
+  flex: none;
+  padding: 16rpx 0 24rpx;
+}
+
+.hud__row {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.hud__pct {
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--ink-1);
+}
+
+.hud__hint {
+  font-size: 22rpx;
+  color: var(--ink-3);
+}
+
+.hud__hint--boost {
+  color: var(--mint-1);
+}
+
+/* 细进度条：4rpx 取代原来的 12rpx，是「精致感」的主要来源之一 */
+.progress {
+  height: 4rpx;
+  border-radius: 2rpx;
+  background: rgba(60, 50, 70, 0.07);
+  overflow: hidden;
+}
+
+.progress__fill {
+  width: 100%;
+  height: 4rpx;
+  border-radius: 2rpx;
+  background: var(--accent-1);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 120ms linear;
+}
+
+.progress__fill--boost {
+  background: var(--mint-1);
+}
+
+.hud__actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  margin-top: 32rpx;
+}
+
+.tap-boost {
+  height: 80rpx;
+  padding: 0 40rpx;
+  border-radius: 999rpx;
+  border: 1px solid rgba(60, 50, 70, 0.08);
+  background: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms cubic-bezier(0.22, 1.2, 0.36, 1), opacity 140ms ease;
+}
+
+.tap-boost__text {
+  font-size: 28rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-2);
+}
+
+/* 完成结果卡（渲染在 root-portal 内，var 带字面量兜底） */
+.done {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24rpx 0 8rpx;
+}
+
+.done__halo {
+  position: absolute;
+  left: 50%;
+  top: -40rpx;
+  width: 280rpx;
+  height: 280rpx;
+  margin-left: -140rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(207, 79, 59, 0.1) 0%, rgba(207, 79, 59, 0) 66%);
+  pointer-events: none;
+}
+
+.done__title {
+  font-size: 40rpx;
+  letter-spacing: 2rpx;
+  color: var(--ink-1, #2e2937);
+}
+
+.done__sub {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  letter-spacing: 1rpx;
+  color: var(--ink-2, #5e5768);
+}
+
+.done__stat {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--ink-3, #746d7c);
+}
+
+.done__actions {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  margin-top: 32rpx;
+}
+
+.done__btn {
+  flex: 1;
+}
+
+.done__btn + .done__btn {
+  margin-left: 16rpx;
+}
+
+.done .disclaimer {
+  margin-top: 24rpx;
+}

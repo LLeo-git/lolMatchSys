@@ -1,0 +1,97 @@
+<view class="page">
+  <navigation-bar title="算卦" color="#2E2937" background="transparent" back="{{false}}" animated="{{false}}"></navigation-bar>
+
+  <view class="page__body divination">
+    <scroll-view class="scroll" scroll-y enhanced="{{false}}">
+      <view class="inner">
+        <view class="head">
+          <text class="title-lg serif">小六壬</text>
+          <text class="head__sub">始 · 中 · 末，三步定象</text>
+        </view>
+
+        <view class="segment">
+          <view
+            wx:for="{{methods}}"
+            wx:key="key"
+            class="segment__item {{method === item.key ? 'is-on' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onSwitchMethod"
+            hover-class="press"
+            aria-role="tab"
+            aria-label="{{item.name}}"
+          >
+            <text class="segment__text">{{item.name}}</text>
+            <view class="segment__bar" wx:if="{{method === item.key}}"></view>
+          </view>
+        </view>
+
+        <glass-card>
+          <view class="readout">
+            <text class="readout__label">这次取数</text>
+            <text class="readout__value num">{{lunarText}}</text>
+            <text class="readout__desc">{{methodDesc}}</text>
+          </view>
+
+          <view class="numbers" wx:if="{{method === 'number'}}">
+            <input
+              wx:for="{{numbers}}"
+              class="num-input num"
+              type="number"
+              maxlength="2"
+              value="{{item}}"
+              data-index="{{index}}"
+              bindinput="onNumberInput"
+              placeholder="—"
+              placeholder-class="num-input__ph"
+            />
+            <text class="numbers__hint">1-99 的整数 · 不足两位按原数计</text>
+          </view>
+        </glass-card>
+
+        <glass-card>
+          <view class="question-head">
+            <text class="label">想问点什么（选填）</text>
+            <text class="counter num">{{questionLen}}/30</text>
+          </view>
+          <input
+            class="question"
+            maxlength="30"
+            value="{{question}}"
+            bindinput="onQuestionInput"
+            placeholder="写下你想问的事…"
+            placeholder-class="question__ph"
+            cursor-spacing="24"
+          />
+        </glass-card>
+
+        <view class="hex">
+          <view class="hex__node {{hexLit[0] ? 'is-lit' : ''}}">
+            <text class="hex__glyph serif">始</text>
+          </view>
+          <view class="hex__line {{hexLit[0] ? 'is-lit' : ''}}"></view>
+          <view class="hex__node {{hexLit[1] ? 'is-lit' : ''}}">
+            <text class="hex__glyph serif">中</text>
+          </view>
+          <view class="hex__line {{hexLit[1] ? 'is-lit' : ''}}"></view>
+          <view class="hex__node hex__node--final {{hexLit[2] ? 'is-lit' : ''}}">
+            <text class="hex__glyph serif">末</text>
+          </view>
+        </view>
+
+        <view class="cta">
+          <view
+            class="btn-primary {{casting || !canCast ? 'btn-primary--disabled' : ''}}"
+            bindtap="onCast"
+            hover-class="{{casting || !canCast ? '' : 'press'}}"
+            aria-role="button"
+            aria-label="起卦"
+          >
+            <text class="cta__text">{{casting ? '起卦中…' : '起一卦'}}</text>
+          </view>
+        </view>
+
+        <text class="disclaimer">传统文化娱乐内容，不构成任何建议，请理性看待</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

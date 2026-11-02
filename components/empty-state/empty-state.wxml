@@ -1,0 +1,10 @@
+<view class="es">
+  <view class="es-ring">
+    <text class="es-glyph serif">{{glyph}}</text>
+  </view>
+  <text class="es-title" wx:if="{{title}}">{{title}}</text>
+  <text class="es-desc" wx:if="{{desc}}">{{desc}}</text>
+  <view class="es-action" wx:if="{{actionText}}" bindtap="onAction" hover-class="press" aria-role="button" aria-label="{{actionText}}">
+    <text class="es-action-text">{{actionText}}</text>
+  </view>
+</view>
