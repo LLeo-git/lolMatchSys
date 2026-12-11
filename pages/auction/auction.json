@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "选手拍卖",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index",
+    "state-view": "/components/state-view/index",
+    "player-sheet": "/components/player-sheet/index"
+  }
+}

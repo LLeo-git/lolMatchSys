@@ -1,0 +1,230 @@
+<view class="page home-page">
+  <nav-bar title="社区赛事" />
+  <state-view
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{empty}}"
+    emptyText="暂无公开赛事"
+    emptyCopy="管理员公开赛事后，这里会显示当前赛事、近期赛程与小组积分。"
+    bindretry="loadPortal"
+  >
+    <view wx:if="{{tournamentOptions.length > 1}}" class="home-hero">
+      <scroll-view scroll-x class="home-switcher" show-scrollbar="{{false}}">
+        <view class="home-tabs">
+          <view
+            wx:for="{{tournamentOptions}}"
+            wx:key="id"
+            class="home-tab {{activeTournamentId === item.id ? 'active' : ''}}"
+            hover-class="home-tab-hover"
+            data-id="{{item.id}}"
+            bindtap="selectTournament"
+          >{{item.name}}</view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <swiper
+      class="home-swiper {{tournamentOptions.length > 1 ? 'overlap' : ''}}"
+      style="height: {{cardHeight}}rpx"
+      current="{{activeCardIndex}}"
+      duration="260"
+      previous-margin="12px"
+      next-margin="12px"
+      bindchange="onCardChange"
+    >
+      <swiper-item wx:for="{{cards}}" wx:key="id">
+        <view class="home-card" hover-class="home-card-hover" data-id="{{item.id}}" bindtap="openCard">
+          <view class="switch-bar {{switching ? 'on' : ''}}"></view>
+          <view wx:if="{{item.ready}}" class="card-body">
+            <view class="card-top">
+              <text class="card-kicker">{{item.eyebrow}}</text>
+              <text wx:if="{{item.editionText}}" class="card-edition">{{item.editionText}}</text>
+            </view>
+
+            <view class="card-title">{{item.name}}</view>
+
+            <view class="card-status">
+              <view class="status-pill {{item.statusKey}}">
+                <view class="status-dot"></view>
+                <text>{{item.statusText}}</text>
+              </view>
+              <text wx:if="{{item.deadlineText}}" class="status-deadline">{{item.deadlineText}}</text>
+            </view>
+
+            <view class="card-meta">
+              <view class="meta-item">
+                <text class="meta-num">{{item.teamText}}</text>
+                <text>支战队</text>
+              </view>
+              <text class="meta-sep">·</text>
+              <view class="meta-item">
+                <text>报名</text>
+                <text class="meta-num">{{item.regText}}</text>
+              </view>
+              <text class="meta-sep">·</text>
+              <view class="meta-item">
+                <text>对局</text>
+                <text class="meta-num">{{item.matchText}}</text>
+              </view>
+            </view>
+
+            <view class="card-prog">
+              <view class="prog-head">
+                <text class="prog-label">赛程进度</text>
+                <text class="prog-count">{{item.stageNo}}/{{item.stageCount}}</text>
+              </view>
+              <view class="prog-track">
+                <view
+                  wx:for="{{item.parts}}"
+                  wx:for-item="part"
+                  wx:key="key"
+                  class="prog-seg {{part.state}}"
+                ></view>
+              </view>
+              <view class="prog-labels">
+                <text
+                  wx:for="{{item.parts}}"
+                  wx:for-item="part"
+                  wx:key="key"
+                  class="prog-name {{part.state}}"
+                >{{part.label}}</text>
+              </view>
+            </view>
+
+            <view class="card-foot">
+              <block wx:if="{{item.nextText}}">
+                <text class="foot-label">下一场</text>
+                <text class="foot-teams">{{item.nextText}}</text>
+                <text class="foot-time">{{item.id === activeTournamentId ? countdown : item.nextTime}}</text>
+              </block>
+              <block wx:else>
+                <text class="foot-empty">赛程待安排</text>
+                <text class="foot-more">查看详情 ›</text>
+              </block>
+            </view>
+          </view>
+          <view wx:else class="card-skeleton">赛事数据加载中…</view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <view class="home-hub">
+      <view wx:if="{{communityStats.length}}" class="hub-block">
+        <section-header title="全站累计"></section-header>
+        <view class="total-grid">
+          <view wx:for="{{communityStats}}" wx:key="label" class="total-item">
+            <view class="total-value num">{{item.value}}<text class="total-suffix">{{item.suffix}}</text></view>
+            <text class="total-label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{leaders.length}}" class="hub-block">
+        <section-header title="{{hubTitle}}" moreText="选手榜" bindmore="openPlayers"></section-header>
+        <view class="lead-grid">
+          <view
+            wx:for="{{leaders}}"
+            wx:key="key"
+            class="lead-card"
+            hover-class="lead-card-hover"
+            data-id="{{item.id}}"
+            bindtap="openPlayer"
+          >
+            <view class="lead-top">
+              <text class="lead-label">{{item.label}}</text>
+              <text class="lead-unit">{{item.unit}}</text>
+            </view>
+            <view class="lead-value num">{{item.value}}</view>
+            <view class="lead-holder">
+              <image wx:if="{{item.avatarUrl}}" class="lead-ava" src="{{item.avatarUrl}}" mode="aspectFill" />
+              <view wx:else class="lead-ava lead-ava-text">{{item.avatarText}}</view>
+              <text class="lead-name">{{item.nickname}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{playerWall.length}}" class="hub-block">
+        <section-header title="选手胜率榜" moreText="全部选手" bindmore="openPlayers"></section-header>
+        <scroll-view scroll-x class="wall-scroll" show-scrollbar="{{false}}" enable-flex>
+          <view class="wall-track">
+            <view
+              wx:for="{{playerWall}}"
+              wx:key="id"
+              class="wall-card"
+              hover-class="wall-card-hover"
+              data-id="{{item.id}}"
+              bindtap="openPlayer"
+            >
+              <view class="wall-head">
+                <image wx:if="{{item.avatarUrl}}" class="wall-ava" src="{{item.avatarUrl}}" mode="aspectFill" />
+                <view wx:else class="wall-ava wall-ava-text">{{item.avatarText}}</view>
+                <view class="wall-id">
+                  <text class="wall-name">{{item.nickname}}</text>
+                  <text wx:if="{{item.gameId}}" class="wall-gid">{{item.gameId}}</text>
+                </view>
+              </view>
+
+              <view class="wall-rate">
+                <text class="wall-rate-value num">{{item.winRateText}}</text>
+                <text class="wall-rate-label">胜率</text>
+                <text class="wall-record">{{item.recordText}}</text>
+              </view>
+
+              <view class="wall-champs">
+                <text class="wall-champs-label">常用</text>
+                <view wx:for="{{item.champions}}" wx:for-item="champ" wx:key="key" class="wall-champ">
+                  <image wx:if="{{champ.icon}}" class="wall-champ-img" src="{{champ.icon}}" mode="aspectFill" />
+                  <view wx:else class="wall-champ-img wall-champ-fallback">{{champ.initial}}</view>
+                </view>
+                <text wx:if="{{!item.champions.length}}" class="wall-champ-empty">暂无英雄记录</text>
+              </view>
+
+              <view class="wall-foot">
+                <image wx:if="{{item.positionIcon}}" class="wall-pos-icon" src="{{item.positionIcon}}" mode="aspectFit" />
+                <text class="wall-pos">{{item.positionText}}</text>
+                <text class="wall-rank">{{item.rankText}}</text>
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <view id="home-standings" wx:if="{{standings}}">
+      <section-header title="小组积分" moreText="完整积分" bindmore="openTournament"></section-header>
+      <view class="panel standings-panel">
+        <view class="standings-head">
+          <view class="standings-title">{{standings.stageName}}</view>
+          <view wx:if="{{standingGroups.length > 1}}" class="group-chips">
+            <view
+              wx:for="{{standingGroups}}"
+              wx:key="groupId"
+              class="group-chip {{index === activeGroupIndex ? 'active' : ''}}"
+              hover-class="filter-chip-hover"
+              data-index="{{index}}"
+              bindtap="selectGroup"
+            >{{item.name}}</view>
+          </view>
+        </view>
+        <view class="st-row st-head">
+          <text class="st-rank">#</text>
+          <text class="st-team">战队</text>
+          <text class="st-games">小分</text>
+          <text class="st-pts">积分</text>
+        </view>
+        <view wx:for="{{standingRows}}" wx:key="teamId" class="st-row {{item.advance ? 'advance' : ''}}">
+          <text class="st-rank num">{{item.rank}}</text>
+          <view class="st-team">
+            <text class="st-name">{{item.teamName}}</text>
+            <text class="st-sub">{{item.wins}} 胜 {{item.losses}} 负</text>
+          </view>
+          <text class="st-games num">{{item.gameWins}} - {{item.gameLosses}}</text>
+          <text class="st-pts num">{{item.points}}</text>
+        </view>
+        <view wx:if="{{!standingRows.length}}" class="st-empty">暂无积分数据</view>
+        <view class="st-foot">{{standings.ruleText}}{{standings.advanceTopN ? ' · 前 ' + standings.advanceTopN + ' 晋级' : ''}}</view>
+      </view>
+    </view>
+  </state-view>
+</view>

@@ -1,0 +1,66 @@
+.players-page { padding: 0 0 208rpx; }
+
+/* —— 页头 —— */
+.players-head {
+  padding: 8rpx 32rpx 32rpx;
+  background:
+    radial-gradient(620rpx 420rpx at 88% -18%, rgba(var(--glow), 0.14), transparent 62%),
+    var(--world-800);
+  color: var(--on-world-1);
+}
+.players-title {
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.players-sub {
+  margin-top: 12rpx;
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+}
+.players-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  margin-top: 20rpx;
+}
+.players-total-num {
+  color: var(--acid);
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+}
+.players-total-unit {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+}
+
+/* —— 筛选 —— */
+.players-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20rpx;
+  padding: 24rpx 32rpx 0;
+}
+.players-chips { width: 100%; min-width: 0; overflow: hidden; }
+.players-chips-inner {
+  display: flex;
+  width: max-content;
+  gap: 16rpx;
+  padding: 4rpx 0;
+}
+.players-filter .search-bar { min-width: 0; }
+
+/* —— 列表 —— */
+.players-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding: 0 32rpx;
+}
+.players-more {
+  width: auto;
+  margin: 32rpx 32rpx 0;
+}

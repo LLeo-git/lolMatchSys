@@ -1,0 +1,98 @@
+.mcard {
+  padding: 26rpx;
+  border: 1rpx solid var(--line);
+  background: var(--card-bg);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.mcard-hover { background: rgba(var(--g), 0.05); }
+
+.mcard-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.mcard-group {
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.mcard-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140rpx minmax(0, 1fr);
+  align-items: center;
+  gap: 16rpx;
+  margin: 22rpx 0 20rpx;
+}
+.mcard-side {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  min-width: 0;
+}
+.mcard-side.away { flex-direction: row-reverse; }
+
+.mcard-crest {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  color: #ffffff;
+  font-size: var(--fs-micro);
+  font-weight: 800;
+}
+.mcard-crest.c1 { background: #2F6FD0; }
+.mcard-crest.c2 { background: #C2453A; }
+.mcard-crest.c3 { background: #5B7A1E; }
+.mcard-crest.c4 { background: #8A5A2B; }
+.mcard-crest.c5 { background: #5B4B8A; }
+.mcard-crest.c6 { background: #3F6B4A; }
+
+.mcard-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mcard-name.lose {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.mcard-score {
+  color: var(--ink);
+  font-size: 36rpx;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+.mcard-score.vs {
+  color: var(--ink-3);
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.mcard-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+.mcard-time { min-width: 0; }
+.mcard-go { flex-shrink: 0; color: var(--acid); }

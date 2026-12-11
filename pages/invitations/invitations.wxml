@@ -1,0 +1,64 @@
+<view class="page invitations-page">
+  <nav-bar title="我的邀请" back />
+  <view class="iv-head">
+    <view class="iv-kicker">INVITATIONS</view>
+    <view class="iv-title">我的邀请</view>
+    <view class="iv-sub">处理发给自己的战队邀请</view>
+  </view>
+
+  <state-view loading="{{loading}}" error="{{error}}" bindretry="load">
+    <view wx:if="{{!loggedIn}}" class="panel iv-block iv-guest">
+      <view class="section-title">查看邀请需要登录</view>
+      <view class="muted iv-copy">登录后可查看并处理发给自己的战队邀请。</view>
+      <button class="primary-button" bindtap="goMe">去登录</button>
+    </view>
+
+    <block wx:else>
+      <view class="iv-filter">
+        <scroll-view scroll-x class="iv-chips" show-scrollbar="{{false}}">
+          <view class="iv-chips-inner">
+            <view
+              wx:for="{{statusOptions}}"
+              wx:key="value"
+              class="chip {{statusIndex === index ? 'active' : ''}}"
+              hover-class="chip-hover"
+              data-index="{{index}}"
+              bindtap="onStatusTap"
+            >{{item.label}}</view>
+          </view>
+        </scroll-view>
+        <button class="iv-teams-link" bindtap="openTeams">返回战队列表</button>
+      </view>
+
+      <view wx:if="{{!items.length}}" class="panel iv-block iv-empty">当前筛选下暂无邀请</view>
+      <view wx:else class="iv-list">
+        <view wx:for="{{items}}" wx:key="id" class="panel iv-card enter" style="--enter-delay: {{index < 8 ? index * 40 : 320}}ms">
+          <view class="iv-card-top">
+            <view class="iv-team">{{item.teamName}}</view>
+            <view class="status-tag {{item.statusType}}">{{item.statusLabel}}</view>
+          </view>
+          <view class="caption iv-tournament">{{item.tournamentName}}</view>
+          <view class="iv-lines">
+            <view class="iv-line">
+              <text class="iv-line-label">邀请位置</text>
+              <text class="iv-line-value">{{item.positionLabel}}</text>
+            </view>
+            <view class="iv-line">
+              <text class="iv-line-label">邀请人</text>
+              <text class="iv-line-value">{{item.inviter.nickname}} · {{item.inviter.gameId}}</text>
+            </view>
+            <view class="iv-line">
+              <text class="iv-line-label">邀请时间</text>
+              <text class="iv-line-value">{{item.createdAtText}}</text>
+            </view>
+          </view>
+          <view wx:if="{{item.status === 'pending'}}" class="iv-actions">
+            <button class="secondary-button iv-reject" data-id="{{item.id}}" data-decision="reject" disabled="{{actingId}}" bindtap="respond">拒绝</button>
+            <button class="primary-button iv-accept" data-id="{{item.id}}" data-decision="accept" loading="{{actingId === item.id}}" bindtap="respond">接受并加入</button>
+          </view>
+        </view>
+      </view>
+      <button wx:if="{{nextOffset !== null}}" class="secondary-button load-more iv-more" bindtap="loadMore">加载更多</button>
+    </block>
+  </state-view>
+</view>

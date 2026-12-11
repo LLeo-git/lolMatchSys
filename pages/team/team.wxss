@@ -1,0 +1,240 @@
+.team-page { padding: 0 0 48rpx; }
+
+/* —— 深色页头 —— */
+.tn-head {
+  padding: 8rpx 32rpx 28rpx;
+  background: var(--world-800);
+  color: var(--on-world-1);
+}
+.tn-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.tn-count {
+  color: var(--on-world-2);
+  font-size: var(--fs-sub);
+  line-height: 1.4;
+}
+.tn-title {
+  margin-top: 20rpx;
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.tn-invite-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72rpx;
+  min-height: 72rpx;
+  margin: 24rpx 0 0;
+  padding: 0 28rpx;
+  border-radius: var(--r-control);
+  background: rgba(var(--g), 0.07);
+  color: var(--on-world-1);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tn-block { margin: 24rpx 32rpx 0; }
+.tn-copy {
+  display: block;
+  margin-bottom: 24rpx;
+  line-height: 1.7;
+}
+.tn-action { margin-top: 24rpx; }
+.tn-label {
+  margin: 24rpx 0 12rpx;
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+
+.tn-input {
+  min-height: 88rpx;
+  padding: 0 24rpx;
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+  color: var(--ink-1);
+  font-size: var(--fs-body);
+  line-height: 88rpx;
+}
+.tn-input-placeholder { color: var(--ink-3); }
+
+.tn-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  min-height: 88rpx;
+  padding: 0 24rpx;
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+}
+.tn-picker-value {
+  min-width: 0;
+  color: var(--ink-1);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tn-picker.is-placeholder .tn-picker-value { color: var(--ink-3); }
+.tn-picker-action {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+.tn-selected {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--r-control);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+}
+.tn-status {
+  margin-top: 16rpx;
+  line-height: 1.6;
+}
+.tn-error { color: var(--loss); font-size: var(--fs-micro); }
+.tn-retry {
+  min-height: 64rpx;
+  margin-top: 12rpx;
+  line-height: 64rpx;
+  font-size: var(--fs-micro);
+}
+
+/* —— 指定位置：五路图标按钮 —— */
+.tn-pos-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12rpx;
+}
+.tn-pos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+  padding: 20rpx 4rpx 16rpx;
+  border: 2rpx solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+.tn-pos.active {
+  border-color: rgba(var(--glow), 0.55);
+  background: var(--acid-fill);
+  color: var(--on-acid);
+}
+.tn-pos-hover { background: var(--surface-2); }
+.tn-pos-icon {
+  width: 48rpx;
+  height: 48rpx;
+  flex-shrink: 0;
+}
+.tn-pos.active .tn-pos-icon { filter: none; }
+.tn-pos-label {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* —— 成员与邀请行 —— */
+.tn-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  min-height: 88rpx;
+  padding: 24rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+.tn-row:first-of-type { border-top: 0; }
+.tn-row-icon {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  padding: 8rpx;
+  box-sizing: border-box;
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+}
+.tn-row-main { flex: 1; min-width: 0; }
+.tn-row-title {
+  margin-bottom: 8rpx;
+  color: var(--ink-1);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tn-captain {
+  display: inline-block;
+  margin-left: 12rpx;
+  padding: 2rpx 12rpx;
+  border-radius: var(--r-pill);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.tn-text-danger {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 112rpx;
+  min-height: 72rpx;
+  margin: 0;
+  padding: 0 16rpx;
+  border-radius: var(--r-control);
+  background: rgba(194, 69, 58, 0.10);
+  color: var(--loss);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1;
+}
+.tn-text-danger[disabled] { opacity: 0.45; }
+
+.tn-danger {
+  border: 2rpx solid rgba(194, 69, 58, 0.35);
+}
+
+/* —— 成员按位置分组 —— */
+.tn-pos-rows { margin-top: 8rpx; }
+.tn-pos-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  padding: 24rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+.tn-pos-rows > .tn-pos-row:first-child { border-top: 0; }
+.tn-pos-row-main { flex: 1; min-width: 0; }
+.tn-pos-row-label {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+.tn-vacant {
+  margin-top: 8rpx;
+  color: var(--ink-3);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+.tn-member {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-top: 12rpx;
+}
+.tn-extra {
+  padding-top: 24rpx;
+  border-top: 1rpx solid var(--line);
+}

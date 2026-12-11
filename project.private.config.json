@@ -1,11 +1,11 @@
 {
   "libVersion": "3.17.5",
-  "projectname": "%E8%B5%9B%E5%8D%9A%E4%B8%8A%E9%A6%99",
+  "projectname": "miniprogram-1",
   "setting": {
     "urlCheck": true,
     "coverView": true,
     "lazyloadPlaceholderEnable": false,
-    "skylineRenderEnable": true,
+    "skylineRenderEnable": false,
     "preloadBackgroundData": false,
     "autoAudits": false,
     "showShadowRootInWxmlPanel": true,

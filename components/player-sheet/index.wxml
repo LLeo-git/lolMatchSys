@@ -1,0 +1,166 @@
+<view wx:if="{{loading}}" class="ps-state">
+  <view class="ps-dots"><view></view><view></view><view></view></view>
+  <text>正在读取选手数据</text>
+</view>
+
+<view wx:if="{{!loading && error}}" class="ps-state">
+  <text class="ps-state-text">{{error}}</text>
+  <view class="ps-retry" bindtap="retry">重试</view>
+</view>
+
+<view wx:if="{{!loading && !error}}" class="ps">
+  <view class="ps-head">
+    <image wx:if="{{avatarUrl}}" class="ps-ava" src="{{avatarUrl}}" mode="aspectFill" />
+    <view wx:if="{{!avatarUrl}}" class="ps-ava ps-ava-fallback">{{avatarText}}</view>
+    <view class="ps-who">
+      <view class="ps-name">{{profile.nickname}}</view>
+      <view class="ps-gid" bindtap="copyGameId">
+        <text class="ps-gid-text">{{profile.gameId || '未绑定游戏 ID'}}</text>
+        <text wx:if="{{profile.gameId}}" class="ps-gid-copy">复制</text>
+      </view>
+      <view class="ps-chips">
+        <view class="ps-chip">
+          <image wx:if="{{primaryPositionIcon}}" class="ps-chip-icon" src="{{primaryPositionIcon}}" mode="aspectFit" />
+          <text>{{primaryPositionLabel}}</text>
+        </view>
+        <view class="ps-chip">{{profile.currentRankLabel || '未定级'}}</view>
+        <view class="ps-chip">公开对局 {{summary.games}} 场</view>
+        <view wx:if="{{tournamentCount}}" class="ps-chip">参赛 {{tournamentCount}} 届</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{summary.games > 0}}" class="ps-card">
+    <view class="ps-card-hd">
+      <text class="ps-card-title">公开对局表现</text>
+      <text class="ps-card-extra">{{summary.games}} 场 · 全部已发布</text>
+    </view>
+    <view class="ps-core">
+      <view class="ps-core-col">
+        <view class="ps-lab">胜率</view>
+        <view class="ps-big ps-gold num">{{summary.winRateText}}</view>
+        <view class="ps-sub">{{summary.recordText}}</view>
+        <view class="ps-wl">
+          <view wx:for="{{segments}}" wx:key="key" class="ps-wl-seg {{item.type}}" style="flex: {{item.flex}};"></view>
+        </view>
+      </view>
+      <view class="ps-core-col">
+        <view class="ps-lab">KDA</view>
+        <view class="ps-big num">{{summary.kdaText}}</view>
+        <view class="ps-kda">
+          <view wx:for="{{summary.kdaParts}}" wx:key="key" class="ps-kda-item"><text class="num">{{item.value}}</text>{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="ps-grid6">
+      <view wx:for="{{grid}}" wx:key="key" class="ps-grid6-item">
+        <text class="ps-lab">{{item.label}}</text>
+        <text class="ps-grid6-value num">{{item.value}}</text>
+        <text class="ps-grid6-total">{{item.total}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{summary.games > 0 && radarImage}}" class="ps-card">
+    <view class="ps-card-hd">
+      <text class="ps-card-title">能力雷达</text>
+      <text class="ps-card-extra">{{radarCaption}}</text>
+    </view>
+    <image class="ps-radar" src="{{radarImage}}" mode="widthFix" />
+    <view wx:if="{{radarNote}}" class="ps-radar-note">
+      <text class="ps-strong">{{radarNote.strong}}</text>高于{{radarNote.peer}}中位，<text class="ps-strong">{{radarNote.weak}}</text>是短板。
+    </view>
+  </view>
+
+  <view wx:if="{{summary.games > 0 && pool.length}}" class="ps-card">
+    <view class="ps-card-hd">
+      <text class="ps-card-title">英雄池</text>
+      <text class="ps-card-extra">{{poolCaption}}</text>
+    </view>
+    <view class="ps-pool-grid">
+      <view wx:for="{{pool}}" wx:key="champion" class="ps-pool">
+        <image wx:if="{{item.icon}}" class="ps-pool-icon" src="{{item.icon}}" mode="aspectFill" />
+        <view wx:if="{{!item.icon}}" class="ps-pool-icon ps-pool-fallback">{{item.name}}</view>
+        <text class="ps-pool-name">{{item.name}}</text>
+        <text class="ps-pool-record">{{item.recordText}}</text>
+        <view class="ps-pool-bar"><view class="ps-pool-fill" style="width: {{item.winRate}}%;"></view></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{summary.games > 0}}" class="ps-card">
+    <view class="ps-card-hd">
+      <text class="ps-card-title">最近比赛</text>
+      <text class="ps-card-extra">显示 {{rows.length}} / 共 {{total}} 场</text>
+    </view>
+    <view class="ps-rows">
+      <view
+        wx:for="{{rows}}"
+        wx:key="gameId"
+        class="ps-row {{item.resultType === 'loss' ? 'is-loss' : ''}} {{expanded[item.gameId] ? 'is-open' : ''}}"
+        data-id="{{item.gameId}}"
+        bindtap="toggleRow"
+      >
+        <view class="ps-row-top">
+          <image
+            wx:if="{{item.championIcon}}"
+            class="ps-champ"
+            src="{{item.championIcon}}"
+            mode="aspectFill"
+            data-id="{{item.gameId}}"
+            binderror="handleChampionError"
+          />
+          <view wx:if="{{!item.championIcon}}" class="ps-champ ps-champ-fallback">{{item.championInitial}}</view>
+          <view class="ps-row-mid">
+            <view class="ps-row-title">
+              <text class="ps-row-name">{{item.champion}}</text>
+              <text class="ps-row-pos">{{item.positionLabel}}</text>
+            </view>
+            <view class="ps-row-sub">{{item.tournamentName}} · {{item.round}} · 第 {{item.gameNumber}} 局</view>
+          </view>
+          <view class="status-tag {{item.resultType}}">{{item.resultText}}</view>
+        </view>
+        <view class="ps-row-teams">
+          <text wx:if="{{item.sideText}}" class="ps-row-side">{{item.sideText}}</text>
+          <text class="ps-row-me">{{item.myTeam}}</text>
+          <text class="ps-row-score num">{{item.scoreText}}</text>
+          <text class="ps-row-op">{{item.opponent}}</text>
+        </view>
+        <view class="ps-row-stats">
+          <text class="ps-row-kda-lab">KDA</text>
+          <text class="ps-row-kda num">{{item.kdaText}}</text>
+          <view class="ps-row-toggle"><text>{{expanded[item.gameId] ? '收起' : '详情'}}</text></view>
+        </view>
+        <view wx:if="{{expanded[item.gameId]}}" class="ps-row-detail">
+          <view class="ps-row-lab">出装快照</view>
+          <view wx:if="{{item.itemIcons.length}}" class="ps-items">
+            <image
+              wx:for="{{item.itemIcons}}"
+              wx:for-item="gear"
+              wx:key="key"
+              class="ps-item-icon"
+              src="{{gear.icon}}"
+              mode="aspectFill"
+              data-id="{{item.gameId}}"
+              data-key="{{gear.key}}"
+              binderror="handleItemError"
+            />
+          </view>
+          <view wx:if="{{!item.itemIcons.length}}" class="ps-row-lab">这场没有解析出装备</view>
+          <view class="ps-detail-grid">
+            <view class="ps-detail-cell"><text>补刀</text><text class="ps-detail-value num">{{item.csText}}</text></view>
+            <view class="ps-detail-cell"><text>伤害</text><text class="ps-detail-value num">{{item.damageText}}</text></view>
+            <view class="ps-detail-cell"><text>金币</text><text class="ps-detail-value num">{{item.goldText}}</text></view>
+          </view>
+          <view class="ps-row-foot">发布于 {{item.publishedAtText}}</view>
+        </view>
+      </view>
+      <view wx:if="{{!rows.length}}" class="ps-rows-empty">暂无对局记录</view>
+    </view>
+  </view>
+
+  <view wx:if="{{!summary.games}}" class="ps-card ps-empty">
+    <text class="ps-empty-title">还没有公开对局</text>
+    <text class="ps-empty-copy">赛事方发布对局记录后，这里会显示他的出场与数据</text>
+  </view>
+</view>

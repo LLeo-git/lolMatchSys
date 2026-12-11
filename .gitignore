@@ -12,3 +12,7 @@ $RECYCLE.BIN/
 
 # Node.js
 node_modules/
+
+# 本地工具状态与设计过程产物
+.cloudbase/
+ui-design-runs/

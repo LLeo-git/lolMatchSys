@@ -1,0 +1,267 @@
+.registration-page { padding: 0 0 208rpx; }
+
+/* —— 页头 —— */
+.reg-head {
+  padding: 8rpx 32rpx 68rpx;
+  background:
+    radial-gradient(620rpx 420rpx at 88% -18%, rgba(var(--glow), 0.14), transparent 62%),
+    var(--world-800);
+  color: var(--on-world-1);
+}
+.reg-head-top {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.reg-deadline {
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+}
+.reg-title {
+  margin-top: 20rpx;
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.reg-switch {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding: 0 22rpx;
+  height: 80rpx;
+  border: 1rpx solid var(--line);
+  border-radius: var(--r-control);
+  background: rgba(var(--g), 0.05);
+}
+.reg-switch-label {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+}
+.reg-switch-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reg-switch-action {
+  flex-shrink: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+}
+
+/* —— 名额卡（叠入页头）—— */
+.reg-card {
+  position: relative;
+  z-index: 2;
+  margin: -52rpx 32rpx 0;
+  padding: 28rpx;
+  border: 1rpx solid var(--line);
+  background: var(--card-bg);
+  border-radius: var(--r-shell);
+  box-shadow: var(--shadow-card);
+}
+.reg-card-title {
+  margin-bottom: 20rpx;
+  color: var(--ink-1);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.reg-block { margin: 24rpx 32rpx 0; }
+.registration-copy {
+  margin-bottom: 24rpx;
+  font-size: var(--fs-sub);
+  line-height: 1.7;
+}
+
+/* —— 资料未完善：语义描边（.panel 已无描边）—— */
+.warning-panel {
+  border: 2rpx solid rgba(183, 122, 22, 0.35);
+  background: rgba(183, 122, 22, 0.06);
+  box-shadow: none;
+}
+
+/* —— 报名回执 —— */
+.receipt-panel.is-active {
+  border: 2rpx solid rgba(200, 155, 60, 0.45);
+}
+.receipt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+.receipt-head .section-title { margin-bottom: 0; }
+.receipt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20rpx;
+  margin-bottom: 24rpx;
+}
+.receipt-cell {
+  min-width: 0;
+  padding: 20rpx 22rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 20rpx;
+  background: rgba(var(--g), 0.035);
+}
+.receipt-label {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+.receipt-value {
+  margin-top: 6rpx;
+  color: var(--ink-1);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.reg-next { width: 100%; margin-top: 20rpx; }
+
+/* —— 五路位置选择 —— */
+.field-label {
+  margin-bottom: 16rpx;
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+.pos-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12rpx;
+}
+.pos-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+  padding: 20rpx 4rpx 16rpx;
+  border: 2rpx solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink-2);
+}
+.pos-btn.active {
+  border-color: rgba(var(--glow), 0.55);
+  background: var(--acid-fill);
+  color: var(--on-acid);
+}
+.pos-btn.full { border-color: rgba(183, 122, 22, 0.4); }
+.pos-btn.full.active {
+  border-color: rgba(var(--glow), 0.55);
+  background: var(--acid-fill);
+}
+.pos-btn-hover { background: var(--surface-2); }
+.pos-btn-icon {
+  width: 48rpx;
+  height: 48rpx;
+  flex-shrink: 0;
+}
+/* 选中态是亮酸绿底，图标保持深色字形 */
+.pos-btn.active .pos-btn-icon { filter: none; }
+.pos-btn-label {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.pos-btn-meta {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.2;
+}
+.pos-btn.active .pos-btn-meta { color: rgba(10, 13, 12, 0.62); }
+.pos-btn-full {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  padding: 0 8rpx;
+  height: 28rpx;
+  border-radius: var(--r-pill);
+  background: rgba(183, 122, 22, 0.14);
+  color: var(--warn);
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 28rpx;
+}
+.pos-btn.active .pos-btn-full {
+  background: rgba(10, 13, 12, 0.14);
+  color: var(--on-acid);
+}
+.position-hint { margin-top: 16rpx; }
+
+.substitute-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  margin: 24rpx 0;
+  padding: 20rpx 24rpx;
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+}
+.substitute-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+}
+.substitute-title {
+  color: var(--ink-1);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.substitute-sub {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+
+/* —— 名单筛选 —— */
+.reg-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20rpx;
+  padding: 0 32rpx;
+}
+.reg-chips { width: 100%; min-width: 0; overflow: hidden; }
+.reg-chips-inner {
+  display: flex;
+  width: max-content;
+  gap: 16rpx;
+  padding: 4rpx 0;
+}
+.reg-filter .search-bar { min-width: 0; }
+
+.reg-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16rpx;
+  margin-top: 20rpx;
+  padding: 0 32rpx;
+}
+.reg-empty {
+  margin-top: 20rpx;
+  color: var(--ink-3);
+  text-align: center;
+}
+.reg-more {
+  width: auto;
+  margin: 32rpx 32rpx 0;
+}

@@ -1,0 +1,56 @@
+<view class="page players-page">
+  <nav-bar title="选手" />
+  <view class="players-head">
+    <view class="players-title">选手</view>
+    <view class="players-sub">全部已注册选手及其公开对局，可按分路或游戏 ID 筛选</view>
+    <view wx:if="{{total}}" class="players-total">
+      <text class="players-total-num num">{{total}}</text>
+      <text class="players-total-unit">位选手</text>
+    </view>
+  </view>
+
+  <view class="players-filter">
+    <scroll-view scroll-x class="players-chips" show-scrollbar="{{false}}">
+      <view class="players-chips-inner">
+        <view
+          wx:for="{{positionOptions}}"
+          wx:key="value"
+          class="chip {{positionIndex === index ? 'active' : ''}}"
+          hover-class="chip-hover"
+          data-index="{{index}}"
+          bindtap="onPositionTap"
+        >
+          <image wx:if="{{item.icon}}" class="chip-icon" src="{{item.icon}}" mode="aspectFit" />
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="search-bar">
+      <input
+        class="search-input"
+        value="{{search}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+        bindconfirm="load"
+        maxlength="22"
+        placeholder="输入游戏名#编号"
+        placeholder-class="search-placeholder"
+      />
+      <button class="search-button" bindtap="load">查询</button>
+    </view>
+  </view>
+
+  <state-view
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{empty}}"
+    emptyText="暂无符合条件的选手"
+    emptyCopy="换个分路或清空搜索条件再试一次。"
+    bindretry="load"
+  >
+    <view class="players-list">
+      <player-row wx:for="{{rows}}" wx:key="id" item="{{item}}" style="--enter-delay: {{index < 8 ? index * 40 : 320}}ms" bindrowtap="openPlayer"></player-row>
+    </view>
+    <button wx:if="{{nextOffset !== null}}" class="secondary-button load-more players-more" loading="{{loadingMore}}" bindtap="loadMore">加载更多</button>
+  </state-view>
+</view>

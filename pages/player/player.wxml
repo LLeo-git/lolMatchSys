@@ -1,0 +1,263 @@
+<view class="page player-page">
+  <nav-bar title="选手详情" back />
+
+  <state-view loading="{{loading}}" error="{{error}}" bindretry="load">
+    <!-- ① 名片头：满版地形图 + 深青暗场，身份压在上面 -->
+    <view class="pl-band">
+      <image class="pl-band-art" src="/assets/match/rift.jpg" mode="aspectFill" />
+      <view class="pl-band-scrim"></view>
+      <view class="pl-who">
+        <image wx:if="{{avatarUrl}}" class="pl-ava" src="{{avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="pl-ava pl-ava-fallback">{{avatarText}}</view>
+        <view class="pl-nm">
+          <view class="pl-nickname">{{profile.nickname}}</view>
+          <view class="pl-gid" bindtap="copyGameId">
+            <text class="pl-gid-text">{{profile.gameId}}</text>
+            <text class="pl-gid-copy">复制</text>
+          </view>
+        </view>
+        <view class="pl-rank">
+          <text class="pl-rank-label">当前段位</text>
+          <text class="pl-rank-value">{{profile.currentRankLabel}}</text>
+        </view>
+      </view>
+      <view class="pl-chips">
+        <view class="pl-chip">
+          <image wx:if="{{primaryPositionIcon}}" class="pl-pill-icon" src="{{primaryPositionIcon}}" mode="aspectFit" />
+          <text>主位置 {{primaryPositionLabel}}</text>
+        </view>
+        <view class="pl-chip">公开对局 {{summary.games}} 场</view>
+        <view class="pl-chip">参赛 {{tournamentCount}} 届</view>
+      </view>
+    </view>
+
+    <!-- ② 白壳：压住名片头下缘 -->
+    <view class="pl-sheet">
+      <block wx:if="{{summary.games > 0}}">
+        <!-- ③ 公开对局表现 -->
+        <view class="pl-card">
+          <view class="pl-card-hd">
+            <text class="pl-card-title">公开对局表现</text>
+            <text class="pl-card-extra">{{summary.games}} 场 · 全部已发布</text>
+          </view>
+          <view class="pl-core">
+            <view class="pl-core-col">
+              <view class="pl-lab">胜率</view>
+              <view class="pl-big gold num">{{summary.winRateText}}</view>
+              <view class="pl-sub">{{summary.recordText}}</view>
+              <view class="pl-wl">
+                <view
+                  wx:for="{{segments}}"
+                  wx:key="key"
+                  class="pl-wl-seg {{item.type}}"
+                  style="flex: {{item.flex}}"
+                ></view>
+              </view>
+            </view>
+            <view class="pl-core-col">
+              <view class="pl-lab">KDA</view>
+              <view class="pl-big num">{{summary.kdaText}}</view>
+              <view class="pl-kda">
+                <view wx:for="{{summary.kdaParts}}" wx:key="key" class="pl-kda-item">
+                  <text class="num">{{item.value}}</text>{{item.label}}
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="pl-grid6">
+            <view wx:for="{{grid}}" wx:key="key" class="pl-grid6-item">
+              <text class="pl-lab">{{item.label}}</text>
+              <text class="pl-grid6-value num">{{item.value}}</text>
+              <text class="pl-grid6-total">{{item.total}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- ④ 能力雷达 -->
+        <view wx:if="{{radar}}" class="pl-card">
+          <view class="pl-card-hd">
+            <text class="pl-card-title">能力雷达</text>
+            <text class="pl-card-extra">{{radarCaption}}</text>
+          </view>
+          <view class="pl-radar-wrap">
+            <image wx:if="{{radarImage}}" class="pl-radar" src="{{radarImage}}" mode="widthFix" />
+          </view>
+          <view wx:if="{{radarNote}}" class="pl-radar-note">
+            <text class="pl-strong">{{radarNote.strong}}</text>高于{{radarNote.peer}}中位，<text class="pl-strong">{{radarNote.weak}}</text>是短板。
+          </view>
+          <view class="pl-radar-src">{{radarSource}}</view>
+        </view>
+
+        <!-- ⑤ 英雄池 -->
+        <view wx:if="{{pool.length}}" class="pl-card">
+          <view class="pl-card-hd">
+            <text class="pl-card-title">英雄池</text>
+            <text class="pl-card-extra">{{poolCaption}}</text>
+          </view>
+          <view class="pl-rail-wrap">
+            <scroll-view class="pl-rail" scroll-x enable-flex>
+              <view wx:for="{{pool}}" wx:key="champion" class="pl-pool">
+                <image wx:if="{{item.icon}}" class="pl-pool-icon" src="{{item.icon}}" mode="aspectFill" />
+                <view wx:else class="pl-pool-icon pl-pool-fallback">{{item.name}}</view>
+                <text class="pl-pool-name">{{item.name}}</text>
+                <text class="pl-pool-record">{{item.recordText}}</text>
+                <view class="pl-pool-bar">
+                  <view class="pl-pool-fill" style="width: {{item.winRate}}%"></view>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+        </view>
+
+        <!-- ⑥ 位置分布 -->
+        <view wx:if="{{positions.length}}" class="pl-card">
+          <view class="pl-card-hd">
+            <text class="pl-card-title">位置分布</text>
+            <text class="pl-card-extra">主位置 {{primaryPositionLabel}}</text>
+          </view>
+          <view class="pl-posbar">
+            <view
+              wx:for="{{positions}}"
+              wx:key="position"
+              class="pl-posbar-seg {{item.colorClass}}"
+              style="flex: {{item.games}}"
+            ></view>
+          </view>
+          <view class="pl-legend">
+            <view wx:for="{{positions}}" wx:key="position" class="pl-legend-item">
+              <view class="pl-legend-dot {{item.colorClass}}"></view>
+              <text>{{item.label}}</text>
+              <text class="pl-legend-count num">{{item.games}}</text>
+              <text>场</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- ⑦ 近期出场 -->
+        <view class="pl-card">
+          <view class="pl-card-hd">
+            <text class="pl-card-title">近期出场</text>
+            <text class="pl-card-extra">共 {{total}} 场</text>
+          </view>
+          <view class="pl-seg">
+            <view
+              class="pl-seg-item {{filter === 'all' ? 'on' : ''}}"
+              data-filter="all"
+              bindtap="setFilter"
+            >全部 {{filterCounts.all}}</view>
+            <view
+              class="pl-seg-item {{filter === 'win' ? 'on' : ''}}"
+              data-filter="win"
+              bindtap="setFilter"
+            >胜 {{filterCounts.win}}</view>
+            <view
+              class="pl-seg-item {{filter === 'lose' ? 'on' : ''}}"
+              data-filter="lose"
+              bindtap="setFilter"
+            >负 {{filterCounts.lose}}</view>
+          </view>
+          <view class="pl-rows">
+            <view
+              wx:for="{{rows}}"
+              wx:key="gameId"
+              class="pl-row {{item.resultType === 'loss' ? 'is-loss' : ''}} {{expanded[item.gameId] ? 'is-open' : ''}}"
+              data-id="{{item.gameId}}"
+              bindtap="toggleRow"
+            >
+              <view class="pl-row-top">
+                <image
+                  wx:if="{{item.championIcon}}"
+                  class="pl-champ"
+                  src="{{item.championIcon}}"
+                  mode="aspectFill"
+                  data-id="{{item.gameId}}"
+                  binderror="handleChampionError"
+                />
+                <view wx:else class="pl-champ pl-champ-fallback">{{item.championInitial}}</view>
+                <view class="pl-row-mid">
+                  <view class="pl-row-title">
+                    <text class="pl-row-name">{{item.champion}}</text>
+                    <text class="pl-row-pos">{{item.positionLabel}}</text>
+                  </view>
+                  <view class="pl-row-sub">{{item.tournamentName}} · {{item.round}} · 第 {{item.gameNumber}} 局</view>
+                </view>
+                <view class="status-tag {{item.resultType}}">{{item.resultText}}</view>
+              </view>
+              <view class="pl-row-teams">
+                <text wx:if="{{item.sideText}}" class="pl-row-side">{{item.sideText}}</text>
+                <text class="pl-row-me">{{item.myTeam}}</text>
+                <text class="pl-row-score num">{{item.scoreText}}</text>
+                <text class="pl-row-op">{{item.opponent}}</text>
+              </view>
+              <view class="pl-row-stats">
+                <text class="pl-row-kda-lab">KDA</text>
+                <text class="pl-row-kda num"><text>{{item.kdaParts[0]}}</text><text class="pl-row-kda-sep">/</text><text>{{item.kdaParts[1]}}</text><text class="pl-row-kda-sep">/</text><text>{{item.kdaParts[2]}}</text></text>
+                <view class="pl-row-toggle">
+                  <text>{{expanded[item.gameId] ? '收起详情' : '展开详情'}}</text>
+                  <view class="pl-row-toggle-arrow"></view>
+                </view>
+              </view>
+              <view wx:if="{{expanded[item.gameId]}}" class="pl-row-detail">
+                <view class="pl-row-lab">出装快照（来自对局解析）</view>
+                <view wx:if="{{item.itemIcons.length}}" class="pl-items">
+                  <image
+                    wx:for="{{item.itemIcons}}"
+                    wx:for-item="gear"
+                    wx:key="key"
+                    class="pl-item-icon"
+                    src="{{gear.icon}}"
+                    mode="aspectFill"
+                    data-id="{{item.gameId}}"
+                    data-key="{{gear.key}}"
+                    binderror="handleItemError"
+                  />
+                </view>
+                <view wx:else class="pl-row-lab">这场没有解析出装备</view>
+                <view class="pl-detail-grid">
+                  <view class="pl-detail-cell">
+                    <text>补刀</text>
+                    <text class="pl-detail-value num">{{item.csText}}</text>
+                  </view>
+                  <view class="pl-detail-cell">
+                    <text>伤害</text>
+                    <text class="pl-detail-value num">{{item.damageText}}</text>
+                  </view>
+                  <view class="pl-detail-cell">
+                    <text>金币</text>
+                    <text class="pl-detail-value num">{{item.goldText}}</text>
+                  </view>
+                </view>
+                <view class="pl-row-foot">
+                  <text class="pl-row-foot-text">发布于 {{item.publishedAtText}}</text>
+                  <view class="pl-row-foot-btn" catchtap="openMatch" data-id="{{item.matchId}}">查看对局</view>
+                </view>
+              </view>
+            </view>
+            <view wx:if="{{!rows.length}}" class="pl-rows-empty">当前筛选下没有对局</view>
+          </view>
+          <button
+            wx:if="{{nextOffset !== null}}"
+            class="pl-more"
+            loading="{{loadingMore}}"
+            bindtap="loadMore"
+          >加载更多</button>
+        </view>
+      </block>
+
+      <!-- 空态 -->
+      <view wx:else class="pl-card pl-empty">
+        <text class="pl-empty-title">还没有公开对局</text>
+        <text class="pl-empty-copy">赛事方发布对局记录后，这里会显示他的出场与数据</text>
+        <view class="pl-empty-btn" bindtap="goSchedule">去看正在进行的赛事</view>
+      </view>
+    </view>
+  </state-view>
+
+  <!-- 通栏操作条：次操作在左，主操作占满拇指区 -->
+  <view wx:if="{{!loading && !error && profile}}" class="pl-cta">
+    <button wx:if="{{summary.games > 0}}" class="pl-cta-sub" bindtap="openPoster">生成名片</button>
+    <button class="pl-cta-go" open-type="share">转发给好友</button>
+  </view>
+
+  <share-poster visible="{{posterVisible}}" payload="{{posterPayload}}" bindclose="closePoster" />
+</view>

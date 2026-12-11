@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>对阵详情 · 移动端高保真设计稿</title>
+  <style>
+    :root {
+      --paper: #f6f4ef;
+      --surface: #fffefa;
+      --ink: #1f2937;
+      --muted: #626b67;
+      --line: #e3dfd6;
+      --teal: #0f766e;
+      --teal-soft: #e7f2ef;
+      --red: #b85c50;
+      --red-soft: #f8ece8;
+      --gold: #a9833d;
+      --gold-ink: #765615;
+      --gold-soft: #f4ebd8;
+    }
+    * { box-sizing: border-box; }
+    html { background: #e9e6df; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+    button, img { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+    .prototype-note {
+      width: 390px;
+      margin: 24px auto 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+    }
+    .phone {
+      width: 390px;
+      margin: 0 auto 32px;
+      overflow: hidden;
+      background: var(--paper);
+      border: 1px solid #d8d3c9;
+      border-radius: 28px;
+      box-shadow: 0 24px 80px rgba(31, 41, 55, .12);
+    }
+    .status-bar {
+      height: 28px;
+      padding: 7px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-icons { display: flex; align-items: center; gap: 6px; }
+    .signal { display: flex; align-items: end; gap: 1.5px; height: 10px; }
+    .signal i { display: block; width: 2.5px; border-radius: 1px; background: var(--ink); }
+    .signal i:nth-child(1) { height: 4px; }
+    .signal i:nth-child(2) { height: 6px; }
+    .signal i:nth-child(3) { height: 8px; }
+    .signal i:nth-child(4) { height: 10px; }
+    .battery { width: 20px; height: 9px; padding: 1px; border: 1px solid var(--ink); border-radius: 2px; }
+    .battery::before { content: ""; display: block; width: 14px; height: 5px; background: var(--ink); border-radius: 1px; }
+    .nav-bar {
+      height: 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 64px 1fr 64px;
+      align-items: center;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-title { text-align: center; font-size: 16px; font-weight: 650; letter-spacing: .02em; }
+    .icon-button { width: 40px; height: 40px; padding: 9px; color: var(--ink); background: transparent; border: 0; }
+    .icon-button svg { display: block; width: 22px; height: 22px; }
+    .capsule { height: 30px; display: flex; align-items: center; justify-content: space-evenly; border: 1px solid #d5d2cb; border-radius: 16px; }
+    .capsule svg { width: 16px; height: 16px; }
+    .capsule .target { width: 13px; height: 13px; border: 1.6px solid var(--ink); border-radius: 50%; box-shadow: inset 0 0 0 3px var(--surface); background: var(--ink); }
+    main { padding: 16px; }
+    .series-card {
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .series-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--teal); }
+    .eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .eyebrow { color: var(--muted); font-size: 11px; letter-spacing: .04em; }
+    .status-pill { padding: 4px 8px; color: var(--teal); background: var(--teal-soft); border-radius: 6px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+    .series-title { margin: 8px 0 18px; font-size: 18px; font-weight: 700; letter-spacing: .01em; }
+    .series-score { display: grid; grid-template-columns: 1fr 100px 1fr; align-items: center; gap: 8px; }
+    .team { min-width: 0; }
+    .team.away { text-align: right; }
+    .team-badge {
+      width: 38px;
+      height: 38px;
+      margin-bottom: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--teal);
+      background: var(--teal-soft);
+      border: 1px solid rgba(15, 118, 110, .16);
+      border-radius: 12px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .away .team-badge { color: var(--red); background: var(--red-soft); border-color: rgba(184, 92, 80, .16); }
+    .team-name { font-size: 17px; font-weight: 700; }
+    .team-result { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .away .team-result { color: var(--gold-ink); }
+    .score-center { text-align: center; }
+    .score-number { color: var(--ink); font-size: 38px; line-height: 1; font-weight: 750; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+    .score-number .colon { margin: 0 8px; color: #aaa398; font-weight: 400; }
+    .score-caption { margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .series-time { margin-top: 18px; padding-top: 12px; color: var(--muted); border-top: 1px solid var(--line); font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+    .game-tabs { margin: 16px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .game-tab {
+      min-width: 0;
+      padding: 11px 4px 10px;
+      color: var(--muted);
+      background: rgba(255, 254, 250, .72);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .game-tab strong { display: block; color: var(--ink); font-size: 13px; font-weight: 650; }
+    .game-tab small { display: block; margin-top: 5px; font-size: 11px; white-space: nowrap; }
+    .game-tab.active { color: var(--teal); background: var(--teal-soft); border-color: rgba(15, 118, 110, .45); box-shadow: inset 0 -2px 0 var(--teal); }
+    .game-tab.active strong { color: var(--teal); }
+    .surface { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+    .surface + .surface { margin-top: 12px; }
+    .game-summary { padding: 18px 16px 16px; }
+    .section-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .section-kicker { color: var(--muted); font-size: 11px; }
+    .source-tag { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
+    .source-tag svg { width: 13px; height: 13px; }
+    .kills-grid { margin-top: 14px; display: grid; grid-template-columns: 1fr 90px 1fr; align-items: center; }
+    .kill-side.away { text-align: right; }
+    .side-label { color: var(--teal); font-size: 11px; font-weight: 650; }
+    .kill-side.away .side-label { color: var(--red); }
+    .kill-number { margin-top: 4px; color: var(--teal); font-size: 40px; line-height: 1.1; font-weight: 760; font-variant-numeric: tabular-nums; }
+    .kill-side.away .kill-number { color: var(--red); }
+    .kill-team { margin-top: 5px; font-size: 13px; font-weight: 650; }
+    .kill-center { color: var(--muted); text-align: center; font-size: 11px; }
+    .duration { margin-top: 7px; display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .duration svg { width: 13px; height: 13px; }
+    .comparison { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .comparison + .comparison { margin-top: 14px; }
+    .compare-values { display: flex; align-items: baseline; justify-content: space-between; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .compare-values .home { color: var(--teal); }
+    .compare-values .away { color: var(--red); }
+    .compare-label { margin: 5px 0 8px; color: var(--muted); font-size: 10px; text-align: center; }
+    .dual-track { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .track { height: 5px; overflow: hidden; background: #efede7; border-radius: 3px; }
+    .track.home { transform: scaleX(-1); }
+    .fill { height: 100%; border-radius: 3px; }
+    .fill.home { background: var(--teal); }
+    .fill.away { background: var(--red); }
+    .objectives { padding: 16px 10px 12px; }
+    .section-heading { padding: 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .section-heading h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .side-legend { display: flex; gap: 10px; color: var(--muted); font-size: 10px; }
+    .legend-dot { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 2px; }
+    .legend-dot.home { background: var(--teal); }
+    .legend-dot.away { background: var(--red); }
+    .objective-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .objective { min-width: 0; padding: 0 4px; text-align: center; }
+    .objective + .objective { border-left: 1px solid var(--line); }
+    .objective-icon { width: 28px; height: 28px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; color: #777064; background: #f1eee7; border-radius: 9px; }
+    .objective-icon svg { width: 17px; height: 17px; }
+    .objective-values { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .objective-values .home { color: var(--teal); }
+    .objective-values .away { color: var(--red); }
+    .objective-name { margin-top: 5px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .data-note { margin: 12px 6px 0; padding-top: 9px; color: var(--gold-ink); border-top: 1px solid var(--line); font-size: 10px; line-height: 1.5; }
+    .lanes-section { margin-top: 20px; }
+    .lanes-header { margin-bottom: 12px; }
+    .lanes-title-row { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
+    .lanes-title-row h2 { margin: 0; font-size: 19px; font-weight: 750; }
+    .lanes-title-row span { color: var(--muted); font-size: 10px; }
+    .metric-tabs { margin-top: 12px; padding: 3px; display: grid; grid-template-columns: repeat(3, 1fr); background: #ebe8e1; border-radius: 10px; }
+    .metric-tab { padding: 8px 2px; color: var(--muted); background: transparent; border: 0; border-radius: 8px; font-size: 11px; cursor: pointer; }
+    .metric-tab.active { color: var(--teal); background: var(--surface); box-shadow: 0 1px 4px rgba(31, 41, 55, .08); font-weight: 650; }
+    .lane-card { padding: 14px 12px 13px; }
+    .lane-card + .lane-card { margin-top: 10px; }
+    .lane-grid { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); gap: 6px; align-items: start; }
+    .player { min-width: 0; }
+    .player.away { text-align: right; }
+    .player-identity { display: flex; align-items: center; gap: 8px; }
+    .player.away .player-identity { flex-direction: row-reverse; }
+    .champion-wrap { position: relative; flex: 0 0 auto; }
+    .champion { display: block; width: 40px; height: 40px; object-fit: cover; border: 1px solid rgba(15, 118, 110, .2); border-radius: 12px; }
+    .away .champion { border-color: rgba(184, 92, 80, .22); }
+    .level { position: absolute; right: -3px; bottom: -3px; min-width: 16px; height: 16px; padding: 0 3px; display: flex; align-items: center; justify-content: center; color: #fff; background: #3e4644; border: 2px solid var(--surface); border-radius: 8px; font-size: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .away .level { right: auto; left: -3px; }
+    .player-name-block { min-width: 0; }
+    .player-name { overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .champion-name { margin-top: 3px; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .player-rank { margin-top: 8px; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .kda { margin-top: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .cs { margin-top: 3px; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+    .items { margin-top: 9px; display: flex; gap: 2px; }
+    .away .items { justify-content: flex-end; }
+    .item, .item-empty { width: 17px; height: 17px; object-fit: cover; background: #efede7; border: 1px solid #e0dcd3; border-radius: 4px; }
+    .lane-center { padding-top: 2px; text-align: center; }
+    .position-icon { width: 26px; height: 26px; margin: 0 auto 5px; display: flex; align-items: center; justify-content: center; color: #69675f; background: #f0ede6; border-radius: 8px; }
+    .position-icon svg { width: 15px; height: 15px; }
+    .position-name { font-size: 11px; font-weight: 700; }
+    .difference { margin-top: 15px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+    .difference strong { display: block; margin-top: 3px; font-size: 10px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .difference strong.away-lead { color: var(--red); }
+    .difference strong.home-lead { color: var(--teal); }
+    .player-metric { margin-top: 10px; }
+    .metric-value { color: var(--teal); font-size: 16px; font-weight: 760; font-variant-numeric: tabular-nums; }
+    .away .metric-value { color: var(--red); }
+    .metric-unit { margin-left: 2px; color: var(--muted); font-size: 8px; font-weight: 400; }
+    .player-metric .track { margin-top: 5px; height: 4px; }
+    .away .player-metric .track { transform: scaleX(-1); }
+    .forfeit-card { padding: 32px 24px; text-align: center; }
+    .forfeit-icon { width: 44px; height: 44px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; color: var(--gold-ink); background: var(--gold-soft); border-radius: 14px; }
+    .forfeit-icon svg { width: 23px; height: 23px; }
+    .forfeit-card h2 { margin: 0; font-size: 18px; }
+    .forfeit-result { margin-top: 10px; color: var(--gold-ink); font-size: 14px; font-weight: 650; }
+    .forfeit-card p { margin: 12px auto 0; max-width: 250px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .page-footer { padding: 24px 16px 28px; color: var(--muted); font-size: 10px; line-height: 1.7; text-align: center; }
+    .page-footer strong { color: var(--ink); font-weight: 650; }
+    [hidden] { display: none !important; }
+    @media (max-width: 480px) {
+      html { background: var(--paper); }
+      .prototype-note { display: none; }
+      .phone { width: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="prototype-note">对阵详情 · 高保真视觉原型<br>真实接口数据 / Riot Data Dragon 游戏素材</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span>17:13</span>
+      <div class="status-icons" aria-hidden="true"><span class="signal"><i></i><i></i><i></i><i></i></span><span class="battery"></span></div>
+    </div>
+    <nav class="nav-bar" aria-label="页面导航">
+      <button class="icon-button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="nav-title">对阵详情</div>
+      <div class="capsule" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="target"></span></div>
+    </nav>
+    <main>
+      <section class="series-card" aria-labelledby="series-title">
+        <div class="eyebrow-row"><span class="eyebrow">赛后战报 · A 组</span><span class="status-pill">已完成</span></div>
+        <h1 class="series-title" id="series-title">第一轮 · BO3</h1>
+        <div class="series-score">
+          <div class="team home"><span class="team-badge">1</span><div class="team-name">主队 1</div><div class="team-result">系列赛落败</div></div>
+          <div class="score-center"><div class="score-number">1<span class="colon">:</span>2</div><div class="score-caption">系列赛比分</div></div>
+          <div class="team away"><span class="team-badge">2</span><div class="team-name">客队 2</div><div class="team-result">系列赛胜利</div></div>
+        </div>
+        <div class="series-time">2026.12.04 18:00 · 北京时间</div>
+      </section>
+
+      <div class="game-tabs" role="tablist" aria-label="逐局结果">
+        <button class="game-tab" role="tab" aria-selected="false" data-game="1"><strong>第 1 局</strong><small>2 胜 · 弃权</small></button>
+        <button class="game-tab" role="tab" aria-selected="false" data-game="2"><strong>第 2 局</strong><small>1 胜 · 弃权</small></button>
+        <button class="game-tab active" role="tab" aria-selected="true" data-game="3"><strong>第 3 局</strong><small>2 胜 · 25:33</small></button>
+      </div>
+
+      <div id="forfeit-view" class="surface forfeit-card" hidden>
+        <div class="forfeit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 9v4m0 4h.01M10.3 3.7 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h2 id="forfeit-title">第 1 局 · 弃权</h2>
+        <div class="forfeit-result" id="forfeit-result">客队 2 获胜</div>
+        <p id="forfeit-copy">主队 1 弃权。本局不生成个人出场或 KDA，系列赛比分仍正常计入。</p>
+      </div>
+
+      <div id="replay-view">
+        <section class="surface game-summary" aria-label="第3局团队统计">
+          <div class="section-topline"><span class="section-kicker">第 3 局 · 团队表现</span><span class="source-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16v13H4zM8 7V4h8v3M9 12h6m-6 4h4" stroke-linecap="round" stroke-linejoin="round"/></svg>ROFL 回放</span></div>
+          <div class="kills-grid">
+            <div class="kill-side home"><div class="side-label">蓝方 · 落败</div><div class="kill-number">15</div><div class="kill-team">主队 1</div></div>
+            <div class="kill-center">团队击杀<div class="duration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>25:33</div></div>
+            <div class="kill-side away"><div class="side-label">红方 · 胜利</div><div class="kill-number">39</div><div class="kill-team">客队 2</div></div>
+          </div>
+          <div class="comparison">
+            <div class="compare-values"><span class="home">48,409</span><span class="away">60,737</span></div>
+            <div class="compare-label">总经济 · 红方 +12,328</div>
+            <div class="dual-track"><div class="track home"><div class="fill home" style="width:79.72%"></div></div><div class="track"><div class="fill away" style="width:100%"></div></div></div>
+          </div>
+          <div class="comparison">
+            <div class="compare-values"><span class="home">64,113</span><span class="away">99,692</span></div>
+            <div class="compare-label">英雄伤害 · 红方 +35,579</div>
+            <div class="dual-track"><div class="track home"><div class="fill home" style="width:64.31%"></div></div><div class="track"><div class="fill away" style="width:100%"></div></div></div>
+          </div>
+        </section>
+
+        <section class="surface objectives" aria-labelledby="objectives-title">
+          <div class="section-heading"><h2 id="objectives-title">地图资源</h2><div class="side-legend"><span><i class="legend-dot home"></i>蓝方</span><span><i class="legend-dot away"></i>红方</span></div></div>
+          <div class="objective-grid" id="objective-grid"></div>
+          <div class="data-note" id="objective-note" hidden>防御塔原始统计超出合理范围，设计稿按异常数据处理，暂不展示。</div>
+        </section>
+
+        <section class="lanes-section" aria-labelledby="lanes-title">
+          <div class="lanes-header">
+            <div class="lanes-title-row"><h2 id="lanes-title">五路对位</h2><span>第 3 局 · 10 名出场选手</span></div>
+            <div class="metric-tabs" role="tablist" aria-label="对位指标">
+              <button class="metric-tab active" role="tab" aria-selected="true" data-metric="damage">英雄伤害</button>
+              <button class="metric-tab" role="tab" aria-selected="false" data-metric="gold">对局经济</button>
+              <button class="metric-tab" role="tab" aria-selected="false" data-metric="conversion">伤害转化率</button>
+            </div>
+          </div>
+          <div id="lanes"></div>
+        </section>
+      </div>
+    </main>
+    <footer class="page-footer"><strong>数据说明</strong><br>比分、阵容与数值来自当前公开接口的真实返回；英雄与装备图标为设计演示素材。<br>Data Dragon 图像 © Riot Games。</footer>
+  </div>
+
+  <script>
+    const positions = {
+      top: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5h6v6H5zM5 5l14 14m-6 0h6v-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      jungle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M5 7l7 5 7-5M5 16l7-4 7 4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      mid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m5 19 14-14M5 12V5h7m0 14h7v-7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 13h6v6h-6zM19 19 5 5m0 6V5h6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      support: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-4.4-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.6-7 11-7 11Z" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+    const lanes = [
+      { key: 'top', name: '上路', home: { name: '模拟选手02', champion: 'Gnar', rank: '英勇黄铜 Ⅲ', level: 14, kills: 0, deaths: 10, assists: 1, cs: 164, damage: 7211, gold: 7135, items: ['2031','3078','1055','3076','3047','1037','3340'] }, away: { name: 'M4U选手04', champion: 'Aatrox', rank: '暂未设置', level: 18, kills: 11, deaths: 2, assists: 4, cs: 197, damage: 25616, gold: 13496, items: ['1055','6699','3142','6697','3033','1001','3363'] } },
+      { key: 'jungle', name: '打野', home: { name: '模拟选手06', champion: 'Jayce', rank: '璀璨钻石 Ⅳ', level: 14, kills: 4, deaths: 5, assists: 2, cs: 43, damage: 13274, gold: 11628, items: ['2520','6699','3033','3134','0','1001','3364'] }, away: { name: 'M4U选手03', champion: 'Sylas', rank: '暂未设置', level: 16, kills: 8, deaths: 1, assists: 7, cs: 14, damage: 14209, gold: 11764, items: ['3100','1082','3020','4645','1052','1029','3364'] } },
+      { key: 'mid', name: '中路', home: { name: '模拟选手05', champion: 'Vladimir', rank: '华贵铂金 Ⅲ', level: 14, kills: 3, deaths: 4, assists: 0, cs: 205, damage: 19215, gold: 9739, items: ['1052','3089','1082','1058','4646','3175','3363'] }, away: { name: 'M4U选手02', champion: 'Ryze', rank: '暂未设置', level: 16, kills: 7, deaths: 2, assists: 7, cs: 209, damage: 19529, gold: 11103, items: ['3040','2522','2031','6657','1056','3175','3363'] } },
+      { key: 'bot', name: '下路', home: { name: '模拟选手01', champion: 'Draven', rank: '坚韧黑铁 Ⅳ', level: 13, kills: 8, deaths: 11, assists: 1, cs: 213, damage: 20338, gold: 13570, items: ['1086','3036','0','3508','6695','2523','3363'] }, away: { name: 'M4U选手05', champion: 'Yunara', rank: '暂未设置', level: 14, kills: 12, deaths: 5, assists: 11, cs: 200, damage: 32787, gold: 16055, items: ['1086','2523','3035','6672','3085','3031','3363'] } },
+      { key: 'support', name: '辅助', home: { name: '模拟选手08', champion: 'Thresh', rank: '傲世宗师 300 LP', level: 12, kills: 0, deaths: 9, assists: 9, cs: 11, damage: 4075, gold: 6337, items: ['3869','2031','3190','3109','1001','0','3364'] }, away: { name: 'M4U选手09', champion: 'Lulu', rank: '暂未设置', level: 13, kills: 1, deaths: 6, assists: 24, cs: 24, damage: 7551, gold: 8319, items: ['6617','3158','3504','3869','3113','4642','3364'] } }
+    ];
+    const objectiveData = [
+      { name: '防御塔', home: 1, away: 20, max: 11, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 21V8h12v13M4 8V3h4v3h3V3h3v3h3V3h3v5M9 21v-6h6v6" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+      { name: '小龙', home: 1, away: 1, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c1 4-4 5-4 10a4 4 0 0 0 8 0c0-2-1-4-2-5 0 3-2 3-2 3s2-5 0-8Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 21h8" stroke-linecap="round"/></svg>' },
+      { name: '虚空巢虫', home: 0, away: 3, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0V9Zm-3 2H2m3 4H3m16-4h3m-3 4h2M9 5 7 3m8 2 2-2M10 21v-3m4 3v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+      { name: '峡谷先锋', home: 0, away: 1, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 3 7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V7l7-4Z" stroke-linecap="round" stroke-linejoin="round"/><path d="m8 12 3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+      { name: '大龙', home: 0, away: 1, icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 8 4 3 4-7 4 7 4-3-2 10H6L4 8Zm3 13h10" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+    ];
+    let activeMetric = 'damage';
+    const metricConfig = {
+      damage: { label: '伤害差', value: p => p.damage, format: value => Math.round(value).toLocaleString('zh-CN'), unit: '' },
+      gold: { label: '经济差', value: p => p.gold, format: value => Math.round(value).toLocaleString('zh-CN'), unit: '' },
+      conversion: { label: '转化率差', value: p => p.gold ? p.damage / p.gold : 0, format: value => value.toFixed(2), unit: '' }
+    };
+
+    function renderObjectives() {
+      let invalid = false;
+      document.getElementById('objective-grid').innerHTML = objectiveData.map(item => {
+        const homeValid = !item.max || item.home <= item.max;
+        const awayValid = !item.max || item.away <= item.max;
+        if (!homeValid || !awayValid) invalid = true;
+        return `<div class="objective"><div class="objective-icon">${item.icon}</div><div class="objective-values"><span class="home">${homeValid ? item.home : '—'}</span><span class="away">${awayValid ? item.away : '—'}</span></div><div class="objective-name">${item.name}</div></div>`;
+      }).join('');
+      document.getElementById('objective-note').hidden = !invalid;
+    }
+
+    function itemHtml(id) {
+      return id === '0' ? '<span class="item-empty" aria-label="空装备栏"></span>' : `<img class="item" src="assets/items/${id}.png" alt="装备 ${id}" loading="lazy">`;
+    }
+
+    function playerHtml(player, side, config, maximum) {
+      const value = config.value(player);
+      const width = maximum ? Math.max(3, value / maximum * 100) : 0;
+      return `<article class="player ${side}">
+        <div class="player-identity"><div class="champion-wrap"><img class="champion" src="assets/champions/${player.champion}.png" alt="${player.champion}"><span class="level">${player.level}</span></div><div class="player-name-block"><div class="player-name">${player.name}</div><div class="champion-name">${player.champion}</div></div></div>
+        <div class="player-rank">${player.rank}</div>
+        <div class="kda">${player.kills} / ${player.deaths} / ${player.assists}</div><div class="cs">${player.cs} CS</div>
+        <div class="items">${player.items.map(itemHtml).join('')}</div>
+        <div class="player-metric"><span class="metric-value">${config.format(value)}</span><span class="metric-unit">${config.unit}</span><div class="track"><div class="fill ${side}" style="width:${width.toFixed(2)}%"></div></div></div>
+      </article>`;
+    }
+
+    function renderLanes() {
+      const config = metricConfig[activeMetric];
+      document.getElementById('lanes').innerHTML = lanes.map(lane => {
+        const homeValue = config.value(lane.home);
+        const awayValue = config.value(lane.away);
+        const difference = awayValue - homeValue;
+        const leader = difference > 0 ? 'away-lead' : difference < 0 ? 'home-lead' : '';
+        const sign = difference > 0 ? '+' : difference < 0 ? '−' : '';
+        return `<section class="surface lane-card"><div class="lane-grid">${playerHtml(lane.home, 'home', config, Math.max(homeValue, awayValue))}<div class="lane-center"><div class="position-icon">${positions[lane.key]}</div><div class="position-name">${lane.name}</div><div class="difference">${config.label}<strong class="${leader}">${sign}${config.format(Math.abs(difference))}</strong></div></div>${playerHtml(lane.away, 'away', config, Math.max(homeValue, awayValue))}</div></section>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('.metric-tab').forEach(button => {
+      button.addEventListener('click', () => {
+        activeMetric = button.dataset.metric;
+        document.querySelectorAll('.metric-tab').forEach(tab => {
+          const selected = tab === button;
+          tab.classList.toggle('active', selected);
+          tab.setAttribute('aria-selected', String(selected));
+        });
+        renderLanes();
+      });
+    });
+
+    document.querySelectorAll('.game-tab').forEach(button => {
+      button.addEventListener('click', () => {
+        const game = Number(button.dataset.game);
+        document.querySelectorAll('.game-tab').forEach(tab => {
+          const selected = tab === button;
+          tab.classList.toggle('active', selected);
+          tab.setAttribute('aria-selected', String(selected));
+        });
+        const forfeit = game !== 3;
+        document.getElementById('forfeit-view').hidden = !forfeit;
+        document.getElementById('replay-view').hidden = forfeit;
+        if (forfeit) {
+          const homeForfeits = game === 1;
+          document.getElementById('forfeit-title').textContent = `第 ${game} 局 · 弃权`;
+          document.getElementById('forfeit-result').textContent = homeForfeits ? '客队 2 获胜' : '主队 1 获胜';
+          document.getElementById('forfeit-copy').textContent = `${homeForfeits ? '主队 1' : '客队 2'} 弃权。本局不生成个人出场或 KDA，系列赛比分仍正常计入。`;
+        }
+      });
+    });
+
+    renderObjectives();
+    renderLanes();
+  </script>
+</body>
+</html>

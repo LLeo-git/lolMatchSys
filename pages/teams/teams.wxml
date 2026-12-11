@@ -1,0 +1,73 @@
+<view class="page teams-page">
+  <nav-bar title="战队" back />
+  <view wx:if="{{tournament}}" class="tm-head">
+    <view class="tm-kicker">TEAM</view>
+    <view class="tm-title">{{tournament.name}}</view>
+    <view class="tm-sub">{{flowHint}}</view>
+    <view class="tm-actions">
+      <picker
+        wx:if="{{tournamentOptions.length > 1}}"
+        mode="selector"
+        range="{{tournamentOptions}}"
+        range-key="name"
+        value="{{tournamentIndex}}"
+        bindchange="onTournamentChange"
+      >
+        <view class="tm-switch">
+          <text class="tm-switch-label">组队赛事</text>
+          <text class="tm-switch-value">{{tournamentOptions[tournamentIndex].name}}</text>
+          <text class="tm-switch-action">切换 ▾</text>
+        </view>
+      </picker>
+      <button class="tm-invite" bindtap="openInvitations">{{invitationLabel}}</button>
+    </view>
+  </view>
+
+  <state-view
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{empty}}"
+    emptyText="暂无公开赛事"
+    emptyCopy="管理员公开赛事后，这里会显示公开战队与组队入口。"
+    bindretry="load"
+  >
+    <view wx:if="{{!loggedIn}}" class="panel tm-block">
+      <view class="section-title">登录后参与组队</view>
+      <view class="muted tm-copy">完成本届有效报名后可创建战队；被邀请人接受邀请后即可加入。</view>
+      <button class="primary-button" bindtap="goMe">去登录</button>
+    </view>
+
+    <view wx:if="{{myTeam.team}}" class="panel tm-block tm-my-team">
+      <view class="tm-my-head">
+        <view class="section-title">我的战队</view>
+        <view class="status-tag">{{myTeam.team.isCaptain ? '我是队长' : '我是成员'}}</view>
+      </view>
+      <view class="tm-team-name">{{myTeam.team.name}}</view>
+      <view class="caption">{{myTeam.team.memberCount}} / {{myTeam.team.maxMembers}} 人</view>
+      <view class="entry-actions tm-action">
+        <button class="primary-button" bindtap="openMyTeam">查看与管理</button>
+        <button wx:if="{{myTeam.team.status === 'locked'}}" class="secondary-button" bindtap="openSchedule">查看赛程</button>
+      </view>
+    </view>
+
+    <view wx:if="{{canCreate}}" class="panel tm-block">
+      <view class="section-title">创建战队</view>
+      <view class="caption tm-copy">你已成为本届有效报名选手，创建后将成为队长。</view>
+      <input class="tm-input" value="{{teamName}}" maxlength="40" bindinput="onTeamNameInput" placeholder="请输入队名" placeholder-class="tm-input-placeholder" />
+      <button class="primary-button tm-action" loading="{{creating}}" bindtap="createTeam">创建并成为队长</button>
+    </view>
+
+    <view wx:if="{{needsRegistration}}" class="panel tm-block">
+      <view class="section-title">还不能创建战队</view>
+      <view class="muted tm-copy">创建战队需要本届有效报名。</view>
+      <button class="secondary-button" bindtap="goRegistration">去完成本届报名</button>
+    </view>
+
+    <section-header title="公开战队"></section-header>
+    <view wx:if="{{!rows.length}}" class="panel tm-block tm-empty">当前还没有公开战队</view>
+    <view wx:else class="tm-list">
+      <player-row wx:for="{{rows}}" wx:key="id" item="{{item}}" style="--enter-delay: {{index < 8 ? index * 40 : 320}}ms" bindrowtap="openTeam"></player-row>
+    </view>
+    <button wx:if="{{nextOffset !== null}}" class="secondary-button load-more tm-more" bindtap="loadMore">加载更多</button>
+  </state-view>
+</view>

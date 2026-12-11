@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社区赛事 · UI 改版原型 v1</title>
+<style>
+/* ================= 设计 Token（与 UI改版方案.md §3 一致，rpx÷2） ================= */
+:root{
+  --canvas:#EDF0EE; --surface:#FFFFFF; --surface-2:#F4F6F4;
+  --line:rgba(16,38,36,.08); --line-strong:rgba(16,38,36,.14);
+  --world-900:#0C1D1C; --world-800:#102A2A; --world-700:#163837; --world-600:#1E4A47;
+  --ink-1:#0F1F1E; --ink-2:#3A4B49; --ink-3:#5E7072;
+  --on-world-1:#F2F6F4; --on-world-2:#B9C9C5; --on-world-3:#7E918D;
+  --accent:#0F766E; --accent-press:#0B5C56; --accent-soft:rgba(15,118,110,.10);
+  --gold:#C89B3C; --gold-soft:rgba(200,155,60,.14);
+  --side-blue:#2F6FD0; --side-blue-soft:rgba(47,111,208,.12);
+  --side-red:#C2453A; --side-red-soft:rgba(194,69,58,.12);
+  --win:#1F8A5B; --loss:#C2453A; --warn:#B77A16; --live:#C89B3C;
+  --r-shell:24px; --r-card:12px; --r-control:6px; --r-pill:999px;
+  --shadow-card:0 1px 2px rgba(12,29,28,.05),0 8px 20px -6px rgba(12,29,28,.08),0 24px 48px -24px rgba(12,29,28,.12);
+  --shadow-float:0 4px 12px rgba(12,29,28,.10),0 24px 56px -12px rgba(12,29,28,.20);
+  --shadow-world:0 24px 60px -20px rgba(6,20,19,.55),inset 0 1px 0 rgba(255,255,255,.06);
+  --fs-display:40px; --fs-h1:28px; --fs-h2:22px; --fs-h3:18px;
+  --fs-body:15px; --fs-sub:13px; --fs-micro:11px;
+  --font-num:"DIN Alternate","Bahnschrift","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+  --font-body:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#171A1C;color:#E7EAE8;font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:800}
+
+/* ================= 评审台 ================= */
+.board{max-width:1080px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:390px 1fr;gap:40px;align-items:start}
+.board-head{grid-column:1/-1}
+.board-head h1{font-size:22px;font-weight:700;letter-spacing:.02em}
+.board-head p{margin-top:8px;color:#9BA5A2;font-size:13px;line-height:1.7;max-width:76ch}
+.side{position:sticky;top:24px}
+.side h2{font-size:12px;letter-spacing:.12em;color:#8D9794;text-transform:uppercase;margin-bottom:12px}
+.screen-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.screen-list button{padding:8px 14px;border-radius:var(--r-pill);background:#22272A;color:#C6CECC;font-size:13px;transition:background .15s,color .15s}
+.screen-list button:hover{background:#2C3236}
+.screen-list button.on{background:var(--accent);color:#fff}
+.note{background:#1E2326;border:1px solid rgba(255,255,255,.06);border-radius:var(--r-card);padding:18px 20px;margin-bottom:20px}
+.note h3{font-size:14px;font-weight:700;margin-bottom:10px;color:#F2F6F4}
+.note ul{list-style:none;display:grid;gap:8px}
+.note li{font-size:12.5px;line-height:1.65;color:#A9B3B0;padding-left:14px;position:relative}
+.note li::before{content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sw{aspect-ratio:1;border-radius:8px;display:flex;align-items:flex-end;padding:4px;font-size:9px;color:rgba(255,255,255,.75);font-family:var(--font-num)}
+.sw.light{color:rgba(16,38,36,.6)}
+.foot{grid-column:1/-1;color:#7C8683;font-size:12px;line-height:1.8;border-top:1px solid rgba(255,255,255,.06);padding-top:18px}
+
+/* ================= 手机取景框 ================= */
+.phone{position:relative;width:390px;height:844px;border-radius:44px;background:#0C1D1C;box-shadow:0 0 0 10px #23282B,0 40px 90px -30px rgba(0,0,0,.8);overflow:hidden}
+.statusbar{height:44px;padding:0 26px;display:flex;align-items:center;justify-content:space-between;background:var(--world-800);color:var(--on-world-1);font-size:13px;font-weight:600}
+.statusbar .dots{display:flex;gap:5px;align-items:center}
+.statusbar .dots i{display:block;width:16px;height:10px;border-radius:3px;background:var(--on-world-2);opacity:.7}
+.navbar{height:44px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:var(--world-800);color:var(--on-world-1)}
+.navbar .title{font-size:16px;font-weight:600}
+.navbar .back{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.08)}
+.navbar .capsule{display:flex;align-items:center;gap:10px;padding:5px 12px;border-radius:var(--r-pill);background:rgba(255,255,255,.08);font-size:12px;color:var(--on-world-2)}
+.scroll{position:absolute;top:88px;bottom:64px;left:0;right:0;overflow-y:auto;background:var(--canvas);scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:64px;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:6px}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-3);font-size:10.5px}
+.tabbar button.on{color:var(--accent)}
+.tabbar svg{width:22px;height:22px}
+.tabbar button.on svg{color:var(--accent)}
+
+/* ================= 通用组件 ================= */
+.world{background:var(--world-800);color:var(--on-world-1);padding:16px 16px 20px}
+.world .kicker{font-size:10.5px;letter-spacing:.16em;color:var(--on-world-3)}
+.world h1{font-size:var(--fs-h1);font-weight:700;line-height:1.3;margin-top:6px}
+.world .meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:var(--fs-sub);color:var(--on-world-2)}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:var(--r-pill);font-size:var(--fs-micro);font-weight:600;white-space:nowrap}
+.pill.gold{background:var(--gold);color:#1A1408}
+.pill.ghost{background:rgba(255,255,255,.12);color:var(--on-world-1)}
+.pill.accent{background:var(--accent-soft);color:var(--accent)}
+.pill.neutral{background:var(--surface-2);color:var(--ink-2)}
+.pill.muted{background:var(--surface-2);color:var(--ink-3)}
+.pill.warn{background:rgba(183,122,22,.12);color:var(--warn)}
+.pill.live{background:var(--gold-soft);color:#8A6A1E}
+.pill.win{background:rgba(31,138,91,.12);color:var(--win)}
+.pill.loss{background:var(--side-red-soft);color:var(--loss)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.dot.hollow{background:none;border:1.5px solid currentColor}
+.dot.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:16px}
+.card.overlap{margin:-22px 16px 0;border-radius:var(--r-shell);position:relative;z-index:2}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 10px}
+.sectionhead h2{font-size:var(--fs-h3);font-weight:600;color:var(--ink-1);display:flex;align-items:center;gap:8px}
+.sectionhead h2::before{content:'';width:3px;height:14px;border-radius:2px;background:var(--accent)}
+.sectionhead.focus h2::before{background:var(--gold)}
+.sectionhead .more{font-size:var(--fs-sub);color:var(--accent)}
+.pad{padding:0 16px}
+.stack{display:grid;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;height:44px;border-radius:var(--r-control);font-size:var(--fs-body);font-weight:600}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:active{background:var(--accent-press)}
+.btn.secondary{background:var(--accent-soft);color:var(--accent)}
+.btn.ghost{border:1px solid var(--line-strong);color:var(--ink-2)}
+.btn.danger{background:rgba(194,69,58,.10);color:var(--loss)}
+.btn.onworld{background:#fff;color:var(--world-800)}
+
+/* 队徽 */
+.crest{width:34px;height:34px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;border-radius:10px 10px 16px 16px}
+.crest.lg{width:44px;height:44px;font-size:18px}
+.crest.c1{background:#2F6FD0}.crest.c2{background:#C2453A}.crest.c3{background:#0F766E}
+.crest.c4{background:#8A5A2B}.crest.c5{background:#5B4B8A}.crest.c6{background:#3F6B4A}
+
+/* 对阵卡 */
+.mcard{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:14px}
+.mcard .top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-micro);color:var(--ink-3)}
+.mcard .mid{display:grid;grid-template-columns:1fr 78px 1fr;align-items:center;gap:8px;margin:12px 0 10px}
+.mcard .side{display:flex;align-items:center;gap:8px;min-width:0}
+.mcard .side.away{flex-direction:row-reverse}
+.mcard .name{font-size:16px;font-weight:600;color:var(--ink-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcard .name.lose{color:var(--ink-3);font-weight:500}
+.mcard .score{text-align:center;font-size:20px;color:var(--ink-1)}
+.mcard .score.vs{font-size:17px;color:var(--ink-3);font-weight:600}
+.mcard .bot{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-micro);color:var(--ink-3);padding-top:10px;border-top:1px solid var(--line)}
+.mcard .bot .go{color:var(--accent)}
+
+/* 阶段进度 */
+.stepper{display:flex;margin:4px 0 16px}
+.step{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px}
+.step::before{content:'';position:absolute;top:8px;left:0;right:0;height:2px;background:var(--line-strong)}
+.step:first-child::before{left:50%}.step:last-child::before{right:50%}
+.step i{position:relative;z-index:1;width:18px;height:18px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center}
+.step.done i{background:var(--accent);border-color:var(--accent);color:#fff}
+.step.now i{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
+.step span{font-size:var(--fs-micro);color:var(--ink-3)}
+.step.now span{color:var(--ink-1);font-weight:600}
+.step.done span{color:var(--ink-2)}
+
+/* 指标卡 */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:14px}
+.metric .lbl{font-size:var(--fs-micro);color:var(--ink-3)}
+.metric .val{margin-top:8px;font-size:var(--fs-h1);color:var(--ink-1);line-height:1.1}
+.metric .val small{font-size:13px;font-weight:500;margin-left:4px;color:var(--ink-3)}
+.metric .cap{margin-top:6px;font-size:var(--fs-micro);color:var(--ink-3)}
+.metric .champ{display:flex;align-items:center;gap:10px;margin-top:10px}
+.metric .champ img{width:40px;height:40px;border-radius:10px;background:var(--surface-2)}
+.demo{border:1px dashed var(--line-strong);box-shadow:none;background:rgba(255,255,255,.55)}
+
+/* 分段控件 */
+.seg{display:flex;gap:6px;padding:8px 16px;background:var(--world-800)}
+.seg button{flex:1;height:36px;border-radius:var(--r-control);color:var(--on-world-2);font-size:var(--fs-sub);font-weight:600}
+.seg button.on{background:rgba(255,255,255,.14);color:var(--on-world-1)}
+.seg.light{background:var(--canvas)}
+.seg.light button{background:var(--surface);color:var(--ink-3);box-shadow:var(--shadow-card)}
+.seg.light button.on{background:var(--accent);color:#fff;box-shadow:none}
+
+/* 日期分组 */
+.daygroup{padding:16px 16px 8px;font-size:var(--fs-sub);font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.daygroup::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* 名额条 */
+.slots{display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:20px 34px 1fr auto;align-items:center;gap:8px;font-size:var(--fs-sub);color:var(--ink-1)}
+.slot img{width:20px;height:20px}
+.slot .bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.slot .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.slot.full .bar i{background:var(--warn)}
+.slot .cnt{font-size:var(--fs-sub);color:var(--ink-2)}
+.slot.full .cnt{color:var(--warn)}
+
+/* 位置选择按钮组 */
+.posgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.posbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:var(--r-control);background:var(--surface-2);border:1.5px solid transparent;font-size:var(--fs-micro);color:var(--ink-2)}
+.posbtn img{width:24px;height:24px}
+.posbtn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.posbtn[disabled]{opacity:.4}
+
+/* 选手行 */
+.prow{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card)}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:0 0 auto;border:2px solid var(--surface);box-shadow:0 0 0 2px var(--accent-soft)}
+.prow .info{flex:1;min-width:0}
+.prow .gid{display:block;font-size:var(--fs-body);font-weight:600;color:var(--ink-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .sub{margin-top:3px;font-size:var(--fs-micro);color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.prow .sub img{width:14px;height:14px;flex:0 0 auto}
+.rank{display:inline-flex;align-items:center;gap:4px}
+.rank i{width:7px;height:7px;border-radius:2px;transform:rotate(45deg)}
+.prow .stat{text-align:right;font-size:var(--fs-micro);color:var(--ink-3);line-height:1.5}
+.prow .stat b{display:block;font-size:var(--fs-body);color:var(--ink-1)}
+
+/* 筛选 chip */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:var(--r-pill);background:var(--surface);box-shadow:var(--shadow-card);font-size:var(--fs-sub);color:var(--ink-2);white-space:nowrap}
+.chip img{width:16px;height:16px}
+.chip.on{background:var(--accent);color:#fff;box-shadow:none;font-weight:600}
+.search{display:flex;align-items:center;gap:8px;height:40px;margin:0 16px 12px;padding:0 6px 0 14px;border-radius:var(--r-pill);background:var(--surface);box-shadow:var(--shadow-card);font-size:var(--fs-sub);color:var(--ink-3)}
+.search .go{height:30px;padding:0 14px;border-radius:var(--r-pill);background:var(--accent);color:#fff;font-weight:600;font-size:var(--fs-sub)}
+
+/* 表单 */
+.field{margin-top:14px}
+.field label{display:block;font-size:var(--fs-sub);font-weight:600;color:var(--ink-2);margin-bottom:8px}
+.input{height:42px;padding:0 12px;border-radius:var(--r-control);background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;font-size:var(--fs-body);color:var(--ink-1)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);margin-top:14px}
+.switch .t{display:block;font-size:var(--fs-body);color:var(--ink-1)}
+.switch .d{display:block;font-size:var(--fs-micro);color:var(--ink-3);margin-top:3px}
+.toggle{width:46px;height:26px;border-radius:var(--r-pill);background:var(--line-strong);position:relative;flex:0 0 auto}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{left:23px}
+
+/* 积分榜 */
+.table{width:100%;border-collapse:collapse;font-size:var(--fs-micro)}
+.table th{background:var(--surface-2);color:var(--ink-3);font-weight:500;height:30px;padding:0 4px}
+.table td{height:40px;padding:0 4px;text-align:center;color:var(--ink-2);border-top:1px solid var(--line)}
+.table tr:nth-child(even) td{background:#FAFBFA}
+.table .rk{width:26px}
+.table .rk span{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:6px;font-weight:700;color:var(--ink-3)}
+.table tr.q td{background:var(--gold-soft)}
+.table tr.q .rk span{background:var(--gold);color:#1A1408}
+.table .tm{text-align:left;font-size:var(--fs-sub);color:var(--ink-1);font-weight:600}
+.table .pts{font-weight:800;color:var(--ink-1);font-size:var(--fs-sub)}
+.table .diff.up{color:var(--win)}.table .diff.dn{color:var(--loss)}
+
+/* 比分牌 */
+.sb{background:var(--world-800);border-radius:var(--r-shell);box-shadow:var(--shadow-world);padding:18px 16px 14px;position:relative;overflow:hidden;margin:16px}
+.sb::before,.sb::after{content:'';position:absolute;top:0;bottom:0;width:3px}
+.sb::before{left:0;background:var(--side-blue)}
+.sb::after{right:0;background:var(--side-red)}
+.sb .eyebrow{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-micro);color:var(--on-world-3)}
+.sb .stitle{margin:8px 0 16px;font-size:var(--fs-h3);font-weight:700;color:var(--on-world-1)}
+.sb .row{display:grid;grid-template-columns:1fr 96px 1fr;align-items:center;gap:8px}
+.sb .team{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.sb .team.away{align-items:flex-end}
+.sb .tname{font-size:17px;font-weight:700;color:var(--on-world-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.sb .tname.lose{color:var(--on-world-3);font-weight:500}
+.sb .tres{font-size:var(--fs-micro);color:var(--on-world-3)}
+.sb .tres.win{color:var(--gold)}
+.sb .sc{text-align:center}
+.sb .sc .n{font-size:var(--fs-display);line-height:1;color:var(--on-world-1);letter-spacing:.02em}
+.sb .sc .c{margin-top:6px;font-size:var(--fs-micro);color:var(--on-world-3)}
+.sb .time{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);text-align:center;font-size:var(--fs-micro);color:var(--on-world-3)}
+
+/* 局切换 */
+.gametabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px}
+.gtab{padding:10px 6px 18px;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow-card);text-align:center;position:relative}
+.gtab .t{display:block;font-size:var(--fs-sub);font-weight:600;color:var(--ink-1)}
+.gtab .m{display:block;margin-top:4px;font-size:10.5px;color:var(--ink-3)}
+.gtab.on{box-shadow:0 0 0 1.5px var(--accent),var(--shadow-card)}
+.gtab.on::after{content:'';position:absolute;left:50%;bottom:7px;width:26px;height:3px;border-radius:2px;background:var(--accent);transform:translateX(-50%)}
+.gtab.on .t{color:var(--accent)}
+
+/* 击杀对比 */
+.kills{display:grid;grid-template-columns:1fr 86px 1fr;align-items:center;margin-top:6px}
+.kills .k{font-size:var(--fs-display);line-height:1.1}
+.kills .k.blue{color:var(--side-blue)}.kills .k.red{color:var(--side-red);text-align:right}
+.kills .lbl{font-size:var(--fs-micro);color:var(--ink-3)}
+.kills .lbl.r{text-align:right}
+.kills .ctr{text-align:center;font-size:var(--fs-micro);color:var(--ink-3)}
+.cmp{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.cmp .vals{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-body);font-weight:700}
+.cmp .vals .b{color:var(--side-blue)}.cmp .vals .r{color:var(--side-red)}
+.cmp .lab{margin:4px 0 8px;text-align:center;font-size:var(--fs-micro);color:var(--ink-3)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.dual .tr{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.dual .tr.l{transform:scaleX(-1)}
+.dual .tr i{display:block;height:100%;border-radius:3px}
+.dual .tr.l i{background:var(--side-blue)}.dual .tr.r i{background:var(--side-red)}
+
+/* 地图资源 */
+.objgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.obj{padding:10px 4px;border-radius:var(--r-control);background:var(--surface-2);text-align:center}
+.obj img{width:24px;height:24px}
+.obj .v{display:flex;justify-content:center;gap:6px;margin-top:6px;font-size:var(--fs-sub)}
+.obj .v .b{color:var(--side-blue)}.obj .v .r{color:var(--side-red)}
+.obj .n{margin-top:4px;font-size:10.5px;color:var(--ink-3)}
+
+/* 五路对位 */
+.lane{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:12px;margin-top:10px;display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:start}
+.lane .p{min-width:0}
+.lane .p.away{text-align:right}
+.lane .id{display:flex;align-items:center;gap:8px}
+.lane .p.away .id{flex-direction:row-reverse}
+.lane .chp{position:relative;width:40px;height:40px;flex:0 0 auto}
+.lane .chp img{width:40px;height:40px;border-radius:10px;display:block}
+.lane .chp .lv{position:absolute;right:-4px;bottom:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--world-800);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.lane .p.away .chp .lv{right:auto;left:-4px}
+.lane .pn{font-size:var(--fs-sub);font-weight:600;color:var(--ink-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane .cn{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.lane .kda{margin-top:8px;font-size:var(--fs-sub);font-weight:700;color:var(--ink-1)}
+.lane .cs{margin-top:2px;font-size:10.5px;color:var(--ink-3)}
+.lane .items{display:flex;gap:2px;margin-top:8px}
+.lane .p.away .items{justify-content:flex-end}
+.lane .items img{width:17px;height:17px;border-radius:4px;background:var(--surface-2)}
+.lane .mv{margin-top:10px;font-size:var(--fs-body);font-weight:800}
+.lane .p.home .mv{color:var(--side-blue)}.lane .p.away .mv{color:var(--side-red)}
+.lane .bar{height:4px;border-radius:2px;background:var(--surface-2);margin-top:4px;overflow:hidden}
+.lane .bar i{display:block;height:100%;border-radius:2px}
+.lane .p.home .bar i{background:var(--side-blue)}.lane .p.away .bar i{background:var(--side-red);margin-left:auto}
+.lane .ctr{text-align:center;padding-top:2px}
+.lane .ctr img{width:26px;height:26px}
+.lane .ctr .pn{margin-top:4px;font-size:10.5px;color:var(--ink-2);font-weight:600}
+.lane .ctr .df{margin-top:14px;font-size:10.5px;color:var(--ink-3);line-height:1.4}
+.lane .ctr .df b{display:block;margin-top:2px;font-size:var(--fs-micro)}
+
+/* 列表行 */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{display:block;font-size:var(--fs-body);font-weight:600;color:var(--ink-1)}
+.row .s{display:block;margin-top:3px;font-size:var(--fs-micro);color:var(--ink-3)}
+.wbar{width:3px;height:34px;border-radius:2px;flex:0 0 auto}
+.wbar.w{background:var(--win)}.wbar.l{background:var(--loss)}
+
+/* 名片 */
+.pcard{background:var(--world-800);border-radius:var(--r-shell);box-shadow:var(--shadow-world);padding:18px 16px;color:var(--on-world-1);margin:16px}
+.pcard .top{display:flex;align-items:center;gap:14px}
+.pcard .avatar{width:72px;height:72px;font-size:26px;background:rgba(255,255,255,.12);color:var(--on-world-1);box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+.pcard .nk{font-size:20px;font-weight:700}
+.pcard .gid{margin-top:4px;font-size:var(--fs-sub);color:var(--on-world-2)}
+.pcard .tags{display:flex;gap:6px;margin-top:8px}
+.pcard .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.pcard .cell{padding:10px;border-radius:var(--r-control);background:rgba(255,255,255,.07)}
+.pcard .cell .l{font-size:10.5px;color:var(--on-world-3)}
+.pcard .cell .v{margin-top:4px;font-size:var(--fs-sub);font-weight:600}
+
+/* 图标入口 */
+.entries{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.entry{display:flex;align-items:center;gap:10px;padding:14px;background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow-card);font-size:var(--fs-body);font-weight:600;color:var(--ink-1)}
+.entry .ico{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.entry .ico svg{width:18px;height:18px}
+
+/* 页签 */
+.tabs{display:flex;gap:4px;padding:0 16px;background:var(--world-800)}
+.tabs button{flex:1;height:40px;font-size:var(--fs-body);color:var(--on-world-2);position:relative;font-weight:500}
+.tabs button.on{color:var(--on-world-1);font-weight:700}
+.tabs button.on::after{content:'';position:absolute;left:50%;bottom:0;width:28px;height:3px;border-radius:2px;background:var(--gold);transform:translateX(-50%)}
+
+/* 骨架屏 */
+.skel{background:linear-gradient(90deg,#E8ECEA 25%,#F1F4F2 50%,#E8ECEA 75%);background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:8px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+@media (max-width:860px){
+  .board{grid-template-columns:1fr;justify-items:stretch}
+  .phone{justify-self:center}
+  .side{position:static;width:100%;max-width:390px;justify-self:center}
+}
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="board-head">
+    <h1>社区赛事小程序 · UI 改版原型 v1</h1>
+    <p>方向：把「工具型白卡」升级为「赛事导播台」——深墨青比分牌做主角，浅色纸面负责阅读，金色只给冠军与焦点。品牌青只做操作，对阵双方统一蓝 / 红。左侧为可点击原型，右侧为该屏设计要点。数据为示例。</p>
+  </header>
+
+  <div class="phone" id="phone">
+    <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i style="width:22px"></i></span></div>
+    <div class="navbar" id="navbar"></div>
+    <div class="scroll" id="scroll"></div>
+    <div class="tabbar" id="tabbar"></div>
+  </div>
+
+  <aside class="side">
+    <h2>关键屏</h2>
+    <div class="screen-list" id="screenlist"></div>
+    <div class="note" id="note"></div>
+    <h2>Token 速览</h2>
+    <div class="swatches" id="swatches"></div>
+  </aside>
+
+  <footer class="foot">
+    配套文档：<b>docs/design/UI改版方案.md</b>（现状问题清单、Token、组件规范、逐页改版清单、6.5 人日实施路径）。<br>
+    图标与英雄 / 装备 / 地图资源图为项目内既有素材（assets/match），仅用于原型演示；游戏图标 © Riot Games。
+  </footer>
+</div>
+
+<script>
+/* ================= 数据（示例） ================= */
+const T = [
+  { name:'12月冠军杯', stage:'比赛中', type:'杯赛', deadline:'12-12 10:40', cur:2 },
+  { name:'12月娱乐杯', stage:'报名中', type:'内战', deadline:'12-20 22:00', cur:0 }
+];
+const MATCHES = [
+  { id:'m1', tour:'12月冠军杯', round:'第一轮', home:'夜鸦', away:'青岚', hs:1, as:2, status:'live', time:'12-04 18:00', bo:'BO3', hc:'c1', ac:'c3' },
+  { id:'m2', tour:'12月冠军杯', round:'第一轮', home:'铁壁', away:'星陨', hs:0, as:0, status:'todo', time:'12-05 20:00', bo:'BO3', hc:'c4', ac:'c5' },
+  { id:'m3', tour:'12月冠军杯', round:'第二轮', home:'青岚', away:'铁壁', hs:2, as:0, status:'done', time:'12-06 15:00', bo:'BO3', hc:'c3', ac:'c4' },
+  { id:'m4', tour:'12月娱乐杯', round:'小组赛', home:'星陨', away:'夜鸦', hs:0, as:0, status:'todo', time:'12-07 19:30', bo:'BO1', hc:'c5', ac:'c1' }
+];
+const PLAYERS = [
+  { gid:'夜鸦丶阿泽#2001', nick:'阿泽', pos:'top', rank:'璀璨钻石 Ⅲ', rc:'#3B82C4', kda:'11 / 2 / 4', games:14, rate:'64%' },
+  { gid:'青岚丶小满#3312', nick:'小满', pos:'jungle', rank:'华贵铂金 Ⅰ', rc:'#2F8F6B', kda:'8 / 1 / 7', games:12, rate:'58%' },
+  { gid:'铁壁丶老周#1180', nick:'老周', pos:'mid', rank:'流光翡翠 Ⅱ', rc:'#2F8F6B', kda:'3 / 4 / 0', games:9, rate:'44%' },
+  { gid:'星陨丶K#7004', nick:'K', pos:'bot', rank:'超凡大师 120LP', rc:'#B45CD6', kda:'12 / 5 / 11', games:21, rate:'67%' },
+  { gid:'夜鸦丶木木#2045', nick:'木木', pos:'support', rank:'荣耀黄金 Ⅳ', rc:'#C89B3C', kda:'1 / 6 / 24', games:10, rate:'50%' }
+];
+const POS = [['top','上路'],['jungle','打野'],['mid','中路'],['bot','下路'],['support','辅助']];
+const STAND = [
+  ['夜鸦',3,3,'3 / 0',6,'+5',true],['青岚',3,2,'2 / 1',6,'+2',true],
+  ['铁壁',3,1,'1 / 2',3,'-1',false],['星陨',3,0,'0 / 3',0,'-6',false]
+];
+const LANES = [
+  { pos:'top', h:{n:'夜鸦丶阿泽',c:'Aatrox',lv:16,kda:'0 / 10 / 1',cs:164,rank:'璀璨钻石 Ⅲ',m:7211}, a:{n:'青岚丶小满',c:'Gnar',lv:18,kda:'11 / 2 / 4',cs:197,rank:'华贵铂金 Ⅰ',m:25616}, d:'+18,405' },
+  { pos:'jungle', h:{n:'夜鸦丶木木',c:'Jayce',lv:14,kda:'4 / 5 / 2',cs:43,rank:'荣耀黄金 Ⅳ',m:13274}, a:{n:'青岚丶老周',c:'Sylas',lv:16,kda:'8 / 1 / 7',cs:14,rank:'流光翡翠 Ⅱ',m:14209}, d:'+935' },
+  { pos:'mid', h:{n:'夜鸦丶K',c:'Vladimir',lv:15,kda:'3 / 4 / 0',cs:205,rank:'超凡大师',m:19215}, a:{n:'青岚丶阿泽',c:'Ryze',lv:16,kda:'7 / 2 / 7',cs:209,rank:'璀璨钻石 Ⅲ',m:19529}, d:'+314' },
+  { pos:'bot', h:{n:'夜鸦丶小满',c:'Draven',lv:16,kda:'8 / 11 / 1',cs:213,rank:'华贵铂金 Ⅰ',m:20338}, a:{n:'青岚丶K',c:'Yunara',lv:16,kda:'12 / 5 / 11',cs:200,rank:'超凡大师',m:32787}, d:'+12,449' },
+  { pos:'support', h:{n:'夜鸦丶老周',c:'Thresh',lv:12,kda:'0 / 9 / 9',cs:11,rank:'流光翡翠 Ⅱ',m:4075}, a:{n:'青岚丶木木',c:'Lulu',lv:13,kda:'1 / 6 / 24',cs:24,rank:'荣耀黄金 Ⅳ',m:7551}, d:'+3,476' }
+];
+const ITEMS = ['3020','3031','3040','3047','3078','3085','3089','3100','3113','3158','3175','3340','3504','3869','4642','4645','6617','6657','6672','6695','6697','6699','1001','1055','1058','1082','2520','3134'];
+
+/* ================= 状态 ================= */
+const S = { screen:'home', homeTour:0, schedType:'all', tourTab:'schedule', stage:0, game:2, metric:'damage', regPos:'mid', sub:false };
+const SCREENS = [
+  ['home','首页'],['schedule','赛程'],['registration','报名'],['players','选手'],['me','我的'],
+  ['tournament','赛事详情'],['match','对阵详情']
+];
+const NOTES = {
+  home:['深色页头承载当前置顶赛事：赛事名 28px + 阶段胶囊 + 报名截止，建立赛事语境','白壳卡片负 margin 叠入页头（−22px），圆角 24px，与卡片 12px 拉开层级','演示数据整块下移并加虚线描边，首屏不出现演示数字','对阵卡去掉 1rpx 硬描边改阴影分层；比分列固定宽度 + 等宽数字'],
+  schedule:['分段控件放进深色头，替代三张描边按钮','按日期分组，替代「一卡一场 + 重复赛事名」','未开赛显示 VS（辅助色），已完成不整体降透明度，改为胜负双方字重区分','加载更多改为底部加载条，可替换为触底自动加载'],
+  registration:['深色赛事头 + 五路名额条（满员变警告色）','位置选择从 picker 改为五路图标按钮组：少一次点击，剩余名额直接可见','名单行改选手行：头像 + ID + 位置 + 段位色点','筛选 chip 高度 40px（80rpx），满足触控目标'],
+  players:['筛选区收成一行：分路 chip 横滑 + 搜索胶囊','选手行右侧三项数据用等宽数字，胜率 >60% 用胜色','段位用色点 + 文字，不只靠文字'],
+  me:['深色名片：头像 72px + 昵称 + 游戏 ID + 位置 / 段位胶囊','四项资料改 2×2 网格，保持一致','我的出场加胜负色条，替代纯文字','战队 / 邀请改两张图标入口卡'],
+  tournament:['页签吸在深色页头下沿，选中态金色下划线','积分榜：名次色块、晋级行金色底 + 金色名次块、净胜局带正负号','阶段进度加进度条，替代纯数字','对阵树沿用同一套卡片语言（深色头 + 白底队伍行 + 金色晋级线）'],
+  match:['统一到全局 token：不再使用暖纸底与青 / 陶土红','比分牌左右两侧蓝 / 红竖条标示双方，胜方金色「胜」','局切换选中态用底部强调条，去掉 inset 阴影','五路对位：差值字号提到 11px（22rpx），装备图标放大，蓝色 / 红色分侧']
+};
+
+/* ================= 工具 ================= */
+const $ = (id) => document.getElementById(id);
+const crest = (c, t, lg) => `<span class="crest ${c}${lg ? ' lg' : ''}">${t}</span>`;
+const posIcon = (p) => `<img src="assets/position-${p}.png" alt="">`;
+function statusPill(s){
+  if (s === 'live') return `<span class="pill live"><i class="dot pulse"></i>进行中</span>`;
+  if (s === 'done') return `<span class="pill neutral">✓ 已完成</span>`;
+  return `<span class="pill muted"><i class="dot hollow"></i>尚未开赛</span>`;
+}
+function matchCard(m, showTour){
+  const started = m.hs + m.as > 0;
+  const homeWin = started && m.hs > m.as, awayWin = started && m.as > m.hs;
+  return `<div class="mcard" data-act="openMatch">
+    <div class="top"><span>${showTour ? m.tour + ' · ' : ''}${m.round}</span>${statusPill(m.status)}</div>
+    <div class="mid">
+      <div class="side home">${crest(m.hc, m.home[0])}<span class="name${homeWin ? '' : (started ? ' lose' : '')}">${m.home}</span></div>
+      <div class="score num${started ? '' : ' vs'}">${started ? m.hs + ' : ' + m.as : 'VS'}</div>
+      <div class="side away"><span class="name${awayWin ? '' : (started ? ' lose' : '')}">${m.away}</span>${crest(m.ac, m.away[0])}</div>
+    </div>
+    <div class="bot"><span>${m.time} · ${m.bo}</span><span class="go">查看 ›</span></div>
+  </div>`;
+}
+function playerRow(p){
+  const pl = POS.find((x) => x[0] === p.pos)[1];
+  return `<div class="prow" data-act="openPlayer">
+    <span class="avatar">${p.nick[0]}</span>
+    <span class="info">
+      <span class="gid">${p.gid}</span>
+      <span class="sub">${posIcon(p.pos)}${pl} · <span class="rank"><i style="background:${p.rc}"></i>${p.rank}</span></span>
+    </span>
+    <span class="stat"><b class="num">${p.rate}</b>${p.games} 场</span>
+  </div>`;
+}
+function stepper(cur){
+  return `<div class="stepper">${['报名','组队','比赛','结束'].map((l, i) =>
+    `<div class="step ${i < cur ? 'done' : (i === cur ? 'now' : '')}"><i>${i < cur ? '✓' : ''}</i><span>${l}</span></div>`).join('')}</div>`;
+}
+
+/* ================= 各屏渲染 ================= */
+function rHome(){
+  const t = T[S.homeTour];
+  return `
+  <section class="world">
+    <div class="kicker">COMMUNITY ESPORTS</div>
+    <h1>${t.name}</h1>
+    <div class="meta"><span class="pill gold">${t.stage}</span><span class="pill ghost">${t.type}</span><span>报名截止 ${t.deadline}</span></div>
+    <div class="chips" style="padding:14px 0 0">
+      ${T.map((x, i) => `<button class="chip${i === S.homeTour ? ' on' : ''}" data-act="homeTour" data-i="${i}" style="${i === S.homeTour ? '' : 'background:rgba(255,255,255,.10);color:#B9C9C5;box-shadow:none'}">${x.name}</button>`).join('')}
+    </div>
+  </section>
+  <div class="card overlap">
+    ${stepper(t.cur)}
+    <button class="btn primary" data-act="openTournament">查看赛事详情</button>
+  </div>
+  <div class="sectionhead"><h2>近期赛程</h2><button class="more" data-act="go" data-s="schedule">查看全部 ›</button></div>
+  <div class="pad stack">${MATCHES.slice(0, 2).map((m) => matchCard(m, true)).join('')}</div>
+  <div class="sectionhead"><h2>本周数据速览</h2><span class="pill warn">演示数据</span></div>
+  <div class="pad"><div class="metrics">
+    <div class="metric demo"><div class="lbl">一周对局</div><div class="val num">28<small>场</small></div><div class="cap">近 7 天</div></div>
+    <div class="metric demo"><div class="lbl">最多上场英雄</div><div class="champ"><img src="assets/Aatrox.png" alt=""><div><div style="font-size:15px;font-weight:600;color:var(--ink-1)">亚托克斯</div><div class="cap">上场 9 次</div></div></div></div>
+  </div></div>
+  <div style="height:24px"></div>`;
+}
+
+function rSchedule(){
+  const list = S.schedType === 'all' ? MATCHES : MATCHES.filter((m) => (S.schedType === 'cup' ? m.tour.includes('冠军') : m.tour.includes('娱乐')));
+  const groups = {};
+  list.forEach((m) => { (groups[m.time.slice(0, 5)] = groups[m.time.slice(0, 5)] || []).push(m); });
+  return `
+  <div class="seg">
+    ${[['all','全部'],['cup','杯赛'],['internal','内战']].map(([v, l]) => `<button class="${S.schedType === v ? 'on' : ''}" data-act="schedType" data-v="${v}">${l}</button>`).join('')}
+  </div>
+  ${Object.keys(groups).map((d) => `
+    <div class="daygroup">${d.replace('-', '月')}日 · ${d === '12-04' ? '周五' : d === '12-05' ? '周六' : d === '12-06' ? '周日' : '周一'}</div>
+    <div class="pad stack">${groups[d].map((m) => matchCard(m, true)).join('')}</div>
+  `).join('')}
+  <div style="padding:18px 16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:var(--ink-3)">
+    <span class="skel" style="width:16px;height:16px;border-radius:50%"></span>加载更多
+  </div>`;
+}
+
+function rRegistration(){
+  const slots = [['top',2,3],['jungle',3,3],['mid',1,3],['bot',3,3],['support',2,3]];
+  return `
+  <section class="world">
+    <div class="kicker">报名赛事</div>
+    <h1>12月冠军杯</h1>
+    <div class="meta"><span class="pill gold">报名开放</span><span>截止 12-12 10:40</span></div>
+  </section>
+  <div class="card overlap">
+    <div style="font-size:var(--fs-sub);font-weight:600;color:var(--ink-2);margin-bottom:12px">五路名额</div>
+    <div class="slots">
+      ${slots.map(([p, c, l]) => `<div class="slot${c >= l ? ' full' : ''}">${posIcon(p)}<span>${POS.find((x) => x[0] === p)[1]}</span><span class="bar"><i style="width:${c / l * 100}%"></i></span><span class="cnt num">${c} / ${l}${c >= l ? ' 已满' : ''}</span></div>`).join('')}
+    </div>
+  </div>
+  <div class="pad" style="margin-top:14px">
+    <div class="card">
+      <div style="font-size:var(--fs-h3);font-weight:600;color:var(--ink-1)">提交报名</div>
+      <div class="field">
+        <label>报名位置</label>
+        <div class="posgrid">
+          ${POS.map(([v, l]) => `<button class="posbtn${S.regPos === v ? ' on' : ''}" data-act="regPos" data-v="${v}" ${v === 'jungle' || v === 'bot' ? 'disabled' : ''}>${posIcon(v)}${l}</button>`).join('')}
+        </div>
+        <div style="margin-top:10px;font-size:var(--fs-micro);color:var(--ink-3)">当前所选：中路，剩余 <b class="num" style="color:var(--accent)">2</b> 个名额。打野 / 下路已满。</div>
+      </div>
+      <div class="switch">
+        <span><span class="t">愿意担任替补</span><span class="d">仅作标记，不影响正选名额</span></span>
+        <button class="toggle${S.sub ? ' on' : ''}" data-act="toggleSub" aria-label="愿意担任替补"></button>
+      </div>
+      <button class="btn primary" style="margin-top:6px">确认报名</button>
+    </div>
+  </div>
+  <div class="sectionhead"><h2>公开报名名单</h2><span class="pill accent num">11 人</span></div>
+  <div class="chips">
+    <button class="chip on">全部</button>
+    ${POS.map(([v, l]) => `<button class="chip">${posIcon(v)}${l}</button>`).join('')}
+  </div>
+  <div class="search"><span>输入完整游戏 ID</span><span style="flex:1"></span><span class="go">搜索</span></div>
+  <div class="pad stack">${PLAYERS.map(playerRow).join('')}</div>
+  <div style="height:24px"></div>`;
+}
+
+function rPlayers(){
+  return `
+  <div class="chips">
+    <button class="chip on">全部</button>
+    ${POS.map(([v, l]) => `<button class="chip">${posIcon(v)}${l}</button>`).join('')}
+  </div>
+  <div class="search"><span>输入游戏名#编号</span><span style="flex:1"></span><span class="go">查询</span></div>
+  <div class="pad stack">${PLAYERS.map(playerRow).join('')}</div>
+  <div style="height:24px"></div>`;
+}
+
+function rMe(){
+  return `
+  <div class="pcard">
+    <div class="top">
+      <span class="avatar">泽</span>
+      <span style="flex:1;min-width:0">
+        <span class="nk" style="display:block">阿泽</span>
+        <span class="gid" style="display:block">夜鸦丶阿泽#2001</span>
+        <span class="tags"><span class="pill ghost">上路</span><span class="pill ghost">璀璨钻石 Ⅲ</span></span>
+      </span>
+    </div>
+    <div class="grid">
+      <div class="cell"><div class="l">主位置</div><div class="v">上路</div></div>
+      <div class="cell"><div class="l">副位置</div><div class="v">打野</div></div>
+      <div class="cell"><div class="l">当前段位</div><div class="v">璀璨钻石 Ⅲ</div></div>
+      <div class="cell"><div class="l">历史最高</div><div class="v">超凡大师 100LP</div></div>
+    </div>
+  </div>
+  <div class="pad stack">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:var(--fs-h3);font-weight:600;color:var(--ink-1)">我的报名</span><span class="pill accent num">2 条</span>
+      </div>
+      <div class="row"><span><span class="t">12月冠军杯</span><span class="s">上路 · 回执 20261201-0007</span></span><span class="pill win">报名有效</span></div>
+      <div class="row"><span><span class="t">12月娱乐杯</span><span class="s">打野 · 回执 20261203-0012</span></span><span class="pill muted">已撤回</span></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:var(--fs-h3);font-weight:600;color:var(--ink-1)">我的出场</span><span class="pill accent num">14 场</span>
+      </div>
+      <div class="row" data-act="openMatch"><span class="wbar w"></span><span style="flex:1"><span class="t">12月冠军杯 · 第一轮 · 第 3 局</span><span class="s">夜鸦 2 : 1 青岚 · 亚托克斯 · KDA 11/2/4</span></span><span class="pill win">胜</span></div>
+      <div class="row" data-act="openMatch"><span class="wbar l"></span><span style="flex:1"><span class="t">12月冠军杯 · 第一轮 · 第 2 局</span><span class="s">夜鸦 1 : 1 青岚 · 亚托克斯 · KDA 4/7/9</span></span><span class="pill loss">负</span></div>
+    </div>
+    <div class="entries">
+      <button class="entry" data-act="go" data-s="tournament"><span class="ico">${ICON.shield}</span>我的战队</button>
+      <button class="entry" data-act="go" data-s="tournament"><span class="ico">${ICON.mail}</span>我的邀请</button>
+    </div>
+  </div>
+  <div style="height:24px"></div>`;
+}
+
+function rTournament(){
+  const tabs = [['schedule','赛程'],['announcements','公告'],['rules','规则']];
+  let body = '';
+  if (S.tourTab === 'schedule') {
+    body = `
+    <div class="chips" style="padding-top:14px">
+      ${['小组赛 A','小组赛 B','决赛'].map((n, i) => `<button class="chip${S.stage === i ? ' on' : ''}" data-act="stage" data-i="${i}">${n}</button>`).join('')}
+    </div>
+    <div class="pad stack">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end">
+          <span><span style="display:block;font-size:var(--fs-h3);font-weight:600;color:var(--ink-1)">${['小组赛 A','小组赛 B','决赛'][S.stage]}</span><span style="font-size:var(--fs-micro);color:var(--ink-3)">${S.stage === 2 ? '单败淘汰 · BO5' : '单循环 · 胜场积 3 分'}</span></span>
+          <span class="num" style="font-size:var(--fs-h3);color:var(--accent)">${S.stage === 2 ? '1 / 1' : '4 / 6'}<span style="font-size:11px;color:var(--ink-3);font-weight:400"> 场已完成</span></span>
+        </div>
+        <div class="bar" style="height:6px;border-radius:3px;background:var(--surface-2);margin-top:10px;overflow:hidden"><i style="display:block;height:100%;width:${S.stage === 2 ? 100 : 66}%;background:var(--accent);border-radius:3px"></i></div>
+      </div>
+      ${S.stage === 2 ? '' : `
+      <div class="card" style="padding:12px 8px">
+        <table class="table">
+          <thead><tr><th class="rk"></th><th style="text-align:left">战队</th><th>已赛</th><th>胜/负</th><th>积分</th><th>净胜局</th></tr></thead>
+          <tbody>
+            ${STAND.map((r, i) => `<tr class="${r[6] ? 'q' : ''}"><td class="rk"><span class="num">${i + 1}</span></td><td class="tm">${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[3]}</td><td class="pts num">${r[4]}</td><td class="diff num ${r[5][0] === '+' ? 'up' : 'dn'}">${r[5]}</td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div style="margin-top:8px;font-size:10.5px;color:var(--ink-3);padding:0 4px">金色行为晋级区</div>
+      </div>`}
+      ${MATCHES.filter((m) => S.stage === 2 ? m.round === '第一轮' : m.round !== '第一轮').slice(0, 3).map((m) => matchCard(m, false)).join('')}
+    </div>`;
+  } else if (S.tourTab === 'announcements') {
+    body = `<div class="pad" style="margin-top:14px"><div class="card">
+      <div class="row"><span><span class="t">12月冠军杯赛程公布</span><span class="s" style="display:block;line-height:1.7">小组赛采用单循环，胜场积 3 分；前二晋级决赛 BO5。请各队队长在 12-03 前确认阵容。</span></span><span class="pill muted num">12-01</span></div>
+      <div class="row"><span><span class="t">回放上传说明</span><span class="s" style="display:block;line-height:1.7">每局结束后由管理员上传 ROFL 回放，审核发布后可在对阵详情查看战报。</span></span><span class="pill muted num">12-02</span></div>
+    </div></div>`;
+  } else {
+    body = `<div class="pad" style="margin-top:14px"><div class="card">
+      <div style="font-size:var(--fs-micro);color:var(--ink-3);margin-bottom:8px">发布时间：2026-12-01 10:00</div>
+      ${[['一、赛制','小组赛单循环，胜场积 3 分，负场 0 分；同分按净胜局排序。'],['二、阵容','每队含队长最多 5 人，五个位置各 1 人；报名后不可更换位置。'],['三、弃权','开赛 15 分钟内未到齐视为弃权，判负 0 : 2，不计入个人出场。']].map(([t, c]) => `<div style="padding:12px 0;border-top:1px solid var(--line)"><div style="font-size:var(--fs-body);font-weight:600;color:var(--ink-1);margin-bottom:6px">${t}</div><div style="font-size:var(--fs-sub);line-height:1.8;color:var(--ink-2)">${c}</div></div>`).join('')}
+    </div></div>`;
+  }
+  return `
+  <section class="world" style="padding-bottom:0">
+    <div class="kicker">杯赛 · 比赛中</div>
+    <h1>12月冠军杯</h1>
+    <div class="meta"><span>报名截止 12-12 10:40</span></div>
+  </section>
+  <div class="tabs">${tabs.map(([v, l]) => `<button class="${S.tourTab === v ? 'on' : ''}" data-act="tourTab" data-v="${v}">${l}</button>`).join('')}</div>
+  ${body}
+  <div style="height:24px"></div>`;
+}
+
+function rMatch(){
+  const g = S.game;
+  const kills = [[15, 39], [22, 18], [31, 24]][g - 1];
+  const cmp = [
+    ['总经济', '48,409', '60,737', '+12,328', 44, 56],
+    ['英雄伤害', '64,113', '99,692', '+35,579', 39, 61]
+  ];
+  const obj = [['objective-tower','防御塔',[1,1],[1,1],[0,3]],['objective-dragon','小龙',[1,1],[1,1],[2,2]],['objective-herald','虚空巢虫',[0,1],[0,3],[1,1]],['objective-baron','纳什男爵',[0,0],[0,1],[1,0]],['objective-horde','峡谷先锋',[0,0],[0,0],[1,0]]];
+  const metricLabel = { damage: '英雄伤害', gold: '对局经济', conversion: '伤害转化率' }[S.metric];
+  return `
+  <div class="sb">
+    <div class="eyebrow"><span>赛后战报 · A 组</span><span class="pill gold">✓ 已完成</span></div>
+    <div class="stitle">第一轮 · BO3</div>
+    <div class="row">
+      <div class="team home">${crest('c1', '夜', true)}<span class="tname lose">夜鸦</span><span class="tres">系列赛落败</span></div>
+      <div class="sc"><div class="n num">1 : 2</div><div class="c">系列赛比分</div></div>
+      <div class="team away">${crest('c3', '青', true)}<span class="tname">青岚</span><span class="tres win">系列赛胜利</span></div>
+    </div>
+    <div class="time">2026-12-04 18:00 · 北京时间</div>
+  </div>
+  <div class="gametabs">
+    ${[[1,'第 1 局','2 胜 · 弃权'],[2,'第 2 局','1 胜 · 弃权'],[3,'第 3 局','2 胜 · 25:33']].map(([i, t, m]) => `<button class="gtab${g === i ? ' on' : ''}" data-act="game" data-i="${i}"><span class="t">${t}</span><span class="m">${m}</span></button>`).join('')}
+  </div>
+  <div class="pad" style="margin-top:14px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;font-size:var(--fs-micro);color:var(--ink-3)"><span>第 ${g} 局 · 团队表现</span><span>ROFL 回放</span></div>
+      <div class="kills">
+        <span><span class="lbl" style="display:block;color:var(--side-blue);font-weight:600">蓝方 · 落败</span><span class="k blue num">${kills[0]}</span><span class="lbl" style="display:block">夜鸦</span></span>
+        <div class="ctr">团队击杀<div class="num" style="margin-top:6px;font-size:var(--fs-sub);color:var(--ink-1)">25:33</div></div>
+        <span><span class="lbl r" style="display:block;color:var(--side-red);font-weight:600">红方 · 胜利</span><span class="k red num">${kills[1]}</span><span class="lbl r" style="display:block">青岚</span></span>
+      </div>
+      ${cmp.map(([l, a, b, d, wa, wb]) => `<div class="cmp">
+        <div class="vals"><span class="b num">${a}</span><span class="r num">${b}</span></div>
+        <div class="lab">${l} · 红方 ${d}</div>
+        <div class="dual"><span class="tr l"><i style="width:${wa}%"></i></span><span class="tr r"><i style="width:${wb}%"></i></span></div>
+      </div>`).join('')}
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:var(--fs-h3);font-weight:600;color:var(--ink-1)">地图资源</span>
+        <span style="font-size:10.5px;color:var(--ink-3)"><i class="dot" style="background:var(--side-blue);display:inline-block;margin-right:4px"></i>蓝方 <i class="dot" style="background:var(--side-red);display:inline-block;margin:0 4px 0 10px"></i>红方</span>
+      </div>
+      <div class="objgrid">
+        ${obj.map(([ic, n, v]) => `<div class="obj"><img src="assets/${ic}.png" alt=""><div class="v num"><span class="b">${v[g - 1][0]}</span><span class="r">${v[g - 1][1]}</span></div><div class="n">${n}</div></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="sectionhead"><h2>五路对位</h2><span style="font-size:var(--fs-micro);color:var(--ink-3)">第 ${g} 局 · 10 名出场选手</span></div>
+  <div class="pad">
+    <div class="seg light" style="padding:0;background:none;margin-bottom:4px">
+      ${[['damage','英雄伤害'],['gold','对局经济'],['conversion','伤害转化率']].map(([v, l]) => `<button class="${S.metric === v ? 'on' : ''}" data-act="metric" data-v="${v}">${l}</button>`).join('')}
+    </div>
+    ${LANES.map((ln, li) => {
+      const hm = ln.h.m, am = ln.a.m;
+      const hw = Math.round(hm / (hm + am) * 100), aw = 100 - hw;
+      const items = (seed) => Array.from({ length: 6 }, (_, k) => `<img src="assets/${ITEMS[(seed + k * 3) % ITEMS.length]}.png" alt="">`).join('');
+      return `<div class="lane">
+        <div class="p home">
+          <div class="id"><span class="chp"><img src="assets/${ln.h.c}.png" alt=""><span class="lv num">${ln.h.lv}</span></span><span style="min-width:0"><span class="pn" style="display:block">${ln.h.n}</span><span class="cn" style="display:block">${ln.h.c}</span></span></div>
+          <div class="kda num">${ln.h.kda}</div>
+          <div class="cs num">${ln.h.cs} CS · ${ln.h.rank}</div>
+          <div class="items">${items(li * 5)}</div>
+          <div class="mv num">${hm.toLocaleString()}</div>
+          <div class="bar"><i style="width:${hw}%"></i></div>
+        </div>
+        <div class="ctr">${posIcon(ln.pos)}<div class="pn">${POS.find((x) => x[0] === ln.pos)[1]}</div><div class="df">${metricLabel}<b class="num" style="color:var(--side-red)">${ln.d}</b></div></div>
+        <div class="p away">
+          <div class="id"><span class="chp"><img src="assets/${ln.a.c}.png" alt=""><span class="lv num">${ln.a.lv}</span></span><span style="min-width:0"><span class="pn" style="display:block">${ln.a.n}</span><span class="cn" style="display:block">${ln.a.c}</span></span></div>
+          <div class="kda num">${ln.a.kda}</div>
+          <div class="cs num">${ln.a.cs} CS · ${ln.a.rank}</div>
+          <div class="items">${items(li * 5 + 2)}</div>
+          <div class="mv num">${am.toLocaleString()}</div>
+          <div class="bar"><i style="width:${aw}%"></i></div>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="padding:20px 8px;text-align:center;font-size:10.5px;line-height:1.8;color:var(--ink-3)">数据来自赛事回放 · 游戏图标 © Riot Games</div>
+  </div>`;
+}
+
+/* ================= 图标 ================= */
+const ICON = {
+  home:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 3 10.5V20a1 1 0 0 0 1 1h5v-6h6v6h5a1 1 0 0 0 1-1v-9.5z"/></svg>',
+  schedule:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm0 6h10v10H7V8zm2 3v2h2v-2H9zm4 0v2h2v-2h-2z"/></svg>',
+  registration:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1zm0 4H6v14h12V6h-3v1H9V6zm1 5h6v2h-6v-2zm0 4h6v2h-6v-2z"/></svg>',
+  players:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm7 0a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM2 20c0-3.3 3.1-6 7-6s7 2.7 7 6v1H2v-1zm15.5-4.6c2.6.8 4.5 2.9 4.5 5.6v1h-4v-1c0-2.1-.9-4-2.4-5.4l1.9-.2z"/></svg>',
+  me:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0 2c4.4 0 8 2.7 8 6v2H4v-2c0-3.3 3.6-6 8-6z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5.3 3.4 10.2 8 11.5 4.6-1.3 8-6.2 8-11.5V5z"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 8 8-5H4z"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>'
+};
+const TABS = [['home','首页'],['schedule','赛程'],['registration','报名'],['players','选手'],['me','我的']];
+const TITLES = { home:'社区赛事', schedule:'赛程', registration:'报名', players:'选手', me:'我的', tournament:'赛事详情', match:'对阵详情' };
+const DETAIL = { tournament:1, match:1 };
+
+/* ================= 渲染 ================= */
+function render(){
+  const isDetail = !!DETAIL[S.screen];
+  $('navbar').innerHTML = (isDetail ? `<span class="back" data-act="go" data-s="home">${ICON.back}</span>` : '<span style="width:28px"></span>') +
+    `<span class="title">${TITLES[S.screen]}</span><span class="capsule">··· &nbsp;◉</span>`;
+  const fn = { home:rHome, schedule:rSchedule, registration:rRegistration, players:rPlayers, me:rMe, tournament:rTournament, match:rMatch }[S.screen];
+  $('scroll').innerHTML = fn();
+  $('scroll').scrollTop = 0;
+  $('tabbar').style.display = isDetail ? 'none' : 'flex';
+  $('tabbar').innerHTML = TABS.map(([v, l]) => `<button class="${S.screen === v ? 'on' : ''}" data-act="go" data-s="${v}">${ICON[v]}<span>${l}</span></button>`).join('');
+  $('screenlist').innerHTML = SCREENS.map(([v, l]) => `<button class="${S.screen === v ? 'on' : ''}" data-act="go" data-s="${v}">${l}</button>`).join('');
+  $('note').innerHTML = `<h3>${SCREENS.find((x) => x[0] === S.screen)[1]} · 设计要点</h3><ul>${NOTES[S.screen].map((n) => `<li>${n}</li>`).join('')}</ul>`;
+  location.hash = S.screen;
+}
+
+const SW = [['#EDF0EE','canvas',1],['#FFFFFF','surface',1],['#F4F6F4','surf-2',1],['#0C1D1C','w-900'],['#102A2A','w-800'],['#163837','w-700'],
+  ['#0F766E','accent'],['#C89B3C','gold'],['#2F6FD0','blue'],['#C2453A','red'],['#1F8A5B','win'],['#B77A16','warn']];
+$('swatches').innerHTML = SW.map(([c, n, l]) => `<span class="sw${l ? ' light' : ''}" style="background:${c}">${n}</span>`).join('');
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act;
+  if (a === 'go') S.screen = el.dataset.s;
+  else if (a === 'homeTour') S.homeTour = +el.dataset.i;
+  else if (a === 'schedType') S.schedType = el.dataset.v;
+  else if (a === 'tourTab') S.tourTab = el.dataset.v;
+  else if (a === 'stage') S.stage = +el.dataset.i;
+  else if (a === 'game') S.game = +el.dataset.i;
+  else if (a === 'metric') S.metric = el.dataset.v;
+  else if (a === 'regPos') S.regPos = el.dataset.v;
+  else if (a === 'toggleSub') S.sub = !S.sub;
+  else if (a === 'openMatch') S.screen = 'match';
+  else if (a === 'openTournament') S.screen = 'tournament';
+  else if (a === 'openPlayer') S.screen = 'players';
+  render();
+});
+
+const h = location.hash.replace('#', '');
+if (SCREENS.some((x) => x[0] === h)) S.screen = h;
+render();
+</script>
+</body>
+</html>

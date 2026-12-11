@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="在浏览器本地验证并解析英雄联盟 ROFL2 录像文件，不上传任何数据。" />
+    <title>ROFL Lab — 本地录像解析器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="ROFL Lab 首页">
+          <span class="brand-mark">R/</span>
+          <span>ROFL LAB</span>
+        </a>
+        <span class="local-badge"><i data-lucide="lock-keyhole"></i>100% 本地运行</span>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow">LEAGUE OF LEGENDS · REPLAY UTILITY</p>
+            <h1 id="page-title">先验证，<br /><span>再解析。</span></h1>
+            <p class="intro">读取 ROFL2 文件头、对局统计与全部压缩帧。每一步都有明确结果，文件不会离开你的设备。</p>
+          </div>
+          <aside class="scope-panel" aria-label="解析范围">
+            <span class="scope-index">SCOPE / 01</span>
+            <h2>不是只读文件尾</h2>
+            <ul>
+              <li><span>01</span>RIOT 容器与版本</li>
+              <li><span>02</span>对局元数据与玩家统计</li>
+              <li><span>03</span>Zstandard 全帧解压校验</li>
+            </ul>
+            <p>解析数据不等于播放录像，本工具不会启动游戏客户端。</p>
+          </aside>
+        </section>
+
+        <section class="workspace" aria-label="文件解析工作区">
+          <div id="drop-zone" class="drop-zone">
+            <input id="file-input" type="file" accept=".rofl,application/octet-stream" hidden />
+            <div class="upload-icon"><i data-lucide="file-up"></i></div>
+            <div class="drop-copy">
+              <h2 id="drop-title">把 .rofl 文件拖到这里</h2>
+              <p id="drop-description">或从电脑中选择一份录像，支持 ROFL2，最大 128 MB</p>
+            </div>
+            <button id="select-button" class="primary-button" type="button">
+              <i data-lucide="folder-open"></i><span>选择 ROFL 文件</span>
+            </button>
+          </div>
+          <div class="privacy-note">
+            <i data-lucide="shield-check"></i>
+            <span>纯浏览器解析 · 无上传请求 · 刷新后清除结果</span>
+          </div>
+        </section>
+
+        <section id="loading-panel" class="loading-panel" hidden aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <div><strong id="loading-title">正在读取文件</strong><p id="loading-detail">准备解析…</p></div>
+        </section>
+
+        <section id="error-panel" class="error-panel" hidden aria-live="assertive">
+          <i data-lucide="circle-alert"></i>
+          <div><h2>解析未完成</h2><p id="error-message"></p></div>
+          <button id="error-retry" class="text-button" type="button">重新选择</button>
+        </section>
+
+        <div id="results" hidden>
+          <section class="result-heading" aria-labelledby="result-title">
+            <div>
+              <p class="eyebrow success-text">PARSE COMPLETE</p>
+              <h2 id="result-title">文件解析通过</h2>
+              <p id="file-name" class="file-name"></p>
+            </div>
+            <div class="result-actions">
+              <button id="reset-button" class="secondary-button" type="button"><i data-lucide="rotate-ccw"></i>解析另一份</button>
+              <button id="download-button" class="primary-button" type="button"><i data-lucide="download"></i>导出 JSON</button>
+            </div>
+          </section>
+
+          <section id="summary-grid" class="summary-grid" aria-label="对局摘要"></section>
+
+          <section class="detail-grid">
+            <article class="panel">
+              <div class="panel-heading"><h3>容器信息</h3><span>HEADER</span></div>
+              <dl id="container-details" class="data-list"></dl>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><h3>完整性检查</h3><span>VALIDATION</span></div>
+              <ul id="validation-list" class="validation-list"></ul>
+            </article>
+          </section>
+
+          <section class="players-section" aria-labelledby="players-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">PLAYER STATISTICS</p><h2 id="players-title">玩家数据</h2></div>
+              <div class="team-legend"><span class="team-100">蓝方</span><span class="team-200">红方</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>队伍</th><th>英雄 / 玩家</th><th>K / D / A</th><th>等级</th><th>金币</th><th>英雄伤害</th><th>视野得分</th><th>结果</th></tr></thead>
+                <tbody id="player-rows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <details class="raw-panel">
+            <summary><span><i data-lucide="braces"></i>查看规范化 JSON</span><i data-lucide="chevron-down"></i></summary>
+            <pre id="raw-json"></pre>
+          </details>
+        </div>
+      </main>
+
+      <footer><span>ROFL LAB / LOCAL DATA TOOL</span><span>不上传 · 不解密账号 · 不播放录像</span></footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

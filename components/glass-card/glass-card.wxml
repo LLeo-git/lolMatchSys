@@ -1,3 +1,0 @@
-<view class="glass glass--{{variant}}">
-  <slot></slot>
-</view>

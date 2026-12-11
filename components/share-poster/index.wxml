@@ -1,0 +1,16 @@
+<view wx:if="{{visible}}" class="sp-mask" bindtap="onClose">
+  <view class="sp-sheet" catchtap="noop">
+    <scroll-view class="sp-scroll" scroll-y>
+      <canvas
+        type="2d"
+        id="poster"
+        class="sp-canvas"
+        style="width: 750rpx; height: {{canvasHeight}}rpx;"
+      ></canvas>
+    </scroll-view>
+    <view class="sp-actions">
+      <button class="secondary-button sp-button" bindtap="onClose">关闭</button>
+      <button class="primary-button sp-button" loading="{{saving}}" bindtap="onSave">保存图片</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,11 @@
+<view class="slot-meter">
+  <view wx:if="{{title}}" class="slot-meter-title">{{title}}</view>
+  <view wx:for="{{slots}}" wx:key="value" class="slot-row {{item.limit > 0 && item.count >= item.limit ? 'full' : ''}}">
+    <image wx:if="{{item.icon}}" class="slot-icon" src="{{item.icon}}" mode="aspectFit" />
+    <text class="slot-label">{{item.label}}</text>
+    <view class="slot-bar">
+      <view class="slot-fill" style="width: {{item.limit > 0 ? (item.count / item.limit * 100) : 0}}%"></view>
+    </view>
+    <text class="slot-count num">{{item.count}} / {{item.limit}}{{item.limit > 0 && item.count >= item.limit ? ' 已满' : ''}}</text>
+  </view>
+</view>

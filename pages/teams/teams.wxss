@@ -1,0 +1,129 @@
+.teams-page { padding: 0 0 48rpx; }
+
+/* —— 深色页头 —— */
+.tm-head {
+  padding: 8rpx 32rpx 28rpx;
+  background: var(--world-800);
+  color: var(--on-world-1);
+}
+.tm-kicker {
+  color: var(--on-world-3);
+  font-size: var(--fs-micro);
+  letter-spacing: 4rpx;
+  line-height: 1.4;
+}
+.tm-title {
+  margin-top: 12rpx;
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.tm-sub {
+  margin-top: 12rpx;
+  color: var(--on-world-2);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+}
+.tm-actions {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+.tm-switch {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 80rpx;
+  padding: 0 24rpx;
+  border-radius: var(--r-control);
+  background: rgba(var(--g), 0.06);
+}
+.tm-switch-label {
+  flex-shrink: 0;
+  color: var(--on-world-3);
+  font-size: var(--fs-micro);
+}
+.tm-switch-value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--on-world-1);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tm-switch-action {
+  flex-shrink: 0;
+  color: var(--on-world-2);
+  font-size: var(--fs-sub);
+}
+.tm-invite {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 80rpx;
+  min-height: 80rpx;
+  margin: 0 0 0 auto;
+  padding: 0 28rpx;
+  border-radius: var(--r-control);
+  background: var(--acid-fill);
+  color: var(--on-acid);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tm-block { margin: 24rpx 32rpx 0; }
+.tm-copy {
+  display: block;
+  margin-bottom: 24rpx;
+  line-height: 1.7;
+}
+.tm-my-team {
+  border: 2rpx solid var(--accent);
+}
+.tm-my-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+.tm-my-head .section-title { margin-bottom: 0; }
+.tm-team-name {
+  color: var(--ink-1);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.tm-action { margin-top: 24rpx; }
+
+.tm-input {
+  min-height: 88rpx;
+  padding: 0 24rpx;
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+  color: var(--ink-1);
+  font-size: var(--fs-body);
+  line-height: 88rpx;
+}
+.tm-input-placeholder { color: var(--ink-3); }
+
+.tm-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16rpx;
+  padding: 0 32rpx;
+}
+.tm-empty {
+  color: var(--ink-3);
+  text-align: center;
+}
+.tm-more {
+  width: auto;
+  margin: 32rpx 32rpx 0;
+}

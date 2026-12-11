@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "选手详情",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index",
+    "state-view": "/components/state-view/index",
+    "share-poster": "/components/share-poster/index",
+    "section-header": "/components/section-header/index"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "esports-player",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^4.2.1",
+    "wx-server-sdk": "^4.0.2"
+  }
+}

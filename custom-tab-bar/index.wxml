@@ -1,21 +1,13 @@
-<view class="tabbar">
-  <view class="tabbar__line"></view>
-  <view class="tabbar__inner">
-    <view
-      wx:for="{{tabs}}"
-      wx:key="path"
-      class="tab {{selected === index ? 'tab--active' : ''}}"
-      data-index="{{index}}"
-      bindtap="onTap"
-      hover-class="tab--press"
-      hover-stay-time="80"
-      aria-role="tab"
-      aria-label="{{item.text}}"
-    >
-      <view class="glyph-box">
-        <text class="glyph">{{item.glyph}}</text>
-      </view>
-      <text class="label">{{item.text}}</text>
-    </view>
+<view class="tab-bar">
+  <view
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    class="tab-item {{selected === index ? 'active' : ''}}"
+    data-url="{{item.pagePath}}"
+    data-index="{{index}}"
+    bindtap="switchTab"
+  >
+    <image class="tab-icon" src="/assets/tabbar/{{item.icon}}{{selected === index ? '-active' : ''}}.png" mode="aspectFit" />
+    <text class="tab-text">{{item.text}}</text>
   </view>
 </view>

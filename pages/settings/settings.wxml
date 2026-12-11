@@ -1,0 +1,119 @@
+<view class="page settings-page">
+  <nav-bar title="个人设置" back />
+  <state-view loading="{{loading}}" error="{{error}}" bindretry="loadMe">
+    <block wx:if="{{!loggedIn}}">
+      <view class="st-hero">
+        <view class="st-kicker">SETTINGS</view>
+        <view class="st-title">个人设置</view>
+        <view class="st-copy">登录后可修改头像、游戏资料和段位信息。</view>
+      </view>
+      <view class="st-card">
+        <button class="primary-button" bindtap="handleLogin">微信登录</button>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="st-hero">
+        <view class="st-identity">
+          <image wx:if="{{avatarUrl}}" class="st-avatar" src="{{avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="st-avatar st-avatar-fallback">{{avatarText}}</view>
+          <view class="st-identity-text">
+            <view class="st-nickname">{{form.nickname || '未命名选手'}}</view>
+            <view class="st-game">{{form.gameId || '未绑定游戏 ID'}}</view>
+          </view>
+        </view>
+        <button class="st-avatar-button" loading="{{avatarUploading}}" bindtap="changeAvatar">更换头像</button>
+      </view>
+
+      <view class="st-card">
+        <view class="section-title">基本资料</view>
+        <view class="caption st-tip">支持 JPG、PNG、WebP，图片不超过 5MB</view>
+        <view class="st-label">昵称</view>
+        <input class="st-input" value="{{form.nickname}}" data-field="nickname" bindinput="onInput" maxlength="40" placeholder="请输入昵称" placeholder-class="st-input-placeholder" />
+        <view class="st-label">游戏 ID</view>
+        <input class="st-input" value="{{form.gameId}}" data-field="gameId" bindinput="onInput" maxlength="22" placeholder="游戏名#编号，例如：召唤师小明#1234" placeholder-class="st-input-placeholder" />
+        <view class="caption st-hint">游戏名 3-16 位中文、字母、数字或 +；编号 3-5 位字母或数字。</view>
+
+        <view class="st-label">主位置</view>
+        <view class="st-pos-grid">
+          <view
+            wx:for="{{positionOptions}}"
+            wx:key="value"
+            class="st-pos {{primaryIndex === index ? 'active' : ''}}"
+            hover-class="st-pos-hover"
+            data-kind="primary"
+            data-index="{{index}}"
+            bindtap="onPositionTap"
+          >
+            <image wx:if="{{item.value}}" class="st-pos-icon" src="/assets/match/icons/position-{{item.value}}.png" mode="aspectFit" />
+            <text class="st-pos-label">{{item.label}}</text>
+          </view>
+        </view>
+
+        <view class="st-label">副位置</view>
+        <view class="st-pos-grid">
+          <view
+            wx:for="{{positionOptions}}"
+            wx:key="value"
+            class="st-pos {{secondaryIndex === index ? 'active' : ''}}"
+            hover-class="st-pos-hover"
+            data-kind="secondary"
+            data-index="{{index}}"
+            bindtap="onPositionTap"
+          >
+            <image wx:if="{{item.value}}" class="st-pos-icon" src="/assets/match/icons/position-{{item.value}}.png" mode="aspectFit" />
+            <text class="st-pos-label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="panel st-block">
+        <view class="section-title">当前段位</view>
+        <picker range="{{tierOptions}}" range-key="label" value="{{currentTierIndex}}" data-kind="current" bindchange="onTierChange">
+          <view class="st-picker">
+            <text class="st-picker-value">{{tierOptions[currentTierIndex].label}}</text>
+            <text class="st-picker-action">选择 ▾</text>
+          </view>
+        </picker>
+        <picker wx:if="{{tierOptions[currentTierIndex].hasDivisions}}" range="{{divisionOptions}}" range-key="label" value="{{currentDivisionIndex}}" data-kind="current" bindchange="onDivisionChange">
+          <view class="st-picker">
+            <text class="st-picker-value">{{divisionOptions[currentDivisionIndex].label}}</text>
+            <text class="st-picker-action">选择 ▾</text>
+          </view>
+        </picker>
+        <block wx:elif="{{currentTierIndex > 0}}">
+          <view class="st-label">胜点 LP</view>
+          <input class="st-input" type="number" value="{{currentLp}}" data-kind="current" bindinput="onLpInput" placeholder="请输入 LP" placeholder-class="st-input-placeholder" />
+        </block>
+      </view>
+
+      <view class="panel st-block">
+        <view class="section-title">历史最高段位</view>
+        <picker range="{{tierOptions}}" range-key="label" value="{{highestTierIndex}}" data-kind="highest" bindchange="onTierChange">
+          <view class="st-picker">
+            <text class="st-picker-value">{{tierOptions[highestTierIndex].label}}</text>
+            <text class="st-picker-action">选择 ▾</text>
+          </view>
+        </picker>
+        <picker wx:if="{{tierOptions[highestTierIndex].hasDivisions}}" range="{{divisionOptions}}" range-key="label" value="{{highestDivisionIndex}}" data-kind="highest" bindchange="onDivisionChange">
+          <view class="st-picker">
+            <text class="st-picker-value">{{divisionOptions[highestDivisionIndex].label}}</text>
+            <text class="st-picker-action">选择 ▾</text>
+          </view>
+        </picker>
+        <block wx:elif="{{highestTierIndex > 0}}">
+          <view class="st-label">胜点 LP</view>
+          <input class="st-input" type="number" value="{{highestLp}}" data-kind="highest" bindinput="onLpInput" placeholder="请输入 LP" placeholder-class="st-input-placeholder" />
+        </block>
+      </view>
+
+      <button class="primary-button st-save" loading="{{saving}}" bindtap="saveProfile">保存资料</button>
+
+      <view class="panel st-block st-account">
+        <view class="section-title">账号操作</view>
+        <view class="caption st-hint">退出登录不会注销微信，也不会删除历史数据。</view>
+        <button class="danger-button st-logout" bindtap="handleLogout">退出登录</button>
+      </view>
+    </block>
+  </state-view>
+</view>

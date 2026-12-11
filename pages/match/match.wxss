@@ -1,0 +1,580 @@
+.match-page { padding: 0 0 48rpx; }
+
+/* —— 深色比分牌 —— */
+.m-head {
+  padding: 8rpx 32rpx 40rpx;
+  background: var(--world-900);
+  color: var(--on-world-1);
+  box-shadow: var(--shadow-world);
+}
+.m-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.m-kicker {
+  color: var(--on-world-3);
+  font-size: var(--fs-micro);
+  letter-spacing: 2rpx;
+  line-height: 1.4;
+}
+.m-title {
+  margin-top: 12rpx;
+  color: var(--on-world-2);
+  font-size: var(--fs-sub);
+  line-height: 1.5;
+}
+.m-score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220rpx minmax(0, 1fr);
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 28rpx;
+}
+.m-side { min-width: 0; }
+.m-side.away { text-align: right; }
+.m-crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  margin-bottom: 16rpx;
+  border-radius: 24rpx;
+  color: #ffffff;
+  font-size: var(--fs-h2);
+  font-weight: 800;
+}
+.m-crest.home { background: var(--side-blue); }
+.m-crest.away { margin-left: auto; background: var(--side-red); }
+.m-name {
+  overflow: hidden;
+  color: var(--on-world-1);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-result {
+  margin-top: 6rpx;
+  color: var(--on-world-3);
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+}
+.m-center { text-align: center; }
+.m-score-num {
+  color: var(--on-world-1);
+  font-size: var(--fs-display);
+  line-height: 1;
+  letter-spacing: 4rpx;
+  white-space: nowrap;
+}
+.m-score-cap {
+  margin-top: 16rpx;
+  color: var(--on-world-3);
+  font-size: var(--fs-micro);
+}
+.m-time {
+  margin-top: 32rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid var(--line);
+  color: var(--on-world-2);
+  font-size: var(--fs-micro);
+  text-align: center;
+}
+
+/* —— 局切换 —— */
+.m-games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16rpx;
+  padding: 24rpx 32rpx 0;
+}
+.m-game {
+  min-width: 0;
+  padding: 20rpx 12rpx 18rpx;
+  border: 2rpx solid transparent;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+.m-game.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+.m-game-hover { background: var(--surface-2); }
+.m-game-title {
+  display: block;
+  color: var(--ink-1);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.m-game.active .m-game-title { color: var(--accent); }
+.m-game-meta {
+  display: block;
+  margin-top: 8rpx;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 20rpx;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-game-meta.home { color: var(--side-blue); }
+.m-game-meta.away { color: var(--side-red); }
+
+.m-block { margin: 24rpx 32rpx 0; }
+
+/* —— 弃权 —— */
+.m-forfeit {
+  padding: 64rpx 48rpx;
+  text-align: center;
+}
+.m-forfeit-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  margin: 0 auto 28rpx;
+  border-radius: 28rpx;
+  background: rgba(183, 122, 22, 0.14);
+  color: var(--warn);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+}
+.m-forfeit-title {
+  color: var(--ink-1);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.m-forfeit-result {
+  margin-top: 20rpx;
+  color: var(--warn);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.m-forfeit-copy {
+  max-width: 500rpx;
+  margin: 24rpx auto 0;
+  color: var(--ink-3);
+  font-size: var(--fs-sub);
+  line-height: 1.8;
+}
+
+/* —— 团队表现 —— */
+.m-summary { padding: 32rpx; }
+.m-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.m-section-kicker {
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+.m-source {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+}
+.m-kills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180rpx minmax(0, 1fr);
+  align-items: center;
+  margin-top: 28rpx;
+}
+.m-kill { min-width: 0; }
+.m-kill.away { text-align: right; }
+.m-kill-label {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.m-kill.home .m-kill-label { color: var(--side-blue); }
+.m-kill.away .m-kill-label { color: var(--side-red); }
+.m-kill-num {
+  margin-top: 8rpx;
+  font-size: var(--fs-display);
+  line-height: 1.1;
+}
+.m-kill.home .m-kill-num { color: var(--side-blue); }
+.m-kill.away .m-kill-num { color: var(--side-red); }
+.m-kill-team {
+  margin-top: 10rpx;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-kill-center {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  text-align: center;
+}
+.m-duration {
+  margin-top: 14rpx;
+  color: var(--ink-1);
+  font-size: var(--fs-sub);
+  white-space: nowrap;
+}
+
+.m-compare {
+  margin-top: 32rpx;
+  padding-top: 28rpx;
+  border-top: 1rpx solid var(--line);
+}
+.m-compare-values {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: var(--fs-body);
+}
+.m-compare-values .home { color: var(--side-blue); }
+.m-compare-values .away { color: var(--side-red); }
+.m-compare-label {
+  margin: 10rpx 0 16rpx;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  text-align: center;
+}
+.m-dual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8rpx;
+}
+.m-track {
+  height: 10rpx;
+  overflow: hidden;
+  border-radius: 6rpx;
+  background: var(--surface-2);
+}
+.m-track.home { transform: scaleX(-1); }
+.m-fill {
+  height: 100%;
+  border-radius: 6rpx;
+}
+.m-fill.home { background: var(--side-blue); }
+.m-fill.away { background: var(--side-red); }
+
+/* —— 地图资源 —— */
+.m-objectives { padding: 32rpx 20rpx 24rpx; }
+.m-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 0 12rpx;
+}
+.m-legend {
+  display: flex;
+  gap: 20rpx;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+}
+.m-legend-dot {
+  display: inline-block;
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 8rpx;
+  border-radius: 4rpx;
+}
+.m-legend-dot.home { background: var(--side-blue); }
+.m-legend-dot.away { background: var(--side-red); }
+.m-objective-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 28rpx;
+}
+.m-objective {
+  min-width: 0;
+  padding: 0 8rpx;
+  text-align: center;
+}
+.m-objective + .m-objective { border-left: 1rpx solid var(--line); }
+.m-objective-icon {
+  box-sizing: border-box;
+  width: 56rpx;
+  height: 56rpx;
+  margin-bottom: 12rpx;
+  padding: 10rpx;
+  border-radius: 18rpx;
+  background: var(--surface-2);
+}
+.m-objective-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+  font-size: var(--fs-sub);
+}
+.m-objective-values .home { color: var(--side-blue); }
+.m-objective-values .away { color: var(--side-red); }
+.m-objective-name {
+  margin-top: 10rpx;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+}
+.m-data-note {
+  margin: 24rpx 12rpx 0;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--line);
+  color: var(--warn);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+
+/* —— 五路对位 —— */
+.m-lanes { margin-top: 40rpx; }
+.m-lanes-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 0 32rpx;
+}
+.m-lanes-title {
+  color: var(--ink-1);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.m-lanes-caption {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+}
+.m-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8rpx;
+  margin: 24rpx 32rpx 0;
+  padding: 8rpx;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+}
+.m-metric {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 72rpx;
+  border-radius: var(--r-control);
+  color: var(--ink-3);
+  font-size: var(--fs-sub);
+  line-height: 1.2;
+}
+.m-metric.active {
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.m-lane {
+  margin: 20rpx 32rpx 0;
+  padding: 28rpx 24rpx 26rpx;
+}
+.m-lane-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92rpx minmax(0, 1fr);
+  gap: 12rpx;
+  align-items: start;
+}
+.m-player { min-width: 0; }
+.m-player.away { text-align: right; }
+.m-identity {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.m-player.away .m-identity { flex-direction: row-reverse; }
+.m-champ-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+.m-champ {
+  display: block;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 24rpx;
+  background: var(--surface-2);
+}
+.m-champ-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+.m-champ-fallback.home {
+  color: var(--side-blue);
+  background: var(--side-blue-soft);
+}
+.m-champ-fallback.away {
+  color: var(--side-red);
+  background: var(--side-red-soft);
+}
+.m-level {
+  position: absolute;
+  right: -6rpx;
+  bottom: -6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 6rpx;
+  border: 4rpx solid var(--surface);
+  border-radius: 16rpx;
+  background: var(--ink-1);
+  color: var(--on-solid);
+  font-size: 16rpx;
+  line-height: 1;
+}
+.m-player.away .m-level {
+  right: auto;
+  left: -6rpx;
+}
+.m-name-block {
+  flex: 1;
+  min-width: 0;
+}
+.m-player-name {
+  overflow: hidden;
+  color: var(--ink-1);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-champ-name {
+  margin-top: 6rpx;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-rank {
+  margin-top: 16rpx;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 20rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-kda {
+  margin-top: 12rpx;
+  color: var(--ink-1);
+  font-size: var(--fs-sub);
+  white-space: nowrap;
+}
+.m-cs {
+  margin-top: 6rpx;
+  color: var(--ink-3);
+  font-size: 20rpx;
+}
+.m-items {
+  display: flex;
+  gap: 4rpx;
+  margin-top: 18rpx;
+}
+.m-player.away .m-items { justify-content: flex-end; }
+.m-item {
+  box-sizing: border-box;
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 8rpx;
+  background: var(--surface-2);
+  object-fit: cover;
+}
+.m-item-empty { display: inline-block; }
+
+.m-lane-center {
+  padding-top: 4rpx;
+  text-align: center;
+}
+.m-position-icon {
+  box-sizing: border-box;
+  width: 52rpx;
+  height: 52rpx;
+  margin-bottom: 10rpx;
+  padding: 10rpx;
+  border-radius: 16rpx;
+  background: var(--surface-2);
+}
+.m-position-name {
+  color: var(--ink-1);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+}
+.m-diff {
+  margin-top: 30rpx;
+  color: var(--ink-3);
+  font-size: 18rpx;
+  line-height: 1.4;
+}
+.m-diff-value {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  white-space: nowrap;
+}
+.m-diff-value.away-lead { color: var(--side-red); }
+.m-diff-value.home-lead { color: var(--side-blue); }
+
+.m-player-metric { margin-top: 20rpx; }
+.m-metric-value {
+  font-size: var(--fs-h3);
+}
+.m-metric-value.home { color: var(--side-blue); }
+.m-metric-value.away { color: var(--side-red); }
+.m-player-metric .m-track {
+  height: 8rpx;
+  margin-top: 10rpx;
+}
+.m-player.away .m-player-metric .m-track { transform: scaleX(-1); }
+
+.m-player-empty {
+  min-width: 0;
+  padding-top: 72rpx;
+  color: var(--ink-3);
+  font-size: 20rpx;
+  text-align: center;
+}
+.m-lane-empty {
+  color: var(--ink-3);
+  font-size: var(--fs-sub);
+  text-align: center;
+}
+
+.m-empty-games {
+  padding: 48rpx 32rpx;
+  text-align: center;
+}
+.m-empty-title {
+  color: var(--ink-1);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+}
+.m-empty-copy {
+  margin-top: 16rpx;
+  color: var(--ink-3);
+  font-size: var(--fs-sub);
+}
+.m-footer {
+  padding: 48rpx 16rpx 32rpx;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.7;
+  text-align: center;
+}

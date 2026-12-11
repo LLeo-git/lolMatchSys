@@ -1,0 +1,11 @@
+{
+  "envId": "cloud1-d9geumc61a10a9703",
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "app": {
+    "serviceName": "community-esports-admin",
+    "framework": "static",
+    "installCommand": "",
+    "buildCommand": "",
+    "outputDir": "dist"
+  }
+}

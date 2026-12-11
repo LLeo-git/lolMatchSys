@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "战队",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index",
+    "state-view": "/components/state-view/index",
+    "player-row": "/components/player-row/index",
+    "section-header": "/components/section-header/index"
+  }
+}

@@ -1,56 +1,68 @@
 {
   "pages": [
-    "pages/incense/incense",
-    "pages/divination/divination",
-    "pages/divination-result/divination-result",
-    "pages/fortune/fortune",
-    "pages/fortune-result/fortune-result",
-    "pages/fengshui/fengshui"
+    "pages/index/index",
+    "pages/schedule/schedule",
+    "pages/registration/registration",
+    "pages/players/players",
+    "pages/me/me",
+    "pages/settings/settings",
+    "pages/tournament/tournament",
+    "pages/teams/teams",
+    "pages/team/team",
+    "pages/invitations/invitations",
+    "pages/match/match",
+    "pages/player/player",
+    "pages/auction/auction"
   ],
   "window": {
-    "navigationBarTextStyle": "black",
     "navigationStyle": "custom",
-    "backgroundColor": "#FAF8FA",
+    "navigationBarBackgroundColor": "#102A2A",
+    "navigationBarTitleText": "社区赛事",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#EDF0EE",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
     "custom": true,
-    "color": "#8A8494",
-    "selectedColor": "#CF4F3B",
+    "color": "#5E7072",
+    "selectedColor": "#0F766E",
     "backgroundColor": "#FFFFFF",
-    "borderStyle": "white",
+    "borderStyle": "black",
     "list": [
       {
-        "pagePath": "pages/incense/incense",
-        "text": "上香"
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
       },
       {
-        "pagePath": "pages/divination/divination",
-        "text": "算卦"
+        "pagePath": "pages/schedule/schedule",
+        "text": "赛程",
+        "iconPath": "assets/tabbar/schedule.png",
+        "selectedIconPath": "assets/tabbar/schedule-active.png"
       },
       {
-        "pagePath": "pages/fortune/fortune",
-        "text": "运程"
+        "pagePath": "pages/registration/registration",
+        "text": "报名",
+        "iconPath": "assets/tabbar/registration.png",
+        "selectedIconPath": "assets/tabbar/registration-active.png"
       },
       {
-        "pagePath": "pages/fengshui/fengshui",
-        "text": "风水"
+        "pagePath": "pages/players/players",
+        "text": "选手",
+        "iconPath": "assets/tabbar/players.png",
+        "selectedIconPath": "assets/tabbar/players-active.png"
+      },
+      {
+        "pagePath": "pages/me/me",
+        "text": "我的",
+        "iconPath": "assets/tabbar/me.png",
+        "selectedIconPath": "assets/tabbar/me-active.png"
       }
     ]
   },
   "style": "v2",
-  "renderer": "skyline",
-  "rendererOptions": {
-    "skyline": {
-      "defaultDisplayBlock": true,
-      "defaultContentBox": true,
-      "tagNameStyleIsolation": "legacy",
-      "disableABTest": true,
-      "sdkVersionBegin": "3.0.0",
-      "sdkVersionEnd": "15.255.255"
-    }
-  },
-  "componentFramework": "glass-easel",
-  "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "sitemapLocation": "sitemap.json"
 }

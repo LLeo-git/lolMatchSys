@@ -1,0 +1,149 @@
+<view class="page registration-page">
+  <nav-bar title="报名" />
+  <view wx:if="{{tournament}}" class="reg-head">
+    <view class="reg-head-top">
+      <view class="status-tag {{tournament.registrationOpen ? '' : 'done'}}">
+        <view class="status-dot {{tournament.registrationOpen ? 'pulse' : 'hollow'}}"></view>
+        <text>{{tournament.registrationOpen ? '报名开放' : '报名关闭'}}</text>
+      </view>
+      <text class="reg-deadline">报名截止 {{deadline}}</text>
+    </view>
+    <view class="reg-title">{{tournament.name}}</view>
+    <picker
+      wx:if="{{tournamentOptions.length > 1}}"
+      mode="selector"
+      range="{{tournamentOptions}}"
+      range-key="name"
+      value="{{tournamentIndex}}"
+      bindchange="onTournamentChange"
+    >
+      <view class="reg-switch">
+        <text class="reg-switch-label">报名赛事</text>
+        <text class="reg-switch-value">{{tournamentOptions[tournamentIndex].name}}</text>
+        <text class="reg-switch-action">切换 ▾</text>
+      </view>
+    </picker>
+  </view>
+
+  <state-view
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{empty}}"
+    emptyText="暂无公开赛事"
+    emptyCopy="管理员公开赛事后，这里会显示报名入口与公开名单。"
+    bindretry="load"
+  >
+    <view wx:if="{{tournament}}" class="reg-card">
+      <view class="reg-card-title">各位置名额</view>
+      <slot-meter slots="{{slots}}"></slot-meter>
+    </view>
+
+    <view wx:if="{{!loggedIn}}" class="panel reg-block">
+      <view class="section-title">选手报名</view>
+      <view class="muted registration-copy">查看名单无需登录。报名前请先登录并绑定游戏 ID、设置主位置。</view>
+      <button class="primary-button" bindtap="goMe">去完善资料</button>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{!profile.gameId || !profile.primaryPosition}}" class="panel reg-block warning-panel">
+        <view class="section-title">资料尚未完善</view>
+        <view class="muted registration-copy">绑定游戏 ID 并设置主位置后才能报名。</view>
+        <button class="primary-button" bindtap="goMe">去绑定游戏 ID</button>
+      </view>
+
+      <view wx:if="{{myRegistration}}" class="panel reg-block receipt-panel {{myRegistration.status === 'active' ? 'is-active' : ''}}">
+        <view class="receipt-head">
+          <view class="section-title">我的报名回执</view>
+          <view class="status-tag {{myRegistration.status === 'active' ? 'win' : 'void'}}">{{myRegistration.status === 'active' ? '报名有效' : '已撤回'}}</view>
+        </view>
+        <view class="receipt-grid">
+          <view class="receipt-cell">
+            <view class="receipt-label">位置</view>
+            <view class="receipt-value">{{positionLabels[myRegistration.position]}}</view>
+          </view>
+          <view class="receipt-cell">
+            <view class="receipt-label">愿意替补</view>
+            <view class="receipt-value">{{myRegistration.willingSubstitute ? '是' : '否'}}</view>
+          </view>
+        </view>
+        <button wx:if="{{myRegistration.status === 'active'}}" class="primary-button reg-next" bindtap="openTeams">{{teamNextLabel}}</button>
+        <button wx:if="{{myRegistration.status === 'active' && tournament.registrationOpen}}" class="danger-button" bindtap="withdraw">撤回报名</button>
+      </view>
+
+      <view wx:if="{{tournament.registrationOpen && (!myRegistration || myRegistration.status !== 'active') && profile.gameId && profile.primaryPosition}}" class="panel reg-block">
+        <view class="section-title">提交报名</view>
+        <view class="field-label">选择报名位置</view>
+        <view class="pos-grid">
+          <view
+            wx:for="{{positionChoices}}"
+            wx:key="value"
+            class="pos-btn {{eligibleIndex === index ? 'active' : ''}} {{item.full ? 'full' : ''}}"
+            hover-class="pos-btn-hover"
+            data-index="{{index}}"
+            bindtap="onEligibleTap"
+          >
+            <image wx:if="{{item.icon}}" class="pos-btn-icon" src="{{item.icon}}" mode="aspectFit" />
+            <text class="pos-btn-label">{{item.label}}</text>
+            <text class="pos-btn-meta num">{{item.count}} / {{item.limit}}</text>
+            <text wx:if="{{item.full}}" class="pos-btn-full">已满</text>
+          </view>
+        </view>
+        <view class="caption position-hint">五个位置均可报名，提交时校验对应位置的剩余名额。</view>
+        <view class="substitute-row">
+          <view class="substitute-copy">
+            <text class="substitute-title">愿意担任替补</text>
+            <text class="substitute-sub">仅作标记，不影响正式名额</text>
+          </view>
+          <switch checked="{{willingSubstitute}}" bindchange="onSubstituteChange" color="#0f766e" />
+        </view>
+        <button class="primary-button" loading="{{submitting}}" disabled="{{!eligiblePositions.length}}" bindtap="submit">确认报名</button>
+      </view>
+    </block>
+
+    <view class="panel reg-block">
+      <view class="section-title">战队与邀请</view>
+      <view class="muted registration-copy">查看公开战队、管理自己的队伍，或处理收到的邀请。</view>
+      <view class="entry-actions">
+        <button class="secondary-button" bindtap="openTeams">浏览战队</button>
+        <button class="secondary-button" bindtap="openInvitations">我的邀请</button>
+      </view>
+    </view>
+
+    <section-header title="公开报名名单"></section-header>
+    <view class="reg-filter">
+      <scroll-view scroll-x class="reg-chips" show-scrollbar="{{false}}">
+        <view class="reg-chips-inner">
+          <view
+            wx:for="{{filterOptions}}"
+            wx:key="value"
+            class="chip {{filterPositionIndex === index ? 'active' : ''}}"
+            hover-class="chip-hover"
+            data-index="{{index}}"
+            bindtap="onFilterPosition"
+          >
+            <image wx:if="{{item.icon}}" class="chip-icon" src="{{item.icon}}" mode="aspectFit" />
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="search-bar">
+        <input
+          class="search-input"
+          value="{{search}}"
+          bindinput="onSearchInput"
+          confirm-type="search"
+          bindconfirm="search"
+          placeholder="输入完整游戏 ID"
+          placeholder-class="search-placeholder"
+        />
+        <button class="search-button" bindtap="search">搜索</button>
+      </view>
+    </view>
+
+    <view wx:if="{{!rows.length}}" class="panel reg-block reg-empty">暂无符合条件的报名</view>
+    <view wx:else class="reg-list">
+      <player-row wx:for="{{rows}}" wx:key="id" item="{{item}}" style="--enter-delay: {{index < 8 ? index * 40 : 320}}ms" bindrowtap="openPlayer"></player-row>
+    </view>
+    <button wx:if="{{nextOffset !== null}}" class="secondary-button load-more reg-more" bindtap="loadMore">加载更多</button>
+  </state-view>
+</view>

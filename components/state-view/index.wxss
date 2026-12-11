@@ -1,0 +1,87 @@
+.sv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 480rpx;
+  padding: 64rpx 32rpx;
+  text-align: center;
+}
+
+/* —— 骨架屏 —— */
+.sv-skeleton {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20rpx;
+}
+.sv-line,
+.sv-block {
+  background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
+  background-size: 200% 100%;
+  animation: sv-shimmer 1.4s linear infinite;
+}
+.sv-line { height: 28rpx; border-radius: 14rpx; }
+.sv-line-lg { width: 56%; }
+.sv-line-sm { width: 34%; }
+.sv-block { height: 168rpx; border-radius: var(--r-card); }
+@keyframes sv-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* —— 标记 —— */
+.sv-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 28rpx;
+  border-radius: 36rpx;
+}
+.sv-mark-error {
+  background: rgba(217, 73, 31, 0.10);
+  color: var(--loss);
+  font-size: 56rpx;
+  font-weight: 800;
+  line-height: 1;
+}
+.sv-mark-empty { background: rgba(var(--g), 0.05); }
+.sv-mark-line {
+  width: 56rpx;
+  height: 10rpx;
+  border-radius: 5rpx;
+  background: var(--line-strong);
+}
+.sv-mark-line.short { width: 34rpx; }
+
+.sv-title {
+  margin-bottom: 16rpx;
+  color: var(--ink-1);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.sv-copy {
+  display: block;
+  max-width: 560rpx;
+  margin-bottom: 32rpx;
+  color: var(--ink-3);
+  font-size: var(--fs-sub);
+  line-height: 1.7;
+}
+.sv-retry {
+  min-height: 80rpx;
+  margin: 0;
+  padding: 0 48rpx;
+  border: 1rpx solid var(--line-2);
+  border-radius: var(--r-control);
+  background: rgba(var(--g), 0.05);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 80rpx;
+}

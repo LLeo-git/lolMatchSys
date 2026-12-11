@@ -1,0 +1,141 @@
+.invitations-page { padding: 0 0 48rpx; }
+
+/* —— 深色页头 —— */
+.iv-head {
+  padding: 8rpx 32rpx 28rpx;
+  background: var(--world-800);
+  color: var(--on-world-1);
+}
+.iv-kicker {
+  color: var(--on-world-3);
+  font-size: var(--fs-micro);
+  letter-spacing: 4rpx;
+  line-height: 1.4;
+}
+.iv-title {
+  margin-top: 12rpx;
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.iv-sub {
+  margin-top: 12rpx;
+  color: var(--on-world-2);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+}
+
+.iv-block { margin: 24rpx 32rpx 0; }
+.iv-guest { padding: 48rpx 32rpx; }
+.iv-copy {
+  display: block;
+  margin-bottom: 32rpx;
+  line-height: 1.8;
+}
+
+/* —— 筛选 —— */
+.iv-filter {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 32rpx 0;
+}
+.iv-chips { flex: 1; min-width: 0; }
+.iv-chips-inner {
+  display: flex;
+  width: max-content;
+  gap: 16rpx;
+  padding: 4rpx 0;
+}
+.iv-teams-link {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 80rpx;
+  min-height: 80rpx;
+  margin: 0;
+  padding: 0 24rpx;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* —— 邀请卡 —— */
+.iv-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20rpx;
+  margin-top: 24rpx;
+  padding: 0 32rpx;
+}
+.iv-card { padding: 32rpx; }
+.iv-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+.iv-team {
+  min-width: 0;
+  color: var(--ink-1);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.iv-tournament {
+  display: block;
+  margin-top: 12rpx;
+}
+.iv-lines {
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+}
+.iv-line {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+  padding: 6rpx 0;
+}
+.iv-line-label {
+  flex-shrink: 0;
+  width: 132rpx;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+}
+.iv-line-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-1);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.iv-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+.iv-actions button {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 16rpx;
+}
+.iv-actions .iv-accept { flex: 1.5; }
+
+.iv-empty {
+  color: var(--ink-3);
+  text-align: center;
+}
+.iv-more {
+  width: auto;
+  margin: 32rpx 32rpx 0;
+}

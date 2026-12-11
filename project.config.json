@@ -20,18 +20,12 @@
   "simulatorPluginLibVersion": {},
   "packOptions": {
     "ignore": [
-      {
-        "type": "folder",
-        "value": "scripts"
-      },
-      {
-        "type": "folder",
-        "value": "docs"
-      },
-      {
-        "type": "folder",
-        "value": "cloudfunctions"
-      }
+      { "type": "folder", "value": "admin" },
+      { "type": "folder", "value": "cloudfunctions" },
+      { "type": "folder", "value": "docs" },
+      { "type": "folder", "value": "ui-design-runs" },
+      { "type": "folder", "value": "scripts" },
+      { "type": "folder", "value": "rofl-parser-demo" }
     ],
     "include": []
   },

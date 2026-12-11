@@ -1,20 +1,12 @@
-const config = require('./config/index')
-
 App({
-  globalData: {
-    openid: '',
-    // 服务端返回的 UTC+8 当日 dateKey，例如 2026-10-29
-    today: '',
-    booted: false
-  },
-
   onLaunch() {
     if (!wx.cloud) {
-      console.error('[cloud] 基础库版本过低，请使用 3.0.0 及以上')
+      console.error('当前基础库不支持云开发，请升级基础库版本')
       return
     }
+
     wx.cloud.init({
-      env: config.cloudEnv,
+      env: 'cloud1-d9geumc61a10a9703',
       traceUser: true
     })
   }

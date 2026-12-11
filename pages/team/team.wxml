@@ -1,0 +1,126 @@
+<view class="page team-page">
+  <nav-bar title="战队详情" back />
+  <state-view loading="{{loading}}" error="{{error}}" bindretry="load">
+    <view class="tn-head">
+      <view class="tn-head-top">
+        <view class="status-tag {{team.status === 'locked' ? 'done' : ''}}">{{statusLabels[team.status]}}</view>
+        <text class="tn-count num">{{team.memberCount}} / {{team.maxMembers}} 人</text>
+      </view>
+      <view class="tn-title">{{team.name}}</view>
+      <button class="tn-invite-link" bindtap="openInvitations">查看我的邀请</button>
+    </view>
+
+    <view wx:if="{{!loggedIn}}" class="panel tn-block">
+      <view class="section-title">当前为游客视图</view>
+      <view class="muted tn-copy">登录并完成本届报名后，可以创建或加入战队。</view>
+      <button class="primary-button" bindtap="goMe">去登录</button>
+    </view>
+
+    <block wx:if="{{canEdit}}">
+      <view class="panel tn-block">
+        <view class="section-title">队名管理</view>
+        <input class="tn-input" value="{{editName}}" maxlength="40" bindinput="onNameInput" placeholder="请输入队名" placeholder-class="tn-input-placeholder" />
+        <button class="primary-button tn-action" loading="{{acting}}" bindtap="saveTeamName">保存队名</button>
+      </view>
+
+      <view class="panel tn-block">
+        <view class="section-title">邀请选手</view>
+        <view class="caption tn-copy">从本届有效报名中选择选手。已加入战队或本队已有待处理邀请的选手会自动排除。</view>
+        <view class="tn-label">选择选手</view>
+        <picker range="{{inviteCandidates}}" range-key="label" value="{{inviteCandidateIndex < 0 ? 0 : inviteCandidateIndex}}" disabled="{{acting || candidatesLoading || candidatesError || !inviteCandidates.length}}" bindchange="onInviteCandidate">
+          <view class="tn-picker {{inviteCandidateIndex < 0 ? 'is-placeholder' : ''}}">
+            <text class="tn-picker-value">{{inviteCandidateIndex >= 0 ? inviteCandidates[inviteCandidateIndex].label : '请选择要邀请的选手'}}</text>
+            <text class="tn-picker-action">选择 ▾</text>
+          </view>
+        </picker>
+        <view wx:if="{{inviteCandidateIndex >= 0}}" class="tn-selected">
+          {{inviteCandidates[inviteCandidateIndex].currentRankLabel}} · 报名位置：{{inviteCandidates[inviteCandidateIndex].positionLabel}}
+        </view>
+        <view wx:if="{{candidatesLoading}}" class="caption tn-status">正在加载可邀请选手…</view>
+        <view wx:if="{{candidatesError}}" class="tn-status tn-error">
+          <view>{{candidatesError}}</view>
+          <button class="secondary-button tn-retry" bindtap="loadInvitablePlayers">重新加载</button>
+        </view>
+        <view wx:if="{{!candidatesLoading && !candidatesError && !inviteCandidates.length}}" class="caption tn-status">本届暂无可邀请选手，请先让选手完成报名。</view>
+        <view class="tn-label">指定位置</view>
+        <view class="tn-pos-grid">
+          <view
+            wx:for="{{positionOptions}}"
+            wx:key="value"
+            class="tn-pos {{invitePositionIndex === index ? 'active' : ''}}"
+            hover-class="tn-pos-hover"
+            data-index="{{index}}"
+            bindtap="onInvitePositionTap"
+          >
+            <image class="tn-pos-icon" src="/assets/match/icons/position-{{item.value}}.png" mode="aspectFit" />
+            <text class="tn-pos-label">{{item.label}}</text>
+          </view>
+        </view>
+        <button class="primary-button tn-action" loading="{{acting}}" disabled="{{acting || candidatesLoading || inviteCandidateIndex < 0}}" bindtap="invitePlayer">发送邀请</button>
+      </view>
+
+      <view wx:if="{{pendingInvitations.length}}" class="panel tn-block">
+        <view class="section-title">待处理邀请</view>
+        <view wx:for="{{pendingInvitations}}" wx:key="id" class="tn-row">
+          <image class="tn-row-icon" src="/assets/match/icons/position-{{item.position}}.png" mode="aspectFit" />
+          <view class="tn-row-main">
+            <view class="tn-row-title">{{item.invitee.gameId}}</view>
+            <view class="caption">{{positionLabels[item.position]}} · 等待对方回应</view>
+          </view>
+          <button class="tn-text-danger" data-id="{{item.id}}" disabled="{{acting}}" bindtap="cancelInvitation">取消邀请</button>
+        </view>
+      </view>
+    </block>
+
+    <view class="panel tn-block">
+      <view class="section-title">战队成员</view>
+      <view class="tn-pos-rows">
+        <view wx:for="{{positionRows}}" wx:key="value" class="tn-pos-row">
+          <image class="tn-row-icon" src="/assets/match/icons/position-{{item.value}}.png" mode="aspectFit" />
+          <view class="tn-pos-row-main">
+            <view class="tn-pos-row-label">{{item.label}}</view>
+            <view wx:if="{{!item.members.length}}" class="tn-vacant">空缺</view>
+            <view wx:for="{{item.members}}" wx:for-item="member" wx:key="playerId" class="tn-member">
+              <view class="tn-row-main">
+                <view class="tn-row-title">
+                  {{member.profile.gameId}}
+                  <text wx:if="{{member.isCaptain}}" class="tn-captain">队长</text>
+                </view>
+                <view class="caption">{{member.profile.nickname}} · {{member.profile.currentRankLabel}}</view>
+              </view>
+              <button wx:if="{{canEdit && !member.isCaptain}}" class="tn-text-danger" data-player-id="{{member.playerId}}" data-game-id="{{member.profile.gameId}}" disabled="{{acting}}" bindtap="removeMember">移出</button>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{extraMembers.length}}" class="tn-extra">
+        <view class="tn-pos-row-label">其他位置</view>
+        <view wx:for="{{extraMembers}}" wx:key="playerId" class="tn-member">
+          <view class="tn-row-main">
+            <view class="tn-row-title">
+              {{item.profile.gameId}}
+              <text wx:if="{{item.isCaptain}}" class="tn-captain">队长</text>
+            </view>
+            <view class="caption">{{item.profile.nickname}} · {{item.profile.currentRankLabel}} · {{positionLabels[item.position] || item.position}}</view>
+          </view>
+          <button wx:if="{{canEdit && !item.isCaptain}}" class="tn-text-danger" data-player-id="{{item.playerId}}" data-game-id="{{item.profile.gameId}}" disabled="{{acting}}" bindtap="removeMember">移出</button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{canLeave}}" class="panel tn-block">
+      <view class="section-title">成员操作</view>
+      <button class="danger-button" disabled="{{acting}}" bindtap="leaveTeam">退出战队</button>
+    </view>
+
+    <view wx:if="{{canEdit}}" class="panel tn-block tn-danger">
+      <view class="section-title">解散战队</view>
+      <view class="muted tn-copy">仅未锁定且未分组时可解散。解散后队名会释放，历史记录保留。</view>
+      <button class="danger-button" disabled="{{acting}}" bindtap="disbandTeam">解散战队</button>
+    </view>
+
+    <view wx:if="{{isMember && !canEdit && !canLeave}}" class="panel tn-block">
+      <view class="muted">战队已锁定或已分组，不能自行修改。</view>
+    </view>
+  </state-view>
+</view>

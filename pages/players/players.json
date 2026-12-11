@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "选手",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index",
+    "state-view": "/components/state-view/index",
+    "player-row": "/components/player-row/index"
+  }
+}

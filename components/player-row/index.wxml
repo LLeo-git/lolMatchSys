@@ -1,0 +1,24 @@
+<view wx:if="{{item}}" class="prow enter" hover-class="prow-hover" bindtap="onTap">
+  <image wx:if="{{item.avatarUrl}}" class="prow-avatar" src="{{item.avatarUrl}}" mode="aspectFill" />
+  <view wx:else class="prow-avatar prow-avatar-fallback">{{item.avatarText}}</view>
+  <view class="prow-main">
+    <view class="prow-title">{{item.title}}</view>
+    <view wx:if="{{item.tags.length}}" class="prow-tags">
+      <view wx:for="{{item.tags}}" wx:for-item="tag" wx:key="label" class="prow-tag">
+        <image wx:if="{{tag.icon}}" class="prow-tag-icon" src="{{tag.icon}}" mode="aspectFit" />
+        <view wx:if="{{tag.dot}}" class="prow-tag-dot" style="background: {{tag.dot}}"></view>
+        <text>{{tag.label}}</text>
+      </view>
+    </view>
+    <view wx:if="{{item.meta}}" class="prow-meta">{{item.meta}}</view>
+    <view wx:if="{{item.meter}}" class="prow-meter">
+      <view class="prow-meter-bar">
+        <view class="prow-meter-fill {{item.meter.full ? 'full' : ''}}" style="width: {{item.meter.max > 0 ? (item.meter.value / item.meter.max * 100) : 0}}%"></view>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{item.statValue}}" class="prow-stat">
+    <view class="prow-stat-value num">{{item.statValue}}</view>
+    <view class="prow-stat-label">{{item.statLabel}}</view>
+  </view>
+</view>

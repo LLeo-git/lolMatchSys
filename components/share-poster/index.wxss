@@ -1,0 +1,39 @@
+.sp-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(8, 20, 19, 0.62);
+}
+
+.sp-sheet {
+  width: 100%;
+  max-height: 86vh;
+  padding: 32rpx 0 calc(32rpx + env(safe-area-inset-bottom));
+  border-radius: 48rpx 48rpx 0 0;
+  background: #EDF0EE;
+  background: var(--canvas, #EDF0EE);
+}
+
+.sp-scroll {
+  max-height: 66vh;
+}
+
+.sp-canvas {
+  display: block;
+  margin: 0 auto;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  background: var(--surface, #FFFFFF);
+}
+
+.sp-actions {
+  display: flex;
+  gap: 24rpx;
+  padding: 24rpx 32rpx 0;
+}
+.sp-button { flex: 1; margin: 0; }

@@ -1,0 +1,6 @@
+<view class="placeholder-page">
+  <view class="placeholder-kicker">COMING IN A LATER MILESTONE</view>
+  <view class="placeholder-title">{{title}}</view>
+  <text class="placeholder-copy">{{description}}</text>
+  <button class="secondary-button" bindtap="goHome">返回公开首页</button>
+</view>

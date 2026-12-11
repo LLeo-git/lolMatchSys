@@ -1,0 +1,283 @@
+.auction-page { padding-top: 0; padding-bottom: calc(48rpx + env(safe-area-inset-bottom)); }
+.auction-page > nav-bar { display: block; margin-right: -32rpx; margin-left: -32rpx; }
+.auction-page .panel { padding: 28rpx; }
+
+.auction-refresh-line { position: fixed; z-index: 900; top: 0; left: 0; right: 0; height: 4rpx; background: linear-gradient(90deg, transparent, var(--gold), transparent); background-size: 200% 100%; animation: auctionRefresh 1.1s linear infinite; }
+@keyframes auctionRefresh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* —— 顶部状态栏 —— */
+.auction-topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 20rpx; margin-bottom: 20rpx; padding: 22rpx 24rpx; border-radius: var(--r-card); background: var(--world-800); box-shadow: var(--shadow-world); color: var(--on-world-1); }
+.auction-topbar-main { min-width: 0; flex: 1; }
+.auction-topbar-name { overflow: hidden; font-size: var(--fs-h3); font-weight: 700; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.auction-topbar-meta { margin-top: 8rpx; color: var(--on-world-2); font-size: var(--fs-micro); line-height: 1.5; }
+.auction-topbar-side { display: flex; flex-shrink: 0; flex-direction: column; align-items: flex-end; gap: 12rpx; }
+.auction-role { padding: 6rpx 16rpx; border: 1rpx solid var(--line); border-radius: var(--r-pill); color: var(--ink-2); font-size: var(--fs-micro); }
+.auction-switch { width: auto; min-height: 56rpx; margin: 0; padding: 0 20rpx; border: 1rpx solid var(--line-2); border-radius: var(--r-pill); background: transparent; color: var(--ink); font-size: var(--fs-micro); line-height: 56rpx; }
+.auction-switch::after { border: 0; }
+
+.auction-demo-banner { margin-bottom: 20rpx; padding: 20rpx 24rpx; border: 1rpx solid rgba(200,155,60,.28); border-radius: var(--r-control); background: var(--gold-soft); color: var(--gold-ink); font-size: var(--fs-micro); line-height: 1.7; }
+.auction-login { width: 100%; min-height: 80rpx; margin: 0 0 20rpx; background: var(--gold); color: var(--world-900); font-size: var(--fs-sub); font-weight: 700; line-height: 80rpx; }
+.auction-section-title { color: var(--ink-1); font-size: var(--fs-h3); font-weight: 700; }
+.auction-reverse-section, .auction-dark-section, .auction-roster-section, .auction-results-section { margin-top: 28rpx; }
+.auction-reverse-section > .auction-section-title, .auction-roster-section > .auction-section-title, .auction-results-section > .auction-section-title { margin-bottom: 18rpx; }
+
+.auction-reverse-card { border: 2rpx solid var(--gold); }
+.auction-reverse-heading { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; }
+.auction-reverse-heading > text:first-child { min-width: 0; }
+.auction-reverse-time { flex-shrink: 0; padding: 8rpx 16rpx; border-radius: var(--r-pill); background: var(--gold-soft); color: var(--gold-ink); font-size: var(--fs-sub); }
+.auction-reverse-copy { margin: 16rpx 0 20rpx; color: var(--ink-2); font-size: var(--fs-sub); line-height: 1.7; }
+.auction-team-choice { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 88rpx; margin: 16rpx 0 0; }
+.auction-team-choice > text:first-child { min-width: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.auction-team-choice > text:last-child { flex-shrink: 0; margin-left: 20rpx; }
+
+/* —— 舞台 —— */
+.auction-stage { position: relative; overflow: hidden; padding: 26rpx 28rpx 30rpx !important; }
+.auction-stage-top { display: flex; align-items: center; justify-content: space-between; }
+.auction-status-strip { margin-top: 18rpx; padding: 14rpx 20rpx; border-radius: var(--r-control); background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-sub); line-height: 1.5; }
+.auction-status-strip.leading { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.auction-status-strip.outbid { background: var(--side-red-soft); color: var(--loss); font-weight: 600; }
+.auction-status-strip.bidding { background: var(--gold-soft); color: var(--gold-ink); }
+.auction-status-strip.paused { background: var(--surface-2); color: var(--ink-3); }
+
+.auction-stage-head { display: flex; align-items: center; gap: 22rpx; margin-top: 26rpx; }
+.auction-player-mark { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 104rpx; height: 104rpx; overflow: hidden; border-radius: 30rpx; background: var(--world-800); color: var(--on-world-1); font-size: 44rpx; font-weight: 700; }
+.auction-player-avatar { width: 100%; height: 100%; }
+.auction-mini-avatar { flex-shrink: 0; width: 64rpx; height: 64rpx; border-radius: 18rpx; background: var(--surface-2); }
+.auction-player-copy { min-width: 0; flex: 1; }
+.auction-player-name { overflow: hidden; font-size: var(--fs-h2); font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.auction-player-meta { margin-top: 6rpx; overflow: hidden; color: var(--ink-3); font-size: var(--fs-micro); text-overflow: ellipsis; white-space: nowrap; }
+.auction-player-tags { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 12rpx; }
+.auction-player-tags text { max-width: 100%; padding: 6rpx 14rpx; border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-micro); }
+
+.auction-ring { position: relative; flex-shrink: 0; width: 168rpx; height: 168rpx; --ring-fill: var(--gold); --ring-rest: var(--line-strong); }
+.auction-ring.is-urgent { --ring-fill: var(--loss); }
+.auction-ring-track { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; }
+.auction-ring-hole { position: absolute; top: 14rpx; right: 14rpx; bottom: 14rpx; left: 14rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: var(--surface); }
+.auction-ring-value { color: var(--ink-1); font-size: var(--fs-h3); font-weight: 800; line-height: 1.2; }
+.auction-ring-label { margin-top: 2rpx; color: var(--ink-3); font-size: 20rpx; }
+.auction-ring.is-urgent .auction-ring-value { color: var(--loss); animation: auctionBeat 1s ease-in-out infinite; }
+.auction-ring.is-urgent .auction-ring-label { color: var(--loss); }
+@keyframes auctionBeat { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.16); } 36% { transform: scale(1); } 54% { transform: scale(1.1); } 72% { transform: scale(1); } }
+
+.auction-price { margin-top: 26rpx; padding: 22rpx 24rpx; border-radius: var(--r-control); background: var(--gold-soft); }
+.auction-price-caption { color: var(--gold-ink); font-size: var(--fs-micro); }
+.auction-price-roll { position: relative; height: 92rpx; margin-top: 6rpx; overflow: hidden; }
+.auction-price-new { display: block; color: var(--gold-ink); font-size: 72rpx; font-weight: 800; line-height: 92rpx; }
+.auction-price-old { position: absolute; top: 0; left: 0; color: var(--gold-ink); font-size: 72rpx; font-weight: 800; line-height: 92rpx; opacity: .45; }
+.auction-price-empty { height: 92rpx; margin-top: 6rpx; color: var(--gold-ink); font-size: var(--fs-h2); font-weight: 700; line-height: 92rpx; }
+.auction-price-sub { margin-top: 6rpx; color: var(--gold-ink); font-size: var(--fs-micro); opacity: .85; }
+.is-bump-a .auction-price-new { animation: auctionPriceInA 620ms cubic-bezier(.2,.8,.2,1); }
+.is-bump-b .auction-price-new { animation: auctionPriceInB 620ms cubic-bezier(.2,.8,.2,1); }
+.is-bump-a .auction-price-old, .is-bump-b .auction-price-old { animation: auctionPriceOut 620ms cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes auctionPriceInA { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes auctionPriceInB { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes auctionPriceOut { from { transform: none; opacity: .45; } to { transform: translateY(-70%); opacity: 0; } }
+
+.auction-extend-slot { display: flex; align-items: center; height: 56rpx; margin-top: 12rpx; }
+.auction-extend-chip { padding: 8rpx 20rpx; border-radius: var(--r-pill); background: var(--acid-fill); color: var(--on-acid); font-size: var(--fs-micro); font-weight: 600; animation: auctionChipIn 320ms cubic-bezier(.2,.8,.2,1); }
+@keyframes auctionChipIn { from { transform: translateY(16rpx); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.is-shake-a { animation: auctionShakeA 420ms ease-in-out; }
+.is-shake-b { animation: auctionShakeB 420ms ease-in-out; }
+@keyframes auctionShakeA { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-12rpx); } 40% { transform: translateX(12rpx); } 60% { transform: translateX(-8rpx); } 80% { transform: translateX(8rpx); } }
+@keyframes auctionShakeB { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-12rpx); } 40% { transform: translateX(12rpx); } 60% { transform: translateX(-8rpx); } 80% { transform: translateX(8rpx); } }
+
+.auction-bid-button { width: 100%; margin: 0; }
+.auction-public-note, .auction-privacy-note, .auction-reserve-note { color: var(--ink-3); font-size: var(--fs-micro); line-height: 1.7; }
+.auction-gap-card { padding: 40rpx 28rpx; text-align: center; }
+.auction-gap-title { margin-bottom: 12rpx; font-size: var(--fs-h3); font-weight: 700; }
+
+/* —— 资金条 —— */
+.auction-funding { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12rpx; margin-top: 20rpx; }
+.auction-funding-item { min-width: 0; padding: 16rpx 12rpx; border-radius: var(--r-control); background: var(--surface); box-shadow: var(--shadow-card); text-align: center; }
+.auction-funding-item text { display: block; color: var(--ink-3); font-size: 20rpx; white-space: nowrap; }
+.auction-funding-item strong { display: block; margin-top: 6rpx; color: var(--ink-1); font-size: var(--fs-sub); word-break: break-all; }
+.auction-funding-item.is-key { background: var(--accent-soft); box-shadow: none; }
+.auction-funding-item.is-key text { color: var(--accent); }
+.auction-funding-item.is-key strong { color: var(--accent); }
+
+/* —— 最近成交 —— */
+.auction-recent { margin-top: 24rpx; }
+.auction-recent-title { margin-bottom: 12rpx; color: var(--ink-3); font-size: var(--fs-micro); }
+.auction-recent-scroll { display: block; width: calc(100% + 32rpx); margin: 0 -16rpx; white-space: nowrap; }
+.auction-recent-list { display: flex; gap: 12rpx; padding: 0 16rpx 8rpx; }
+.auction-recent-chip { flex: 0 0 auto; min-width: 180rpx; padding: 14rpx 18rpx; border-radius: var(--r-control); background: var(--surface); box-shadow: var(--shadow-card); }
+.auction-recent-name { overflow: hidden; color: var(--ink-1); font-size: var(--fs-micro); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.auction-recent-price { margin-top: 4rpx; color: var(--ink-3); font-size: var(--fs-sub); font-weight: 700; }
+.auction-recent-chip.is-sold .auction-recent-price { color: var(--gold-ink); }
+.auction-recent-team { margin-top: 2rpx; overflow: hidden; color: var(--ink-3); font-size: 20rpx; text-overflow: ellipsis; white-space: nowrap; }
+
+/* —— 暗标池 —— */
+.auction-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; margin-top: 22rpx; }
+.auction-privacy-note { margin: 12rpx 0 20rpx; }
+.auction-dark-card { margin-top: 20rpx; }
+.auction-dark-player { display: flex; align-items: center; gap: 16rpx; min-width: 0; flex: 1; }
+.auction-dark-copy { min-width: 0; }
+.auction-dark-top { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; }
+.auction-dark-top > .status-tag { flex-shrink: 0; }
+.auction-dark-name { overflow: hidden; font-size: var(--fs-h3); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.auction-dark-meta { margin-top: 8rpx; color: var(--ink-3); font-size: var(--fs-micro); line-height: 1.5; }
+.auction-dark-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12rpx 20rpx; margin: 24rpx 0; color: var(--ink-2); font-size: var(--fs-sub); }
+.auction-dark-info > text:last-child { text-align: right; }
+.auction-dark-card button { width: 100%; margin: 0; }
+.auction-won-note { margin: 0; padding: 16rpx 20rpx; border-radius: var(--r-control); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-sub); line-height: 1.6; }
+
+/* —— 折叠区 —— */
+.auction-fold { margin-top: 28rpx; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
+.auction-fold-head { display: flex; align-items: center; gap: 16rpx; padding: 26rpx 28rpx; }
+.auction-fold-title { min-width: 0; flex: 1; color: var(--ink-1); font-size: var(--fs-body); font-weight: 600; }
+.auction-fold-meta { flex-shrink: 0; color: var(--ink-3); font-size: var(--fs-micro); }
+.auction-fold-arrow { flex-shrink: 0; width: 16rpx; height: 16rpx; margin-top: -6rpx; border-right: 4rpx solid var(--ink-3); border-bottom: 4rpx solid var(--ink-3); transform: rotate(45deg); transition: transform 200ms ease; }
+.auction-fold-arrow.open { margin-top: 6rpx; transform: rotate(-135deg); }
+.auction-fold-body { padding: 0 28rpx 28rpx; }
+.auction-fold-body .auction-history-card, .auction-fold-body .auction-roster-section, .auction-fold-body .auction-results-section { margin-top: 20rpx; }
+.auction-fold-body > view:first-child { margin-top: 0; }
+
+.auction-history-card .auction-section-title { margin-bottom: 12rpx; font-size: var(--fs-body); }
+.auction-history-row, .auction-roster-row, .auction-result-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20rpx; padding: 20rpx 0; border-bottom: 1rpx solid var(--line); }
+.auction-history-row:last-child, .auction-roster-row:last-child, .auction-result-row:last-child { border-bottom: 0; }
+.auction-history-row > text:last-child { color: var(--ink-3); font-size: var(--fs-micro); text-align: right; }
+.auction-roster-main { display: flex; align-items: center; gap: 16rpx; min-width: 0; }
+.auction-roster-copy, .auction-result-main { min-width: 0; }
+.auction-roster-name, .auction-result-name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.auction-roster-meta, .auction-result-meta { margin-top: 6rpx; color: var(--ink-3); font-size: var(--fs-micro); line-height: 1.5; }
+.auction-roster-price { color: var(--accent); white-space: nowrap; }
+.auction-result-name text { margin-left: 8rpx; color: var(--ink-3); font-size: var(--fs-micro); font-weight: 400; }
+.auction-result-price { max-width: 220rpx; text-align: right; }
+.auction-result-price strong { display: block; color: var(--gold-ink); font-size: var(--fs-h3); }
+.auction-result-price text { display: block; overflow: hidden; color: var(--ink-3); font-size: var(--fs-micro); text-overflow: ellipsis; white-space: nowrap; }
+
+/* —— 场次抽屉与出价弹窗 —— */
+.auction-modal-mask { position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: flex-end; justify-content: center; padding: 32rpx 32rpx calc(24rpx + env(safe-area-inset-bottom)); background: rgba(6,20,19,.62); }
+.auction-sheet { box-sizing: border-box; width: 100%; max-width: 680rpx; padding: 30rpx; border-radius: 30rpx; background: var(--surface); box-shadow: var(--shadow-float); }
+.auction-sheet-title { font-size: var(--fs-h3); font-weight: 700; }
+.auction-sheet-list { max-height: 56vh; margin: 20rpx 0; }
+.auction-sheet-item { padding: 22rpx 24rpx; border: 2rpx solid transparent; border-radius: var(--r-control); background: var(--surface-2); }
+.auction-sheet-item + .auction-sheet-item { margin-top: 12rpx; }
+.auction-sheet-item.active { border-color: var(--accent); background: var(--accent-soft); }
+.auction-session-name { overflow: hidden; color: var(--ink-1); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.auction-session-status { margin-top: 8rpx; color: var(--ink-3); font-size: var(--fs-micro); }
+.auction-sheet-close { width: 100%; margin: 0; }
+
+.auction-drawer-mask { position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: flex-end; justify-content: center; background: rgba(6,20,19,.62); }
+.auction-drawer { box-sizing: border-box; width: 100%; max-width: 750rpx; max-height: 86vh; padding: 16rpx 30rpx calc(30rpx + env(safe-area-inset-bottom)); border-radius: 36rpx 36rpx 0 0; background: var(--surface); box-shadow: var(--shadow-float); animation: auctionDrawerIn 320ms cubic-bezier(.2,.8,.2,1); }
+@keyframes auctionDrawerIn { from { transform: translateY(40%); opacity: .6; } to { transform: none; opacity: 1; } }
+.auction-drawer-handle { width: 72rpx; height: 8rpx; margin: 0 auto 20rpx; border-radius: var(--r-pill); background: var(--line-strong); }
+.auction-drawer-live { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12rpx; margin-bottom: 22rpx; }
+.auction-drawer-live-item { padding: 16rpx 20rpx; border-radius: var(--r-control); background: var(--world-800); color: var(--on-world-1); }
+.auction-drawer-live-item text { display: block; color: var(--on-world-2); font-size: var(--fs-micro); }
+.auction-drawer-live-item strong { display: block; margin-top: 6rpx; font-size: var(--fs-h3); font-weight: 800; }
+.auction-drawer-live-item strong.danger { color: var(--gold); }
+.auction-modal-kicker { color: var(--accent); font-size: var(--fs-micro); font-weight: 700; letter-spacing: 4rpx; }
+.auction-modal-title { margin-top: 10rpx; font-size: var(--fs-h2); font-weight: 700; line-height: 1.4; word-break: break-word; }
+.auction-modal-subtitle { margin-top: 6rpx; color: var(--ink-3); font-size: var(--fs-sub); line-height: 1.6; }
+.auction-amount-row { display: grid; grid-template-columns: 88rpx minmax(0, 1fr) 88rpx; align-items: stretch; gap: 12rpx; margin-top: 22rpx; }
+.auction-step { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 88rpx; margin: 0; padding: 0; border-radius: var(--r-control); background: var(--accent-soft); color: var(--accent); font-size: 44rpx; font-weight: 700; line-height: 1; text-align: center; -webkit-tap-highlight-color: transparent; }
+.auction-step.is-disabled { opacity: .45; }
+.auction-amount-input { display: flex; align-items: center; gap: 12rpx; width: 100%; min-width: 0; padding: 14rpx 22rpx; border: 2rpx solid var(--line-strong); border-radius: var(--r-control); background: var(--surface-2); }
+.auction-amount-input input { flex: 1 1 auto; width: 100%; min-width: 0; height: 72rpx; color: var(--ink-1); font-family: var(--font-num); font-size: 54rpx; font-weight: 800; line-height: 72rpx; text-align: center; }
+.auction-amount-input text { flex: 0 0 auto; color: var(--ink-2); font-size: var(--fs-h3); font-weight: 700; }
+.auction-quick-row { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 16rpx; }
+.auction-quick-row button { flex: 1 1 28%; min-width: 0; min-height: 76rpx; margin: 0; padding: 0 12rpx; border-radius: var(--r-control); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-micro); font-weight: 600; line-height: 76rpx; white-space: nowrap; }
+.auction-quick-row button::after { border: 0; }
+.auction-bar { display: flex; overflow: hidden; height: 20rpx; margin-top: 24rpx; border-radius: var(--r-pill); background: var(--surface-2); }
+.auction-bar-seg { height: 100%; transition: width 240ms ease; }
+.auction-bar-seg.frozen { background: var(--accent); }
+.auction-bar-seg.reserved { background: var(--gold); }
+.auction-bar-seg.free { background: var(--line-strong); }
+.auction-bar-legend { display: flex; flex-wrap: wrap; gap: 10rpx 24rpx; margin-top: 14rpx; }
+.auction-bar-legend-item { display: flex; align-items: center; gap: 8rpx; color: var(--ink-3); font-size: var(--fs-micro); }
+.auction-bar-legend-item strong { color: var(--ink-1); font-weight: 700; }
+.auction-bar-dot { width: 14rpx; height: 14rpx; border-radius: 50%; }
+.auction-bar-dot.frozen { background: var(--accent); }
+.auction-bar-dot.reserved { background: var(--gold); }
+.auction-bar-dot.free { background: var(--line-strong); }
+.auction-reserve-note { margin-top: 18rpx; }
+.auction-bid-error { margin-top: 18rpx; padding: 16rpx; border-radius: var(--r-control); background: var(--side-red-soft); color: var(--loss); font-size: var(--fs-sub); line-height: 1.6; }
+.auction-modal-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 16rpx; margin-top: 24rpx; }
+.auction-modal-actions button { width: 100%; margin: 0; padding: 0 14rpx; }
+
+/* —— 舞台蒙层 / 占位 / 落槌横幅 / 入场 —— */
+.auction-stage-mask { position: absolute; z-index: 5; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10rpx; padding: 28rpx; background: var(--surface); text-align: center; animation: auctionFadeIn 200ms ease; }
+.auction-stage-mask.is-paused { opacity: .84; }
+.auction-stage-mask-title { color: var(--ink-1); font-size: var(--fs-h3); font-weight: 700; }
+.auction-stage-mask-sub { color: var(--ink-3); font-size: var(--fs-micro); }
+.auction-pause-icon { width: 44rpx; height: 44rpx; border-left: 14rpx solid var(--ink-2); border-right: 14rpx solid var(--ink-2); box-sizing: border-box; }
+.auction-dots { display: flex; align-items: center; justify-content: center; gap: 12rpx; height: 24rpx; }
+.auction-dots view { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--ink-3); opacity: .35; animation: auctionDot 1.2s ease-in-out infinite; }
+.auction-dots view:nth-child(2) { animation-delay: .16s; }
+.auction-dots view:nth-child(3) { animation-delay: .32s; }
+@keyframes auctionDot { 0%, 100% { transform: translateY(0); opacity: .35; } 40% { transform: translateY(-8rpx); opacity: 1; } }
+@keyframes auctionFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.auction-hammer { position: fixed; z-index: 950; top: 200rpx; left: 32rpx; right: 32rpx; padding: 24rpx 28rpx; border-radius: var(--r-card); background: var(--world-800); box-shadow: var(--shadow-float); color: var(--on-world-1); text-align: center; }
+.auction-hammer.won { background: var(--accent); }
+.auction-hammer.unsold { background: var(--surface); color: var(--ink-1); }
+.auction-hammer-title { font-size: var(--fs-h3); font-weight: 700; line-height: 1.4; }
+.auction-hammer-sub { margin-top: 6rpx; font-size: var(--fs-sub); opacity: .86; }
+.auction-hammer.is-in-a { animation: auctionHammerInA 360ms cubic-bezier(.2,.8,.2,1); }
+.auction-hammer.is-in-b { animation: auctionHammerInB 360ms cubic-bezier(.2,.8,.2,1); }
+@keyframes auctionHammerInA { from { transform: translateY(-48rpx); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes auctionHammerInB { from { transform: translateY(-48rpx); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.auction-stage.is-enter-a { animation: auctionEnterA 340ms cubic-bezier(.2,.8,.2,1); }
+.auction-stage.is-enter-b { animation: auctionEnterB 340ms cubic-bezier(.2,.8,.2,1); }
+@keyframes auctionEnterA { from { transform: translateY(36rpx); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes auctionEnterB { from { transform: translateY(36rpx); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.auction-bid-button.is-done { background: var(--accent-press); opacity: .92; }
+
+/* —— P2：暗标封条 / 反选入场 / 新成交高亮 —— */
+.auction-seal { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20rpx; overflow: hidden; padding: 24rpx 28rpx; border: 2rpx solid var(--gold); border-radius: var(--r-card); background: repeating-linear-gradient(135deg, var(--gold-soft) 0, var(--gold-soft) 16rpx, transparent 16rpx, transparent 32rpx), var(--surface); }
+.auction-seal::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; box-shadow: inset 0 0 0 8rpx var(--gold-soft); opacity: 0; animation: auctionSealBreath 2.4s ease-in-out infinite; pointer-events: none; }
+.auction-seal-body { position: relative; z-index: 1; min-width: 0; }
+.auction-seal-title { color: var(--gold-ink); font-size: var(--fs-h3); font-weight: 700; }
+.auction-seal-sub { margin-top: 6rpx; color: var(--ink-3); font-size: var(--fs-micro); line-height: 1.5; }
+.auction-seal-timer { position: relative; z-index: 1; flex-shrink: 0; color: var(--gold-ink); font-size: var(--fs-h2); font-weight: 800; }
+@keyframes auctionSealBreath { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.auction-dark-card.is-live { box-shadow: inset 0 0 0 2rpx var(--gold), var(--shadow-card); }
+.auction-gap-card.is-sealed { border: 2rpx solid var(--gold); background: repeating-linear-gradient(135deg, var(--gold-soft) 0, var(--gold-soft) 16rpx, transparent 16rpx, transparent 32rpx), var(--surface); }
+
+.auction-reverse-card { position: relative; }
+.auction-reverse-card::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; box-shadow: inset 0 0 0 8rpx var(--gold-soft); opacity: 0; animation: auctionSealBreath 2.4s ease-in-out infinite; pointer-events: none; }
+.auction-team-choice.is-stagger { animation: auctionChoiceIn 320ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes auctionChoiceIn { from { transform: translateY(20rpx); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.auction-recent-chip.is-new { animation: auctionRecentIn 1400ms cubic-bezier(.2,.8,.2,1); }
+@keyframes auctionRecentIn { 0% { transform: translateX(-40rpx); opacity: 0; background: var(--gold-soft); } 30% { transform: none; opacity: 1; background: var(--gold-soft); } 100% { transform: none; opacity: 1; background: var(--surface); } }
+
+@media (max-width: 350px) {
+  .auction-topbar { padding: 20rpx; }
+  .auction-player-mark { width: 88rpx; height: 88rpx; font-size: 38rpx; }
+  .auction-ring { width: 144rpx; height: 144rpx; }
+  .auction-ring-hole { top: 12rpx; right: 12rpx; bottom: 12rpx; left: 12rpx; }
+  .auction-ring-value { font-size: var(--fs-sub); }
+  .auction-player-name { font-size: var(--fs-h3); }
+  .auction-price-new, .auction-price-old { font-size: 60rpx; }
+  .auction-funding { gap: 8rpx; }
+  .auction-drawer-live { gap: 8rpx; }
+  .auction-quick-row { gap: 8rpx; }
+  .auction-result-price { max-width: 180rpx; }
+}
+
+/* —— 选手档案抽屉：层级高于出价抽屉，顶部常驻拍卖状态 —— */
+.auction-player-tags text.auction-player-more { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.auction-modal-title-more { margin-left: 14rpx; color: var(--accent); font-size: var(--fs-micro); font-weight: 600; }
+
+.auction-psheet-mask { position: fixed; z-index: 1100; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: flex-end; justify-content: center; }
+.auction-psheet-backdrop { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(6, 20, 19, .62); }
+/* 高度写死 78vh：滚动区必须拿到确定高度才滚得起来，max-height + flex 在小程序渲染层不可靠 */
+.auction-psheet { position: relative; z-index: 1; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; max-width: 750rpx; height: 78vh; overflow: hidden; padding: 16rpx 30rpx calc(24rpx + env(safe-area-inset-bottom)); border-radius: 36rpx 36rpx 0 0; background: var(--canvas); box-shadow: var(--shadow-float); animation: auctionDrawerIn 320ms cubic-bezier(.2, .8, .2, 1); }
+.auction-psheet-handle { flex-shrink: 0; width: 72rpx; height: 8rpx; margin: 0 auto 16rpx; border-radius: var(--r-pill); background: var(--line-strong); }
+.auction-psheet-live { flex-shrink: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14rpx; padding: 14rpx 18rpx; border-radius: var(--r-control); background: var(--world-800); color: var(--on-world-1); }
+.auction-psheet-live-main { min-width: 0; }
+.auction-psheet-live-label { display: block; color: var(--on-world-2); font-size: var(--fs-micro); }
+.auction-psheet-live-lot { display: block; margin-top: 4rpx; overflow: hidden; font-size: var(--fs-sub); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.auction-psheet-live-cell { padding-left: 16rpx; border-left: 2rpx solid rgba(255, 255, 255, .12); text-align: right; }
+.auction-psheet-live-cell text { display: block; color: var(--on-world-2); font-size: var(--fs-micro); }
+.auction-psheet-live-cell strong { display: block; margin-top: 4rpx; font-size: var(--fs-h3); font-weight: 800; }
+.auction-psheet-live-cell.danger strong { color: var(--gold); }
+.auction-psheet-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; margin-top: 18rpx; }
+.auction-psheet-title { color: var(--ink-1); font-size: var(--fs-h3); font-weight: 700; }
+.auction-psheet-close { padding: 8rpx 26rpx; border-radius: var(--r-pill); background: var(--surface); color: var(--ink-2); font-size: var(--fs-sub); }
+.auction-psheet-body { flex: 1 1 0; min-height: 0; margin-top: 10rpx; overflow: hidden; }

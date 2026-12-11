@@ -1,0 +1,24 @@
+<view wx:if="{{loading}}" class="sv">
+  <view class="sv-skeleton">
+    <view class="sv-line sv-line-lg"></view>
+    <view class="sv-line sv-line-sm"></view>
+    <view class="sv-block"></view>
+    <view class="sv-block"></view>
+    <view class="sv-block"></view>
+  </view>
+</view>
+<view wx:elif="{{error}}" class="sv">
+  <view class="sv-mark sv-mark-error">!</view>
+  <view class="sv-title">内容加载失败</view>
+  <text class="sv-copy">{{error}}</text>
+  <button class="sv-retry" bindtap="retry">重试</button>
+</view>
+<view wx:elif="{{empty}}" class="sv">
+  <view class="sv-mark sv-mark-empty">
+    <view class="sv-mark-line"></view>
+    <view class="sv-mark-line short"></view>
+  </view>
+  <view class="sv-title">{{emptyText}}</view>
+  <text wx:if="{{emptyCopy}}" class="sv-copy">{{emptyCopy}}</text>
+</view>
+<slot wx:else></slot>

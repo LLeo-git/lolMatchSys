@@ -1,9 +1,0 @@
-{
-  "name": "getTodayState",
-  "version": "1.0.0",
-  "description": "聚合今日抽签、上香次数与个人配置",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "~2.6.3"
-  }
-}

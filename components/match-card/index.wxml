@@ -1,0 +1,25 @@
+<view wx:if="{{item}}" class="mcard enter" hover-class="mcard-hover" bindtap="onTap">
+  <view class="mcard-top">
+    <text class="mcard-group">{{showTournament ? item.tournamentName + ' · ' : ''}}{{item.groupName ? item.groupName + ' · ' : ''}}{{item.round}}</text>
+    <view class="status-tag {{item.statusType}}">
+      <view class="status-dot {{item.statusType === 'live' ? 'pulse' : item.statusType === 'todo' ? 'hollow' : ''}}"></view>
+      <text>{{item.statusText}}</text>
+    </view>
+  </view>
+  <view class="mcard-teams">
+    <view class="mcard-side">
+      <view class="mcard-crest c{{item.homeCrest}}">{{item.homeInitial}}</view>
+      <text class="mcard-name {{item.started ? (item.homeWin ? 'win' : 'lose') : ''}}">{{item.homeTeamName}}</text>
+    </view>
+    <view class="mcard-score num {{item.started ? '' : 'vs'}}">{{item.scoreText}}</view>
+    <view class="mcard-side away">
+      <text class="mcard-name {{item.started ? (item.awayWin ? 'win' : 'lose') : ''}}">{{item.awayTeamName}}</text>
+      <view class="mcard-crest c{{item.awayCrest}}">{{item.awayInitial}}</view>
+    </view>
+  </view>
+  <view class="mcard-meta">
+    <text class="mcard-time">{{item.scheduledAtText}} · {{item.bestOfText}}</text>
+    <text wx:if="{{item.planning}}" class="mcard-go">战队待定</text>
+    <text wx:else class="mcard-go">查看 ›</text>
+  </view>
+</view>

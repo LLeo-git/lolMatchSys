@@ -1,0 +1,378 @@
+.tournament-detail { padding: 0 0 48rpx; }
+
+/* —— 深色页头 + 金色下划线页签 —— */
+.td-head {
+  padding: 8rpx 32rpx 24rpx;
+  background: var(--world-800);
+  color: var(--on-world-1);
+}
+.td-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.td-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 44rpx;
+  padding: 0 16rpx;
+  border-radius: var(--r-pill);
+  background: rgba(var(--g), 0.08);
+  color: var(--on-world-1);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1;
+}
+.td-pill.gold {
+  background: var(--gold);
+  color: var(--void);
+}
+.td-deadline {
+  color: var(--on-world-2);
+  font-size: var(--fs-sub);
+  line-height: 1.4;
+}
+.td-title {
+  margin-top: 20rpx;
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+/* 主动作按钮放在深色页头内，避免在页头与页签之间出现一条浅色断带 */
+.td-primary-action { margin: 24rpx 0 0; }
+.td-primary-action button { width: 100%; margin: 0; }
+
+.td-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 48rpx;
+  padding: 0 32rpx;
+  background: var(--world-800);
+}
+.td-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  color: var(--on-world-3);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1;
+}
+.td-tab.active { color: var(--on-world-1); }
+.td-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6rpx;
+  border-radius: 6rpx 6rpx 0 0;
+  background: var(--gold);
+}
+.td-tab-hover { color: var(--on-world-2); }
+
+/* —— 阶段 chip —— */
+.td-stage-scroll {
+  width: 100%;
+  padding: 24rpx 0 0;
+  white-space: nowrap;
+}
+.td-stage-tabs {
+  display: inline-flex;
+  gap: 16rpx;
+  padding: 4rpx 32rpx;
+}
+
+.td-block { margin: 24rpx 32rpx 0; }
+.td-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20rpx;
+  margin-top: 24rpx;
+  padding: 0 32rpx;
+}
+.td-empty {
+  padding-top: 64rpx;
+  padding-bottom: 64rpx;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* —— 阶段进度 —— */
+.td-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+.td-progress-main { min-width: 0; flex: 1; }
+.td-progress-main .section-title { margin-bottom: 8rpx; }
+.td-bar {
+  height: 10rpx;
+  margin-top: 16rpx;
+  overflow: hidden;
+  border-radius: 6rpx;
+  background: var(--surface-2);
+}
+.td-bar-fill {
+  height: 100%;
+  border-radius: 6rpx;
+  background: var(--accent);
+}
+.td-progress-value {
+  flex-shrink: 0;
+  text-align: right;
+}
+.td-progress-num {
+  display: block;
+  color: var(--ink-1);
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+}
+.td-progress-unit {
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+
+/* —— 积分榜：晋级行金色 —— */
+.td-standings-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.td-standing-row {
+  display: grid;
+  grid-template-columns: 56rpx minmax(0, 1fr) 56rpx 88rpx 64rpx 72rpx;
+  align-items: center;
+  min-height: 76rpx;
+  border-top: 1rpx solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  text-align: center;
+}
+.td-standing-header {
+  min-height: 48rpx;
+  border-top: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+}
+.td-standing-row.qualified {
+  background: var(--gold-soft);
+}
+.td-rank { color: var(--ink-3); }
+.td-standing-row.qualified .td-rank { color: var(--gold-ink); }
+.td-standing-team {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+  text-align: left;
+}
+.td-standing-name {
+  min-width: 0;
+  color: var(--ink-1);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.td-qualified-tag {
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--void);
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.td-points {
+  color: var(--ink-1);
+  font-weight: 800;
+}
+
+/* —— 对阵树 —— */
+.td-guide {
+  margin: 24rpx 32rpx 0;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+}
+.td-round-scroll {
+  width: 100%;
+  margin-top: 16rpx;
+  white-space: nowrap;
+}
+.td-round-tabs {
+  display: inline-flex;
+  gap: 12rpx;
+  padding: 0 32rpx;
+}
+.td-round-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+}
+.td-round-tab-hover { background: var(--surface-2); }
+
+.td-bracket-scroll {
+  width: 100%;
+  margin-top: 20rpx;
+}
+.td-bracket-canvas { position: relative; }
+.td-bracket-round-title {
+  position: absolute;
+  top: 0;
+  height: 40rpx;
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 40rpx;
+  text-align: center;
+}
+.bracket-line {
+  position: absolute;
+  background: var(--line-strong);
+  pointer-events: none;
+}
+.bracket-line.active { background: var(--accent); }
+.td-bracket-match {
+  position: absolute;
+  width: 440rpx;
+  height: 184rpx;
+  overflow: hidden;
+  border-radius: var(--r-control);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.td-bracket-match.clickable { box-shadow: var(--shadow-card); }
+.td-bracket-match.is-champion {
+  box-shadow: 0 0 0 4rpx var(--gold), var(--shadow-card);
+}
+.td-bracket-match-hover { background: var(--surface-2); }
+.td-bracket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  height: 52rpx;
+  padding: 0 20rpx;
+  background: var(--world-800);
+  color: var(--on-world-2);
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+}
+.td-bracket-match.is-champion .td-bracket-head { background: var(--gold); color: var(--void); }
+.td-bracket-team {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 64rpx;
+  margin: 0 20rpx;
+  border-bottom: 1rpx solid var(--line);
+  color: var(--ink-1);
+}
+.td-bracket-team:last-child { border-bottom: 0; }
+.td-bracket-team.winner { font-weight: 600; }
+.td-bracket-team.loser { color: var(--ink-3); }
+.td-bracket-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-sub);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.td-bracket-score {
+  width: 48rpx;
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  text-align: right;
+}
+.td-bracket-team.winner .td-bracket-score { color: var(--ink-1); }
+.td-champion-tag {
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  color: var(--void);
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* —— 公告与规则 —— */
+.td-announcement {
+  display: flex;
+  align-items: flex-start;
+  gap: 24rpx;
+  padding: 20rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+.td-announcement:first-of-type { border-top: 0; }
+.td-announcement-date {
+  flex-shrink: 0;
+  width: 168rpx;
+  padding-top: 4rpx;
+}
+.td-announcement-day {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+.td-announcement-time {
+  display: block;
+  margin-top: 4rpx;
+  color: var(--ink-3);
+  font-size: 20rpx;
+  line-height: 1.5;
+}
+.td-announcement-content {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-1);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.td-rules-time { margin-bottom: 24rpx; }
+.td-rule {
+  padding: 24rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+.td-rule-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+  color: var(--ink-1);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.td-rule-no {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-sub);
+}
+.td-rule-content {
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

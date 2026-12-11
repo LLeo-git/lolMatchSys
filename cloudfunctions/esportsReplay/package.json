@@ -1,0 +1,11 @@
+{
+  "name": "esports-replay",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^4.2.1",
+    "form-data": "^4.0.6",
+    "fzstd": "0.1.1"
+  }
+}

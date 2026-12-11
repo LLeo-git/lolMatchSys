@@ -1,0 +1,244 @@
+<view class="page auction-page">
+  <nav-bar title="选手拍卖" back="{{true}}" />
+  <view wx:if="{{refreshing}}" class="auction-refresh-line"></view>
+  <view wx:if="{{hammerVisible}}" class="auction-hammer {{hammerKind}} {{hammerClass}}">
+    <view class="auction-hammer-title">{{hammerTitle}}</view>
+    <view class="auction-hammer-sub">{{hammerSub}}</view>
+  </view>
+  <state-view loading="{{loading}}" error="{{error}}" empty="{{!sessions.length}}" emptyText="暂无公开拍卖" emptyCopy="拍卖开始后会自动出现在这里，下拉可刷新。" bindretry="load">
+    <view class="auction-topbar">
+      <view class="auction-topbar-main">
+        <view class="auction-topbar-name">{{session.name}}</view>
+        <view class="auction-topbar-meta">{{stageText}}<text wx:if="{{progress && progress.total}}"> · 第 {{progress.current}} / {{progress.total}} 位</text><text wx:if="{{session.isDemo}}"> · 只读演示</text></view>
+      </view>
+      <view class="auction-topbar-side">
+        <view class="auction-role">{{modeLabel}}</view>
+        <button class="auction-switch" bindtap="openSessions">切换场次</button>
+      </view>
+    </view>
+
+    <view wx:if="{{session.isDemo}}" class="auction-demo-banner">本页全部选手、战队、积分和成交结果均为演示数据，不会产生真实出价，也不会修改正式阵容。</view>
+    <button wx:if="{{!loggedIn && !session.isDemo}}" class="auction-login" bindtap="handleLogin">微信登录后参与</button>
+
+    <view wx:if="{{reverseChoices.length}}" class="auction-reverse-section">
+      <view class="auction-section-title">轮到你反选</view>
+      <view wx:for="{{reverseChoices}}" wx:key="lotId" class="panel auction-reverse-card">
+        <view class="auction-reverse-heading"><text>最高同价，请选择战队</text><text class="num auction-reverse-time">{{reverseCountdown}}</text></view>
+        <view class="auction-reverse-copy">只会显示仍有剩余名额的最高同价候选。确认选择后，本拍品立即成交。</view>
+        <button wx:for="{{item.teams}}" wx:for-item="team" wx:for-index="teamIndex" wx:key="teamId" class="secondary-button auction-team-choice is-stagger" style="animation-delay: {{teamIndex * 90}}ms;" data-lot-id="{{item.lotId}}" data-team-id="{{team.teamId}}" data-team-name="{{team.teamName}}" bindtap="chooseTeam">
+          <text>{{team.teamName}}</text><text class="num">{{team.amount}}w</text>
+        </button>
+      </view>
+    </view>
+
+    <view wx:if="{{currentLot}}" class="panel auction-stage {{shakeClass}} {{enterClass}}">
+      <view class="auction-stage-top">
+        <view class="status-tag live"><view class="status-dot {{session.isDemo ? 'hollow' : 'pulse'}}"></view>{{session.isDemo ? '演示当前选手' : '当前明标'}}</view>
+      </view>
+      <view class="auction-status-strip {{leadState}}"><text>{{leadText}}</text></view>
+
+      <view class="auction-stage-head" bindtap="openPlayerSheet" data-player-id="{{currentLot.playerId}}">
+        <view class="auction-player-mark">
+          <image wx:if="{{currentLot.avatarUrl}}" class="auction-player-avatar" src="{{currentLot.avatarUrl}}" mode="aspectFill" />
+          <text wx:else>{{currentLot.avatarText}}</text>
+        </view>
+        <view class="auction-player-copy">
+          <view class="auction-player-name">{{currentLot.profile.nickname}}</view>
+          <view class="auction-player-meta">{{currentLot.profile.displayGameId || '未绑定游戏 ID'}}</view>
+          <view class="auction-player-tags"><text>{{currentLot.positionText}}</text><text>{{currentLot.profile.currentRankLabel}}</text><text class="auction-player-more">查看数据</text></view>
+        </view>
+        <view class="auction-ring {{urgent ? 'is-urgent' : ''}}">
+          <view class="auction-ring-track" style="background: conic-gradient(var(--ring-fill) {{ringPercent}}%, var(--ring-rest) 0);"></view>
+          <view class="auction-ring-hole">
+            <view class="num auction-ring-value">{{countdown}}</view>
+            <view class="auction-ring-label">{{ringLabel}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="auction-price">
+        <view class="auction-price-caption">当前最高价</view>
+        <view wx:if="{{currentLot.currentAmount > 0}}" class="auction-price-roll {{priceBumpClass}}">
+          <text wx:if="{{pricePrev}}" class="num auction-price-old">{{pricePrev}}w</text>
+          <text class="num auction-price-new">{{currentLot.currentAmount}}w</text>
+        </view>
+        <view wx:else class="auction-price-empty">暂无出价</view>
+        <view class="auction-price-sub">起拍 {{currentLot.startPrice}}w · 最低加价 {{minIncrement}}w<text wx:if="{{currentLot.bidCount > 0}}"> · {{currentLot.bidCount}} 次出价</text></view>
+      </view>
+
+      <view class="auction-extend-slot">
+        <view wx:if="{{extendHint}}" class="auction-extend-chip">{{extendText}}</view>
+      </view>
+
+      <button wx:if="{{mode === 'captain' && session.status === 'open_auction'}}" class="primary-button auction-bid-button {{bidDone ? 'is-done' : ''}}" disabled="{{session.pausedAt || bidDone || settling}}" data-kind="open" data-id="{{currentLot.id}}" bindtap="openBid">{{bidDone ? '已出价 ✓' : currentLot.leading ? '提高我的报价' : '私密出价'}}</button>
+      <view wx:elif="{{mode !== 'captain'}}" class="auction-public-note">观战仅公开当前选手与最高价，不显示队长资金或私密报价。</view>
+
+      <view wx:if="{{settling}}" class="auction-stage-mask">
+        <view class="auction-dots"><view></view><view></view><view></view></view>
+        <view class="auction-stage-mask-title">落槌中</view>
+        <view class="auction-stage-mask-sub">等待拍卖师确认结果</view>
+      </view>
+      <view wx:elif="{{pausedMask}}" class="auction-stage-mask is-paused">
+        <view class="auction-pause-icon"></view>
+        <view class="auction-stage-mask-title">拍卖师已暂停</view>
+        <view class="auction-stage-mask-sub">倒计时已冻结，恢复后继续</view>
+      </view>
+    </view>
+
+    <view wx:elif="{{session.status === 'open_auction'}}" class="panel auction-gap-card">
+      <view class="auction-dots"><view></view><view></view><view></view></view>
+      <view class="auction-gap-title">拍品间隙</view>
+      <view class="muted">拍卖师正在结算或准备下一位选手，页面会自动刷新。</view>
+    </view>
+
+    <view wx:elif="{{mode !== 'captain' && darkInProgress}}" class="panel auction-gap-card is-sealed">
+      <view class="auction-dots"><view></view><view></view><view></view></view>
+      <view class="auction-gap-title">暗标密封中</view>
+      <view class="muted">暗标选手与私密报价在结算前不公开展示，成交结果会在结算后出现。</view>
+    </view>
+
+    <view wx:if="{{mode === 'captain' && team}}" class="auction-funding">
+      <view class="auction-funding-item"><text>可用</text><strong class="num">{{team.availablePoints}}w</strong></view>
+      <view class="auction-funding-item"><text>冻结</text><strong class="num">{{team.frozenPoints}}w</strong></view>
+      <view class="auction-funding-item is-key"><text>本次可出</text><strong class="num">{{funding.maxBid}}w</strong></view>
+      <view class="auction-funding-item"><text>名额</text><strong class="num">{{team.acquiredCount}}/{{team.rosterSize}}</strong></view>
+    </view>
+
+    <view wx:if="{{recentResults.length}}" class="auction-recent">
+      <view class="auction-recent-title">最近成交</view>
+      <scroll-view scroll-x="{{true}}" enhanced="{{true}}" class="auction-recent-scroll" show-scrollbar="{{false}}">
+        <view class="auction-recent-list">
+          <view wx:for="{{recentResults}}" wx:key="id" class="auction-recent-chip {{item.status === 'sold' ? 'is-sold' : ''}} {{item.isNew ? 'is-new' : ''}}">
+            <view class="auction-recent-name">{{item.profile.nickname}}</view>
+            <view class="auction-recent-price num">{{item.status === 'sold' ? item.price + 'w' : '流拍'}}</view>
+            <view class="auction-recent-team">{{item.teamName || '未成交'}}</view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view wx:if="{{mode === 'captain' && darkLots.length}}" class="auction-dark-section">
+      <view class="auction-seal">
+        <view class="auction-seal-body">
+          <view class="auction-seal-title">暗标密封中</view>
+          <view class="auction-seal-sub">其他队长的金额始终保密，结算后统一公开</view>
+        </view>
+        <view class="auction-seal-timer num">{{darkCountdown}}</view>
+      </view>
+      <view class="auction-section-heading"><view class="auction-section-title">暗标池</view></view>
+      <view class="auction-privacy-note">可修改自己的报价，其他队长的金额始终保密。</view>
+      <view wx:for="{{darkLots}}" wx:key="id" class="panel auction-dark-card {{item.status === 'dark_auction' ? 'is-live' : ''}}">
+        <view class="auction-dark-top"><view class="auction-dark-player" bindtap="openPlayerSheet" data-player-id="{{item.playerId}}"><image wx:if="{{item.avatarUrl}}" class="auction-mini-avatar" src="{{item.avatarUrl}}" mode="aspectFill" /><view class="auction-dark-copy"><view class="auction-dark-name">{{item.profile.nickname}}</view><view class="auction-dark-meta">{{item.positionText}} · {{item.profile.currentRankLabel}}</view></view></view><view class="status-tag {{item.status === 'sold' ? 'win' : item.status === 'pending_reverse' ? 'live' : 'todo'}}">{{item.statusText}}</view></view>
+        <view class="auction-dark-info"><text>起拍 {{item.startPrice}}w</text><text wx:if="{{item.ownBid}}">我的报价 <strong class="num">{{item.ownBid.amount}}w</strong></text><text wx:else="{{true}}">尚未报价</text></view>
+        <button wx:if="{{item.status === 'dark_auction'}}" class="secondary-button" disabled="{{session.pausedAt}}" data-kind="dark" data-id="{{item.id}}" bindtap="openBid">{{item.ownBid ? '修改我的报价' : '提交暗标'}}</button>
+        <view wx:elif="{{item.won}}" class="auction-won-note">已由你的战队获得</view>
+      </view>
+    </view>
+
+    <view class="auction-fold">
+      <view class="auction-fold-head" bindtap="toggleFold">
+        <view class="auction-fold-title">我的拍卖与结算结果</view>
+        <view class="auction-fold-meta num">{{foldSummary}}</view>
+        <view class="auction-fold-arrow {{foldOpen ? 'open' : ''}}"></view>
+      </view>
+      <view wx:if="{{foldOpen}}" class="auction-fold-body">
+        <view wx:if="{{mode === 'captain' && bids.length}}" class="panel auction-history-card">
+          <view class="auction-section-title">当前拍品 · 我的报价</view>
+          <view wx:for="{{bids}}" wx:key="id" class="auction-history-row"><text class="num">{{item.amount}}w</text><text>{{item.status === 'leading' ? '当前领先' : item.status === 'won' ? '已成交' : '已被超越'}}</text></view>
+        </view>
+
+        <view wx:if="{{mode === 'captain' && roster.length}}" class="auction-roster-section">
+          <view class="auction-section-title">我的已获得选手</view>
+          <view class="panel auction-roster-list"><view wx:for="{{roster}}" wx:key="id" class="auction-roster-row"><view class="auction-roster-main"><image wx:if="{{item.avatarUrl}}" class="auction-mini-avatar" src="{{item.avatarUrl}}" mode="aspectFill" /><view class="auction-roster-copy"><view class="auction-roster-name">{{item.profile.nickname}}</view><view class="auction-roster-meta">{{item.positionText}} · 临时阵容</view></view></view><strong class="num auction-roster-price">{{item.price}}w</strong></view></view>
+        </view>
+
+        <view wx:if="{{results.length}}" class="auction-results-section">
+          <view class="auction-section-title">公开结算结果</view>
+          <view class="panel auction-results-list"><view wx:for="{{results}}" wx:key="id" class="auction-result-row"><view class="auction-result-main"><view class="auction-result-name">{{item.profile.nickname}} <text>{{item.round === 1 ? '明标' : '暗标'}}</text></view><view class="auction-result-meta">{{item.settledAtText}} · {{item.statusText}}</view></view><view class="auction-result-price"><strong wx:if="{{item.status === 'sold'}}" class="num">{{item.price}}w</strong><text>{{item.teamName || '未成交'}}</text></view></view></view>
+        </view>
+      </view>
+    </view>
+  </state-view>
+
+  <view wx:if="{{sessionDrawer}}" class="auction-modal-mask" catchtouchmove="noop" bindtap="closeSessions">
+    <view class="auction-sheet" catchtap="noop">
+      <view class="auction-sheet-title">切换场次</view>
+      <scroll-view scroll-y="{{true}}" enhanced="{{true}}" class="auction-sheet-list">
+        <view wx:for="{{sessions}}" wx:key="id" class="auction-sheet-item {{item.id === sessionId ? 'active' : ''}}" data-id="{{item.id}}" bindtap="selectSession">
+          <view class="auction-session-name">{{item.name}}</view>
+          <view class="auction-session-status">{{item.statusText}}</view>
+        </view>
+      </scroll-view>
+      <button class="secondary-button auction-sheet-close" bindtap="closeSessions">关闭</button>
+    </view>
+  </view>
+
+  <view wx:if="{{bidVisible}}" class="auction-drawer-mask" catchtouchmove="noop" bindtap="closeBid">
+    <scroll-view scroll-y="{{true}}" enhanced="{{true}}" class="auction-drawer" catchtap="noop">
+      <view class="auction-drawer-handle"></view>
+      <view class="auction-drawer-live">
+        <view wx:if="{{bidKind === 'open'}}" class="auction-drawer-live-item"><text>当前最高价</text><strong class="num">{{bidLiveAmount > 0 ? bidLiveAmount + 'w' : '暂无出价'}}</strong></view>
+        <view wx:else class="auction-drawer-live-item"><text>起拍价</text><strong class="num">{{bidLot.startPrice}}w</strong></view>
+        <view class="auction-drawer-live-item"><text>{{bidKind === 'open' ? '剩余时间' : '暗标截止'}}</text><strong class="num {{urgent ? 'danger' : ''}}">{{bidClock}}</strong></view>
+      </view>
+
+      <view class="auction-modal-kicker">{{bidKind === 'open' ? '明标私密出价' : '暗标私密报价'}}</view>
+      <view class="auction-modal-title" bindtap="openPlayerSheet" data-player-id="{{bidLot.playerId}}">{{bidLot.profile.nickname}}<text class="auction-modal-title-more">查看数据</text></view>
+      <view class="auction-modal-subtitle">最低 {{bidMinimum}}w · 本次最高可出 {{bidMax}}w</view>
+
+      <view class="auction-amount-row">
+        <view class="auction-step {{bidSubmitting ? 'is-disabled' : ''}}" data-delta="-1" bindtap="stepBid">−</view>
+        <view class="auction-amount-input"><input type="number" value="{{bidAmount}}" adjust-position="{{true}}" cursor-spacing="24" bindinput="onBidInput" /><text>w</text></view>
+        <view class="auction-step {{bidSubmitting ? 'is-disabled' : ''}}" data-delta="1" bindtap="stepBid">+</view>
+      </view>
+
+      <view class="auction-quick-row">
+        <button data-value="1" disabled="{{bidSubmitting}}" bindtap="quickBid">+1w</button>
+        <button data-value="3" disabled="{{bidSubmitting}}" bindtap="quickBid">+3w</button>
+        <button data-value="5" disabled="{{bidSubmitting}}" bindtap="quickBid">+5w</button>
+        <button wx:if="{{bidKind === 'open'}}" data-value="lead" disabled="{{bidSubmitting}}" bindtap="quickBid">领先价 +{{bidStep}}w</button>
+        <button data-value="max" disabled="{{bidSubmitting}}" bindtap="quickBid">最高可出</button>
+      </view>
+
+      <view class="auction-bar">
+        <view wx:for="{{bidBar}}" wx:key="key" class="auction-bar-seg {{item.key}}" style="width: {{item.percent}}%;"></view>
+      </view>
+      <view class="auction-bar-legend">
+        <view wx:for="{{bidBar}}" wx:key="key" class="auction-bar-legend-item"><view class="auction-bar-dot {{item.key}}"></view><text>{{item.label}}</text><strong class="num">{{item.value}}w</strong></view>
+      </view>
+      <view class="auction-reserve-note">提交后仍需保留 {{funding.reservedPoints}}w 作为其他剩余名额保底资金。最终校验以服务端为准。</view>
+
+      <view wx:if="{{bidError || bidInvalid}}" class="auction-bid-error">{{bidError || bidInvalid}}</view>
+      <view class="auction-modal-actions"><button class="secondary-button" disabled="{{bidSubmitting}}" bindtap="closeBid">取消</button><button class="primary-button" loading="{{bidSubmitting}}" disabled="{{bidSubmitting || bidInvalid}}" bindtap="submitBid">{{bidKind === 'open' ? '确认出价' : '确认暗标'}} {{bidAmount}}w</button></view>
+    </scroll-view>
+  </view>
+
+  <!-- 选手档案：层级压在出价抽屉之上，关闭后回到原来的层，拍卖不中断 -->
+  <view wx:if="{{sheetVisible}}" class="auction-psheet-mask">
+    <view class="auction-psheet-backdrop" catchtouchmove="noop" bindtap="closePlayerSheet"></view>
+    <view class="auction-psheet" catchtap="noop">
+      <view class="auction-psheet-handle" catchtouchmove="noop"></view>
+      <view class="auction-psheet-live" catchtouchmove="noop">
+        <view class="auction-psheet-live-main">
+          <text class="auction-psheet-live-label">{{session.status === 'dark_auction' ? '暗标进行中' : '明标进行中'}}</text>
+          <text class="auction-psheet-live-lot">{{currentLot ? currentLot.profile.nickname : '拍品间隙'}}</text>
+        </view>
+        <view class="auction-psheet-live-cell">
+          <text>最高价</text>
+          <strong class="num">{{currentLot && currentLot.currentAmount > 0 ? currentLot.currentAmount + 'w' : '暂无'}}</strong>
+        </view>
+        <view class="auction-psheet-live-cell {{urgent ? 'danger' : ''}}">
+          <text>剩余</text>
+          <strong class="num">{{session.status === 'dark_auction' ? darkCountdown : countdown}}</strong>
+        </view>
+      </view>
+      <view class="auction-psheet-head" catchtouchmove="noop">
+        <text class="auction-psheet-title">选手档案</text>
+        <view class="auction-psheet-close" bindtap="closePlayerSheet">关闭</view>
+      </view>
+      <scroll-view scroll-y="{{true}}" class="auction-psheet-body">
+        <player-sheet player-id="{{sheetPlayerId}}" />
+      </scroll-view>
+    </view>
+  </view>
+</view>

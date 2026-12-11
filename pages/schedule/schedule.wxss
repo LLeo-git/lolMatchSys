@@ -1,0 +1,112 @@
+.schedule-page { padding: 0 0 208rpx; }
+
+/* —— 页头：分段控件 + 赛事选择 —— */
+.sched-head {
+  padding: 8rpx 32rpx 32rpx;
+  background:
+    radial-gradient(620rpx 420rpx at 88% -18%, rgba(var(--glow), 0.14), transparent 62%),
+    var(--world-800);
+  color: var(--on-world-1);
+}
+.sched-seg {
+  display: flex;
+  gap: 8rpx;
+  padding: 8rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 20rpx;
+  background: rgba(var(--g), 0.05);
+}
+.sched-seg-item {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 68rpx;
+  border-radius: 14rpx;
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.sched-seg-item.active {
+  background: var(--ink);
+  color: var(--on-solid);
+}
+.sched-seg-hover { background: rgba(var(--g), 0.10); }
+
+.sched-title {
+  margin-top: 28rpx;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.sched-picker {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding: 0 22rpx;
+  height: 80rpx;
+  border: 1rpx solid var(--line);
+  border-radius: var(--r-control);
+  background: rgba(var(--g), 0.05);
+}
+.sched-picker-label {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+}
+.sched-picker-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--on-world-1);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sched-picker-action {
+  flex-shrink: 0;
+  color: var(--on-world-2);
+  font-size: var(--fs-sub);
+}
+.sched-picker-empty {
+  margin-top: 24rpx;
+  color: var(--on-world-3);
+  font-size: var(--fs-sub);
+  line-height: 1.6;
+}
+
+/* —— 日期分组 —— */
+.sched-day {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 32rpx 32rpx 16rpx;
+}
+.sched-day-text {
+  flex-shrink: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.sched-day-line {
+  flex: 1;
+  height: 1rpx;
+  background: var(--line);
+}
+
+.sched-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20rpx;
+  padding: 0 32rpx;
+}
+.sched-more {
+  width: auto;
+  margin: 32rpx 32rpx 0;
+}

@@ -1,0 +1,123 @@
+const { getHome, listMatches } = require('../../services/public')
+const { toMatchView, groupByDay } = require('../../utils/match-view')
+
+Page({
+  data: {
+    loading: true,
+    loadingMore: false,
+    error: '',
+    empty: false,
+    filterType: 'all',
+    typeFilters: [
+      { value: 'all', label: '全部' },
+      { value: 'internal', label: '内战' },
+      { value: 'cup', label: '杯赛' }
+    ],
+    allTournaments: [],
+    tournament: null,
+    tournamentOptions: [],
+    tournamentIndex: 0,
+    headerTitle: '全部公开赛程',
+    headerSubtitle: '所有公开赛事',
+    items: [],
+    groups: [],
+    nextOffset: null
+  },
+
+  onShow() {
+    const tabBar = this.getTabBar && this.getTabBar()
+    if (tabBar) tabBar.setData({ selected: 1 })
+    this.load()
+  },
+
+  matchQuery(offset) {
+    const query = { offset, limit: 20 }
+    if (this.data.filterType !== 'all' && this.data.tournament) query.tournamentId = this.data.tournament.id
+    return query
+  },
+
+  async load() {
+    this.setData({ loading: true, error: '', empty: false })
+    try {
+      const home = await getHome()
+      const allTournaments = Array.isArray(home.tournamentOptions) ? home.tournamentOptions : []
+      const filterType = this.data.filterType
+      const tournamentOptions = filterType === 'all'
+        ? []
+        : allTournaments.filter((item) => item.type === filterType)
+      const currentIndex = tournamentOptions.findIndex((item) => item.id === this.data.tournament?.id)
+      const tournamentIndex = currentIndex >= 0 ? currentIndex : 0
+      const tournament = tournamentOptions[tournamentIndex] || null
+      const headerTitle = filterType === 'all'
+        ? '全部公开赛程'
+        : tournament ? tournament.name : filterType === 'internal' ? '内战赛程' : '杯赛赛程'
+      const headerSubtitle = filterType === 'all'
+        ? '所有公开赛事'
+        : filterType === 'internal' ? '内战' : '杯赛'
+      this.setData({
+        allTournaments,
+        tournamentOptions,
+        tournamentIndex,
+        tournament,
+        headerTitle,
+        headerSubtitle
+      })
+      if (filterType !== 'all' && !tournament) {
+        this.setData({ loading: false, empty: true, items: [], groups: [], nextOffset: null })
+        return
+      }
+      const result = await listMatches(this.matchQuery(0))
+      const items = result.items.map((item) => toMatchView(item))
+      this.setData({
+        loading: false,
+        items,
+        groups: groupByDay(items),
+        nextOffset: result.nextOffset,
+        empty: items.length === 0
+      })
+    } catch (error) {
+      this.setData({ loading: false, error: error.message || '赛程加载失败' })
+    }
+  },
+
+  onTypeChange(event) {
+    const filterType = event.currentTarget.dataset.type
+    if (!['all', 'internal', 'cup'].includes(filterType) || filterType === this.data.filterType) return
+    this.setData({ filterType, tournament: null, tournamentIndex: 0 }, () => this.load())
+  },
+
+  onTournamentChange(event) {
+    const tournamentIndex = Number(event.detail.value)
+    const tournament = this.data.tournamentOptions[tournamentIndex]
+    if (!tournament || tournament.id === this.data.tournament?.id) return
+    this.setData({ tournamentIndex, tournament }, () => this.load())
+  },
+
+  openMatch(event) {
+    const id = event.detail && event.detail.id ? event.detail.id : event.currentTarget.dataset.id
+    const item = this.data.items.find((match) => match.id === id)
+    if (item && item.planning) {
+      wx.showToast({ title: '赛程预告，战队待定', icon: 'none' })
+      return
+    }
+    if (id) wx.navigateTo({ url: `/pages/match/match?id=${id}` })
+  },
+
+  async loadMore() {
+    if (this.data.nextOffset === null || this.data.loadingMore) return
+    this.setData({ loadingMore: true })
+    try {
+      const result = await listMatches(this.matchQuery(this.data.nextOffset))
+      const items = this.data.items.concat(result.items.map((item) => toMatchView(item)))
+      this.setData({
+        items,
+        groups: groupByDay(items),
+        nextOffset: result.nextOffset
+      })
+    } catch (error) {
+      wx.showToast({ title: error.message || '加载失败', icon: 'none' })
+    } finally {
+      this.setData({ loadingMore: false })
+    }
+  }
+})

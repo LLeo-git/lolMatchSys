@@ -1,0 +1,58 @@
+<view class="page schedule-page">
+  <nav-bar title="赛程" />
+  <view class="sched-head">
+    <view class="sched-seg">
+      <view
+        wx:for="{{typeFilters}}"
+        wx:key="value"
+        class="sched-seg-item {{filterType === item.value ? 'active' : ''}}"
+        hover-class="sched-seg-hover"
+        data-type="{{item.value}}"
+        bindtap="onTypeChange"
+      >{{item.label}}</view>
+    </view>
+    <picker
+      wx:if="{{filterType !== 'all' && tournamentOptions.length}}"
+      mode="selector"
+      range="{{tournamentOptions}}"
+      range-key="name"
+      value="{{tournamentIndex}}"
+      bindchange="onTournamentChange"
+    >
+      <view class="sched-picker">
+        <text class="sched-picker-label">{{headerSubtitle}}</text>
+        <text class="sched-picker-value">{{tournamentOptions[tournamentIndex].name}}</text>
+        <text class="sched-picker-action">切换 ▾</text>
+      </view>
+    </picker>
+    <view wx:elif="{{filterType !== 'all'}}" class="sched-picker-empty">当前没有可查看的{{headerSubtitle}}赛事</view>
+    <view wx:else class="sched-title">{{headerTitle}}</view>
+  </view>
+
+  <state-view
+    loading="{{loading}}"
+    error="{{error}}"
+    empty="{{empty}}"
+    emptyText="暂未发布赛程"
+    emptyCopy="赛事开赛并发布对阵后，这里会按日期显示赛程。"
+    bindretry="load"
+  >
+    <block wx:for="{{groups}}" wx:key="label">
+      <view class="sched-day">
+        <text class="sched-day-text">{{item.label}}</text>
+        <view class="sched-day-line"></view>
+      </view>
+      <view class="sched-list">
+        <match-card
+          wx:for="{{item.items}}"
+          wx:for-item="match"
+          wx:key="id"
+          item="{{match}}"
+          style="--enter-delay: {{index < 8 ? index * 40 : 320}}ms"
+          bindcardtap="openMatch"
+        ></match-card>
+      </view>
+    </block>
+    <button wx:if="{{nextOffset !== null}}" class="secondary-button load-more sched-more" loading="{{loadingMore}}" bindtap="loadMore">加载更多</button>
+  </state-view>
+</view>

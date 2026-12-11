@@ -1,0 +1,209 @@
+<view class="page match-page">
+  <nav-bar title="对阵详情" back variant="deep" />
+  <state-view loading="{{loading}}" error="{{error}}" bindretry="load">
+    <view wx:if="{{header}}" class="m-head">
+      <view class="m-eyebrow">
+        <text class="m-kicker">赛后战报 · {{header.groupName}} 组</text>
+        <view class="status-tag {{header.statusType}}">
+          <view class="status-dot {{header.statusType === 'live' ? 'pulse' : header.statusType === 'todo' ? 'hollow' : ''}}"></view>
+          <text>{{header.statusText}}</text>
+        </view>
+      </view>
+      <view class="m-title">{{header.title}}</view>
+      <view class="m-score">
+        <view class="m-side home">
+          <view class="m-crest home">{{header.homeInitial}}</view>
+          <view class="m-name">{{match.homeTeamName}}</view>
+          <view class="m-result">{{header.homeResult}}</view>
+        </view>
+        <view class="m-center">
+          <view class="m-score-num num">{{header.scoreText}}</view>
+          <view class="m-score-cap">系列赛比分</view>
+        </view>
+        <view class="m-side away">
+          <view class="m-crest away">{{header.awayInitial}}</view>
+          <view class="m-name">{{match.awayTeamName}}</view>
+          <view class="m-result">{{header.awayResult}}</view>
+        </view>
+      </view>
+      <view class="m-time">{{header.scheduledAtText}}</view>
+    </view>
+
+    <view wx:if="{{games.length}}" class="m-games">
+      <view
+        wx:for="{{games}}"
+        wx:key="id"
+        class="m-game {{selectedGameId === item.id ? 'active' : ''}}"
+        hover-class="m-game-hover"
+        data-id="{{item.id}}"
+        bindtap="selectGame"
+      >
+        <text class="m-game-title">{{item.title}}</text>
+        <text class="m-game-meta {{item.winnerSide === 'home' ? 'home' : item.winnerSide === 'away' ? 'away' : ''}}">{{item.resultText}} · {{item.metaText}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{selectedGame.isForfeit}}" class="panel m-block m-forfeit">
+      <view class="m-forfeit-symbol">弃</view>
+      <view class="m-forfeit-title">{{selectedGame.title}}</view>
+      <view class="m-forfeit-result">{{selectedGame.winnerText}}</view>
+      <view class="m-forfeit-copy">{{selectedGame.forfeitCopy}}</view>
+    </view>
+
+    <block wx:if="{{selectedGame && !selectedGame.isForfeit}}">
+      <view class="panel m-block m-summary">
+        <view class="m-topline">
+          <text class="m-section-kicker">{{selectedGame.title}}</text>
+          <text class="m-source">{{selectedGame.sourceText}}</text>
+        </view>
+        <view class="m-kills">
+          <view class="m-kill home">
+            <view class="m-kill-label">{{selectedGame.homeSideLabel}} · {{selectedGame.homeResult}}</view>
+            <view class="m-kill-num num">{{selectedGame.homeKills}}</view>
+            <view class="m-kill-team">{{selectedGame.homeTeamName}}</view>
+          </view>
+          <view class="m-kill-center">
+            <text>团队击杀</text>
+            <view class="m-duration">时长 {{selectedGame.durationText}}</view>
+          </view>
+          <view class="m-kill away">
+            <view class="m-kill-label">{{selectedGame.awaySideLabel}} · {{selectedGame.awayResult}}</view>
+            <view class="m-kill-num num">{{selectedGame.awayKills}}</view>
+            <view class="m-kill-team">{{selectedGame.awayTeamName}}</view>
+          </view>
+        </view>
+        <view wx:for="{{selectedGame.comparisons}}" wx:key="label" class="m-compare">
+          <view class="m-compare-values">
+            <text class="num home">{{item.homeText}}</text>
+            <text class="num away">{{item.awayText}}</text>
+          </view>
+          <view class="m-compare-label">{{item.differenceText}}</view>
+          <view class="m-dual">
+            <view class="m-track home"><view class="m-fill home" style="width: {{item.homeWidth}}"></view></view>
+            <view class="m-track"><view class="m-fill away" style="width: {{item.awayWidth}}"></view></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="panel m-block m-objectives">
+        <view class="m-heading">
+          <view class="section-title">地图资源</view>
+          <view class="m-legend">
+            <text><text class="m-legend-dot home"></text>{{selectedGame.homeSideLabel}}</text>
+            <text><text class="m-legend-dot away"></text>{{selectedGame.awaySideLabel}}</text>
+          </view>
+        </view>
+        <view class="m-objective-grid">
+          <view wx:for="{{selectedGame.objectives.items}}" wx:key="field" class="m-objective">
+            <image class="m-objective-icon" src="{{item.icon}}" mode="aspectFit" />
+            <view class="m-objective-values">
+              <text class="num home">{{item.homeText}}</text>
+              <text class="num away">{{item.awayText}}</text>
+            </view>
+            <view class="m-objective-name">{{item.label}}</view>
+          </view>
+        </view>
+        <view wx:if="{{selectedGame.objectives.hasInvalid}}" class="m-data-note">防御塔原始统计超出合理范围，暂不展示异常数据。</view>
+      </view>
+
+      <view class="m-lanes">
+        <view class="m-lanes-head">
+          <view class="m-lanes-title">五路对位</view>
+          <view class="m-lanes-caption">{{selectedGame.title}}</view>
+        </view>
+        <view class="m-metrics">
+          <view class="m-metric {{activeMetric === 'damage' ? 'active' : ''}}" data-metric="damage" bindtap="selectMetric">英雄伤害</view>
+          <view class="m-metric {{activeMetric === 'gold' ? 'active' : ''}}" data-metric="gold" bindtap="selectMetric">对局经济</view>
+          <view class="m-metric {{activeMetric === 'conversion' ? 'active' : ''}}" data-metric="conversion" bindtap="selectMetric">伤害转化率</view>
+        </view>
+
+        <view wx:if="{{selectedGame.lanes.length}}">
+          <view wx:for="{{selectedGame.lanes}}" wx:key="key" wx:for-item="lane" wx:for-index="laneIndex" class="panel m-lane">
+            <view class="m-lane-grid">
+              <view wx:if="{{lane.home}}" class="m-player home">
+                <view class="m-identity">
+                  <view class="m-champ-wrap">
+                    <image wx:if="{{lane.home.championIcon}}" class="m-champ" src="{{lane.home.championIcon}}" mode="aspectFill" data-lane-index="{{laneIndex}}" data-side="home" binderror="handleChampionError" />
+                    <view wx:else class="m-champ m-champ-fallback home">{{lane.home.championInitial}}</view>
+                    <text class="m-level num">{{lane.home.levelText}}</text>
+                  </view>
+                  <view class="m-name-block">
+                    <view class="m-player-name">{{lane.home.name}}</view>
+                    <view class="m-champ-name">{{lane.home.champion}}</view>
+                  </view>
+                </view>
+                <view class="m-rank">{{lane.home.rank}}</view>
+                <view class="m-kda num">{{lane.home.kdaText}}</view>
+                <view class="m-cs">{{lane.home.csText}}</view>
+                <view class="m-items">
+                  <block wx:for="{{lane.home.items}}" wx:key="itemIndex" wx:for-item="item" wx:for-index="itemIndex">
+                    <image wx:if="{{item.icon}}" class="m-item" src="{{item.icon}}" mode="aspectFill" data-lane-index="{{laneIndex}}" data-side="home" data-item-index="{{itemIndex}}" binderror="handleItemError" />
+                    <view wx:else class="m-item m-item-empty"></view>
+                  </block>
+                </view>
+                <view class="m-player-metric">
+                  <text class="m-metric-value num home">{{lane.home.metricText}}</text>
+                  <view class="m-track"><view class="m-fill home" style="width: {{lane.home.barWidth}}"></view></view>
+                </view>
+              </view>
+              <view wx:else class="m-player-empty">暂无数据</view>
+
+              <view class="m-lane-center">
+                <image wx:if="{{lane.positionIcon}}" class="m-position-icon" src="{{lane.positionIcon}}" mode="aspectFit" />
+                <view class="m-position-name">{{lane.label}}</view>
+                <view class="m-diff">
+                  {{lane.metricLabel}}
+                  <text class="m-diff-value num {{lane.differenceClass}}">{{lane.differenceText}}</text>
+                </view>
+              </view>
+
+              <view wx:if="{{lane.away}}" class="m-player away">
+                <view class="m-identity">
+                  <view class="m-champ-wrap">
+                    <image wx:if="{{lane.away.championIcon}}" class="m-champ" src="{{lane.away.championIcon}}" mode="aspectFill" data-lane-index="{{laneIndex}}" data-side="away" binderror="handleChampionError" />
+                    <view wx:else class="m-champ m-champ-fallback away">{{lane.away.championInitial}}</view>
+                    <text class="m-level num">{{lane.away.levelText}}</text>
+                  </view>
+                  <view class="m-name-block">
+                    <view class="m-player-name">{{lane.away.name}}</view>
+                    <view class="m-champ-name">{{lane.away.champion}}</view>
+                  </view>
+                </view>
+                <view class="m-rank">{{lane.away.rank}}</view>
+                <view class="m-kda num">{{lane.away.kdaText}}</view>
+                <view class="m-cs">{{lane.away.csText}}</view>
+                <view class="m-items">
+                  <block wx:for="{{lane.away.items}}" wx:key="itemIndex" wx:for-item="item" wx:for-index="itemIndex">
+                    <image wx:if="{{item.icon}}" class="m-item" src="{{item.icon}}" mode="aspectFill" data-lane-index="{{laneIndex}}" data-side="away" data-item-index="{{itemIndex}}" binderror="handleItemError" />
+                    <view wx:else class="m-item m-item-empty"></view>
+                  </block>
+                </view>
+                <view class="m-player-metric">
+                  <text class="m-metric-value num away">{{lane.away.metricText}}</text>
+                  <view class="m-track"><view class="m-fill away" style="width: {{lane.away.barWidth}}"></view></view>
+                </view>
+              </view>
+              <view wx:else class="m-player-empty away">暂无数据</view>
+            </view>
+          </view>
+        </view>
+        <view wx:else class="panel m-lane m-lane-empty">本局暂无已发布的个人出场统计。</view>
+      </view>
+    </block>
+
+    <view wx:if="{{!games.length}}" class="panel m-block m-empty-games">
+      <view class="m-empty-title">暂无已发布对局</view>
+      <view class="m-empty-copy">结果将在管理员审核发布后显示。</view>
+    </view>
+    <view wx:if="{{header}}" class="panel m-block">
+      <view class="section-title">分享战报</view>
+      <view class="caption">生成战报长图，可保存到相册后发到群里。</view>
+      <view class="entry-actions">
+        <button class="secondary-button" bindtap="openPoster">生成战报长图</button>
+        <button class="primary-button" open-type="share">转发给好友</button>
+      </view>
+    </view>
+    <view class="m-footer">数据来自赛事回放 · 游戏图标 © Riot Games</view>
+  </state-view>
+  <share-poster visible="{{posterVisible}}" payload="{{posterPayload}}" bindclose="closePoster" />
+</view>

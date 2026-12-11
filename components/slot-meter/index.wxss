@@ -1,0 +1,32 @@
+.slot-meter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20rpx; }
+.slot-meter-title {
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.slot-row {
+  display: grid;
+  grid-template-columns: 40rpx 64rpx minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16rpx;
+  color: var(--ink);
+  font-size: var(--fs-sub);
+  line-height: 1.4;
+}
+.slot-icon { width: 36rpx; height: 36rpx; flex-shrink: 0; opacity: 0.8; }
+.slot-label { color: var(--ink); }
+.slot-bar {
+  height: 8rpx;
+  overflow: hidden;
+  border-radius: 4rpx;
+  background: rgba(var(--g), 0.09);
+}
+.slot-fill {
+  height: 100%;
+  border-radius: 4rpx;
+  background: var(--acid-fill);
+}
+.slot-count { color: var(--ink-2); white-space: nowrap; }
+.slot-row.full .slot-fill { background: var(--ember); }
+.slot-row.full .slot-count { color: var(--ember); }

@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "报名",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index",
+    "state-view": "/components/state-view/index",
+    "slot-meter": "/components/slot-meter/index",
+    "player-row": "/components/player-row/index",
+    "section-header": "/components/section-header/index"
+  }
+}

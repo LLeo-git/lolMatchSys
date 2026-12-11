@@ -1,0 +1,186 @@
+<view class="page tournament-detail">
+  <nav-bar title="{{navTitle || '赛事详情'}}" back />
+  <state-view loading="{{loading}}" error="{{error}}" bindretry="loadDetail">
+    <view class="td-head">
+      <view class="td-pills">
+        <view class="td-pill gold">{{typeLabel}}</view>
+        <view class="td-pill">{{stageLabel}}</view>
+        <text class="td-deadline">报名截止 {{tournament.registrationEndAtText}}</text>
+      </view>
+      <view class="td-title">{{tournament.name}}</view>
+      <view wx:if="{{primaryAction}}" class="td-primary-action">
+        <button class="primary-button" bindtap="runPrimaryAction">{{primaryAction.label}}</button>
+      </view>
+    </view>
+    <view class="td-tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="value"
+        class="td-tab {{activeTab === item.value ? 'active' : ''}}"
+        hover-class="td-tab-hover"
+        data-tab="{{item.value}}"
+        bindtap="onTabChange"
+      >{{item.label}}</view>
+    </view>
+
+    <block wx:if="{{activeTab === 'schedule'}}">
+      <scroll-view wx:if="{{stages.length}}" scroll-x class="td-stage-scroll" show-scrollbar="{{false}}">
+        <view class="td-stage-tabs">
+          <view
+            wx:for="{{stages}}"
+            wx:key="id"
+            class="chip {{selectedStageId === item.id ? 'active' : ''}}"
+            hover-class="chip-hover"
+            data-id="{{item.id}}"
+            bindtap="onStageChange"
+          >{{item.name}}</view>
+        </view>
+      </scroll-view>
+
+      <block wx:if="{{selectedStage}}">
+        <view class="panel td-block td-progress">
+          <view class="td-progress-main">
+            <view class="section-title">{{selectedStage.name}}</view>
+            <view class="caption">{{formatLabel}}</view>
+            <view class="td-bar"><view class="td-bar-fill" style="width: {{progressPercent}}%"></view></view>
+          </view>
+          <view class="td-progress-value">
+            <text class="num td-progress-num">{{selectedStage.completedCount}} / {{selectedStage.totalCount}}</text>
+            <text class="td-progress-unit">场已完成</text>
+          </view>
+        </view>
+
+        <view wx:if="{{selectedStage.standings.length && !groupSections.length}}" class="panel td-block">
+          <view class="td-standings-heading">
+            <view class="section-title">积分榜</view>
+            <view class="caption">胜场积 {{selectedStage.winPoints}} 分</view>
+          </view>
+          <view class="td-standing-row td-standing-header">
+            <text>排名</text><text>战队</text><text>已赛</text><text>胜/负</text><text>积分</text><text>净胜局</text>
+          </view>
+          <view wx:for="{{standings}}" wx:key="teamId" class="td-standing-row enter {{item.qualified ? 'qualified' : ''}}" style="--enter-delay: {{index < 8 ? index * 40 : 320}}ms">
+            <text class="num td-rank">{{item.rank}}</text>
+            <view class="td-standing-team">
+              <text class="td-standing-name">{{item.teamName}}</text>
+              <text wx:if="{{item.qualified}}" class="td-qualified-tag">晋级</text>
+            </view>
+            <text class="num">{{item.played}}</text>
+            <text class="num">{{item.wins}} / {{item.losses}}</text>
+            <text class="num td-points">{{item.points}}</text>
+            <text class="num">{{item.gameDiff}}</text>
+          </view>
+        </view>
+
+        <block wx:if="{{groupSections.length}}">
+          <view wx:for="{{groupSections}}" wx:key="groupId" class="panel td-block">
+            <view class="td-standings-heading">
+              <view class="section-title">{{item.name}}</view>
+              <view class="caption">胜场积 {{selectedStage.winPoints}} 分</view>
+            </view>
+            <view wx:if="{{item.standings.length}}">
+              <view class="td-standing-row td-standing-header">
+                <text>排名</text><text>战队</text><text>已赛</text><text>胜/负</text><text>积分</text><text>净胜局</text>
+              </view>
+              <view wx:for="{{item.standings}}" wx:for-item="row" wx:key="teamId" class="td-standing-row {{row.qualified ? 'qualified' : ''}}">
+                <text class="num td-rank">{{row.rank}}</text>
+                <view class="td-standing-team">
+                  <text class="td-standing-name">{{row.teamName}}</text>
+                  <text wx:if="{{row.qualified}}" class="td-qualified-tag">晋级</text>
+                </view>
+                <text class="num">{{row.played}}</text>
+                <text class="num">{{row.wins}} / {{row.losses}}</text>
+                <text class="num td-points">{{row.points}}</text>
+                <text class="num">{{row.gameDiff}}</text>
+              </view>
+            </view>
+            <view wx:if="{{item.matches.length}}" class="td-list">
+              <match-card wx:for="{{item.matches}}" wx:for-item="match" wx:key="id" item="{{match}}" bindcardtap="openMatch"></match-card>
+            </view>
+            <view wx:else class="muted">该分组暂未发布对阵</view>
+          </view>
+        </block>
+
+        <block wx:if="{{selectedStage.format !== 'single_elimination' && !groupSections.length}}">
+          <view wx:if="{{!matches.length}}" class="panel td-block td-empty">该阶段暂未发布对阵</view>
+          <view wx:else class="td-list">
+            <match-card wx:for="{{matches}}" wx:key="id" item="{{item}}" style="--enter-delay: {{index < 8 ? index * 40 : 320}}ms" bindcardtap="openMatch"></match-card>
+          </view>
+        </block>
+
+        <block wx:elif="{{bracket && bracket.cards.length}}">
+          <view class="td-guide">左右滑动查看晋级路径，点击对阵查看赛果与战报</view>
+          <scroll-view scroll-x class="td-round-scroll" show-scrollbar="{{false}}">
+            <view class="td-round-tabs">
+              <view
+                wx:for="{{bracket.rounds}}"
+                wx:key="roundNo"
+                class="td-round-tab"
+                hover-class="td-round-tab-hover"
+                data-round-no="{{item.roundNo}}"
+                bindtap="onRoundChange"
+              >{{item.label}}</view>
+            </view>
+          </scroll-view>
+          <scroll-view
+            scroll-x
+            class="td-bracket-scroll"
+            show-scrollbar="{{false}}"
+            scroll-left="{{bracketScrollLeft}}"
+            scroll-with-animation
+            style="height: {{bracket.height}}rpx;"
+          >
+            <view class="td-bracket-canvas" style="width: {{bracket.width}}rpx; height: {{bracket.height}}rpx;">
+              <view wx:for="{{bracket.lines}}" wx:key="key" class="{{item.className}}" style="{{item.style}}"></view>
+              <view wx:for="{{bracket.rounds}}" wx:key="roundNo" class="td-bracket-round-title" style="{{item.style}}">{{item.label}}</view>
+              <view
+                wx:for="{{bracket.cards}}"
+                wx:key="id"
+                class="td-bracket-match {{item.clickable ? 'clickable' : ''}} {{item.hasChampion ? 'is-champion' : ''}}"
+                style="{{item.style}}"
+                data-id="{{item.clickable ? item.id : ''}}"
+                bindtap="openMatch"
+                hover-class="{{item.clickable ? 'td-bracket-match-hover' : 'none'}}"
+              >
+                <view class="td-bracket-head">
+                  <text>{{item.code}} · {{item.bestOfText}}</text>
+                  <text>{{item.timeText}}</text>
+                </view>
+                <view wx:for="{{item.teams}}" wx:for-item="team" wx:for-index="sideIndex" wx:key="sideIndex" class="td-bracket-team {{team.resultClass}}">
+                  <text class="td-bracket-name">{{team.name}}</text>
+                  <text wx:if="{{team.champion}}" class="td-champion-tag">冠军</text>
+                  <text class="num td-bracket-score">{{team.scoreText}}</text>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </block>
+        <view wx:else class="panel td-block td-empty">暂未发布可展示的对阵树</view>
+      </block>
+      <view wx:else class="panel td-block td-empty">该赛事暂未发布赛程</view>
+    </block>
+
+    <view wx:if="{{activeTab === 'announcements'}}" class="panel td-block">
+      <view class="section-title">公告</view>
+      <view wx:if="{{!announcements.length}}" class="muted">暂无公告</view>
+      <view wx:for="{{announcements}}" wx:key="id" class="td-announcement">
+        <view class="td-announcement-date">
+          <text class="td-announcement-day num">{{item.date}}</text>
+          <text wx:if="{{item.time}}" class="td-announcement-time">{{item.time}}</text>
+        </view>
+        <view class="td-announcement-content">{{item.content}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{activeTab === 'rules'}}" class="panel td-block">
+      <view class="section-title">赛事规则</view>
+      <block wx:if="{{rules.length}}">
+        <view class="caption td-rules-time">发布时间：{{rulesPublishedAt}}</view>
+        <view wx:for="{{rules}}" wx:key="title" class="td-rule">
+          <view class="td-rule-title"><text class="td-rule-no num">{{index + 1}}</text>{{item.title}}</view>
+          <text class="td-rule-content">{{item.content}}</text>
+        </view>
+      </block>
+      <view wx:else class="muted">规则尚未公布</view>
+    </view>
+  </state-view>
+</view>
