@@ -27,6 +27,10 @@ page {
   --ember: #D9491F;
   --win: #0E7A52;
   --loss: #C4402C;
+  --win-soft: rgba(14, 122, 82, 0.10);
+  --win-line: rgba(14, 122, 82, 0.22);
+  --loss-soft: rgba(196, 64, 44, 0.10);
+  --loss-line: rgba(196, 64, 44, 0.22);
   --blue: #2D6FC4;
   --gold: #8A6A1E;
 
@@ -461,6 +465,10 @@ button::after { border: 0; }
     --ember: #FF6B45;
     --win: #5BE0A8;
     --loss: #FF7C68;
+    --win-soft: rgba(91, 224, 168, 0.10);
+    --win-line: rgba(91, 224, 168, 0.22);
+    --loss-soft: rgba(255, 124, 104, 0.10);
+    --loss-line: rgba(255, 124, 104, 0.22);
     --blue: #79B8FF;
     --gold: #E5C16C;
 

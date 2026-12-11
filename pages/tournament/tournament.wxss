@@ -376,3 +376,30 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* —— 报名名单 —— */
+.td-roster-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.td-roster-chips {
+  width: 100%;
+  margin-top: 20rpx;
+}
+.td-roster-chips-inner {
+  display: flex;
+  width: max-content;
+  gap: 12rpx;
+}
+.td-roster-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16rpx;
+  margin: 24rpx 32rpx 0;
+}
+.td-roster-more {
+  width: auto;
+  margin: 32rpx 32rpx 0;
+}

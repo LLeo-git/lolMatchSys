@@ -50,50 +50,44 @@
 .home-swiper {
   position: relative;
   z-index: 2;
-  margin-top: 16rpx;
+  margin: 16rpx 32rpx 0;
 }
+/* 卡片上移压进页头：页头底部留白 96rpx，这里回拉 68rpx，
+   chips 底到卡片顶只剩 28rpx，页头底边被卡片盖住，不会露出一条色带 */
 .home-swiper.overlap { margin-top: -68rpx; }
 
-/* 赛事卡：浅色纸面 + 顶部酸绿细线 + 底部撕线。
-   不放数字格，靠标题字号、留白和一条分段进度条撑起主角感 */
+/* 赛事卡：与下方模块共用同一套卡片边缘（底色、描边、圆角、投影） */
 .home-card {
   position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100%;
-  margin: 0 8rpx;
+  margin: 0;
   overflow: hidden;
   border: 1rpx solid var(--line);
-  border-radius: var(--r-shell);
+  border-radius: var(--r-card);
   background: var(--card-bg);
-  box-shadow: var(--shadow-float);
-}
-@media (prefers-color-scheme: dark) {
-  .home-card {
-    border-color: rgba(var(--g), 0.14);
-    box-shadow: 0 22rpx 44rpx -22rpx rgba(0, 0, 0, 0.6);
-  }
+  box-shadow: var(--shadow-card);
 }
 .home-card-hover { opacity: 0.94; }
 
 .switch-bar {
   position: absolute;
   top: 0;
-  right: 0;
-  left: 0;
+  right: 24rpx;
+  left: 24rpx;
   height: 4rpx;
   background: linear-gradient(90deg, var(--acid-fill), rgba(207, 238, 51, 0) 68%);
   opacity: 0.6;
   transition: opacity 160ms ease;
 }
-.switch-bar.on { opacity: 1; }
 .card-body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 34rpx 24rpx 0;
+  padding: 28rpx 24rpx 0;
 }
 
 .card-top {

@@ -3,6 +3,8 @@
   "usingComponents": {
     "nav-bar": "/components/nav-bar/index",
     "state-view": "/components/state-view/index",
-    "match-card": "/components/match-card/index"
+    "match-card": "/components/match-card/index",
+    "player-row": "/components/player-row/index",
+    "slot-meter": "/components/slot-meter/index"
   }
 }

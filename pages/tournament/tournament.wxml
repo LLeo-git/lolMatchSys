@@ -159,6 +159,44 @@
       <view wx:else class="panel td-block td-empty">该赛事暂未发布赛程</view>
     </block>
 
+    <block wx:if="{{activeTab === 'roster'}}">
+      <view class="panel td-block td-roster">
+        <view class="td-roster-head">
+          <view class="section-title">报名名单</view>
+          <view class="caption">{{rosterCount}} 人已报名</view>
+        </view>
+        <slot-meter slots="{{rosterSlots}}"></slot-meter>
+        <scroll-view scroll-x class="td-roster-chips" show-scrollbar="{{false}}">
+          <view class="td-roster-chips-inner">
+            <view
+              wx:for="{{rosterFilterOptions}}"
+              wx:key="value"
+              class="chip {{rosterFilterIndex === index ? 'active' : ''}}"
+              hover-class="chip-hover"
+              data-index="{{index}}"
+              bindtap="onRosterFilter"
+            >
+              <image wx:if="{{item.icon}}" class="chip-icon" src="{{item.icon}}" mode="aspectFit" />
+              <text>{{item.label}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view wx:if="{{rosterLoading && !rosterRows.length}}" class="panel td-block td-empty">名单加载中…</view>
+      <view wx:elif="{{!rosterRows.length}}" class="panel td-block td-empty">暂无符合条件的报名</view>
+      <view wx:else class="td-roster-list">
+        <player-row
+          wx:for="{{rosterRows}}"
+          wx:key="id"
+          item="{{item}}"
+          style="--enter-delay: {{index < 8 ? index * 40 : 320}}ms"
+          bindrowtap="openRosterPlayer"
+        ></player-row>
+      </view>
+      <button wx:if="{{rosterNextOffset !== null}}" class="secondary-button load-more td-roster-more" bindtap="onRosterMore">加载更多</button>
+    </block>
+
     <view wx:if="{{activeTab === 'announcements'}}" class="panel td-block">
       <view class="section-title">公告</view>
       <view wx:if="{{!announcements.length}}" class="muted">暂无公告</view>

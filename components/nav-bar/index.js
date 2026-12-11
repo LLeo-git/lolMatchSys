@@ -15,7 +15,7 @@ function measure() {
 }
 
 Component({
-  options: { addGlobalClass: true },
+  options: { addGlobalClass: true, multipleSlots: true },
   properties: {
     title: { type: String, value: '' },
     back: { type: Boolean, value: false },

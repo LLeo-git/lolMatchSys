@@ -16,3 +16,13 @@ node_modules/
 # 本地工具状态与设计过程产物
 .cloudbase/
 ui-design-runs/
+
+# 环境配置与本地私有设置
+.env
+.env.*
+project.private.config.json
+
+# 构建产物与临时验证文件
+dist/
+validation-*
+*.rofl

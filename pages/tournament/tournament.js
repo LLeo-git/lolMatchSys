@@ -1,11 +1,45 @@
-const { getTournamentDetail, getTournamentSchedule } = require('../../services/public')
+const { getTournamentDetail, getTournamentSchedule, listPublicRegistrations } = require('../../services/public')
 const { formatDateTime } = require('../../utils/format')
 const { buildBracket } = require('../../utils/tournament-schedule')
 const { toMatchView } = require('../../utils/match-view')
+const { POSITIONS } = require('../../utils/options')
 const { goTournamentAction, resolveTournamentAction } = require('../../utils/tournament-flow')
 
 const stageLabels = { draft: '草稿', registration: '报名并组队', running: '比赛', finished: '已结束' }
 const formatLabels = { round_robin: '单循环', single_elimination: '单败淘汰' }
+const POSITION_LABELS = { top: '上路', jungle: '打野', mid: '中路', bot: '下路', support: '辅助' }
+
+function positionIcon(position) {
+  return POSITIONS.some((item) => item.value === position)
+    ? `/assets/match/icons/position-${position}.png`
+    : ''
+}
+
+// 报名名单一行：游戏 ID 为主，位置 / 段位 / 替补意愿做标签
+function rosterRowOf(item) {
+  const tags = []
+  if (item.position) tags.push({ label: POSITION_LABELS[item.position] || item.position, icon: positionIcon(item.position) })
+  if (item.currentRankLabel) tags.push({ label: item.currentRankLabel })
+  if (item.willingSubstitute) tags.push({ label: '愿意替补' })
+  return {
+    id: item.id,
+    playerId: item.playerId,
+    avatarUrl: item.avatarUrl || '',
+    avatarText: (item.nickname || '选').trim().charAt(0) || '选',
+    title: item.gameId || item.nickname || '未命名选手',
+    tags,
+    meta: `${formatDateTime(item.submittedAt)} 报名`
+  }
+}
+
+const ROSTER_FILTERS = [
+  { value: '', label: '全部位置', icon: '' }
+].concat(POSITIONS.map((item) => ({
+  value: item.value,
+  label: item.label,
+  icon: positionIcon(item.value)
+})))
+
 
 function splitDateTime(value) {
   const text = formatDateTime(value)
@@ -29,9 +63,18 @@ Page({
     activeTab: 'schedule',
     tabs: [
       { value: 'schedule', label: '赛程' },
+      { value: 'roster', label: '名单' },
       { value: 'announcements', label: '公告' },
       { value: 'rules', label: '规则' }
     ],
+    rosterRows: [],
+    rosterSlots: [],
+    rosterCount: 0,
+    rosterLoading: false,
+    rosterLoaded: false,
+    rosterNextOffset: null,
+    rosterFilterIndex: 0,
+    rosterFilterOptions: ROSTER_FILTERS,
     stages: [],
     selectedStageId: '',
     navTitle: '',
@@ -97,7 +140,9 @@ Page({
     const serial = (this.actionSerial || 0) + 1
     this.actionSerial = serial
     try {
-      const primaryAction = await resolveTournamentAction(tournament)
+      const action = await resolveTournamentAction(tournament)
+      // 报名名单已经作为页内页签展示，不再保留"查看报名名单"按钮
+      const primaryAction = action && action.key === 'registrations' ? null : action
       if (serial === this.actionSerial) this.setData({ primaryAction })
     } catch (error) {
       if (serial === this.actionSerial) this.setData({ primaryAction: null })
@@ -163,7 +208,63 @@ Page({
   },
 
   onTabChange(event) {
-    this.setData({ activeTab: event.currentTarget.dataset.tab })
+    const activeTab = event.currentTarget.dataset.tab
+    this.setData({ activeTab })
+    if (activeTab === 'roster' && !this.data.rosterLoaded && !this.data.rosterLoading) {
+      this.loadRoster(false)
+    }
+  },
+
+  // 报名名单：按位置筛选 + 分页，数据与报名页的公开名单一致
+  async loadRoster(append) {
+    if (!this.data.tournamentId || this.data.rosterLoading) return
+    this.setData({ rosterLoading: true })
+    try {
+      const position = this.data.rosterFilterOptions[this.data.rosterFilterIndex].value
+      const result = await listPublicRegistrations({
+        tournamentId: this.data.tournamentId,
+        position: position || undefined,
+        offset: append ? this.data.rosterNextOffset : 0,
+        limit: 20
+      })
+      const counts = result.positionCounts || {}
+      const slots = POSITIONS.map((item) => ({
+        ...item,
+        icon: positionIcon(item.value),
+        count: counts[item.value] || 0,
+        limit: (result.tournament && result.tournament.slots && result.tournament.slots[item.value]) || 0
+      }))
+      const rows = (append ? this.data.rosterRows : []).concat((result.items || []).map(rosterRowOf))
+      this.setData({
+        rosterLoaded: true,
+        rosterRows: rows,
+        rosterSlots: slots,
+        rosterCount: Object.keys(counts).reduce((total, key) => total + (Number(counts[key]) || 0), 0),
+        rosterNextOffset: result.nextOffset
+      })
+    } catch (error) {
+      wx.showToast({ title: error.message || '名单加载失败', icon: 'none' })
+    } finally {
+      this.setData({ rosterLoading: false })
+    }
+  },
+
+  onRosterFilter(event) {
+    const rosterFilterIndex = Number(event.currentTarget.dataset.index)
+    if (rosterFilterIndex === this.data.rosterFilterIndex) return
+    this.setData({ rosterFilterIndex }, () => this.loadRoster(false))
+  },
+
+  onRosterMore() {
+    if (this.data.rosterNextOffset !== null) this.loadRoster(true)
+  },
+
+  openRosterPlayer(event) {
+    const item = event.detail && event.detail.item
+    if (!item || !item.playerId) return
+    wx.navigateTo({
+      url: `/pages/player/player?id=${encodeURIComponent(item.playerId)}&tournamentId=${encodeURIComponent(this.data.tournamentId)}`
+    })
   },
 
   onStageChange(event) {

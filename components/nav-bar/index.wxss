@@ -59,3 +59,37 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 品牌导航：左品牌标 + 右动作区（设计稿 05 我的） */
+.nav-brand-bar { padding-left: 36rpx; }
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  color: var(--on-world-1);
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1.2;
+}
+.nav-brand-dot {
+  display: block;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 2rpx;
+  background: var(--acid);
+  box-shadow: 0 0 20rpx rgba(var(--glow), 0.6);
+}
+.nav-brand-sub {
+  color: var(--on-world-3);
+  font-size: 18rpx;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+.nav-act {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+  margin-left: auto;
+  color: var(--on-world-2);
+}

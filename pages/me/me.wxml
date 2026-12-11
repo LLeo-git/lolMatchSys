@@ -1,106 +1,134 @@
 <view class="page me-page">
-  <nav-bar title="我的" />
+  <nav-bar variant="brand">
+    <view slot="right" class="me-nav-act" hover-class="me-nav-act-hover" bindtap="openSettings">
+      <image class="me-nav-ic" src="/assets/icons/gear.svg" />
+    </view>
+  </nav-bar>
   <state-view loading="{{loading}}" error="{{error}}" bindretry="loadMe">
+    <view class="me-head">
+      <view class="me-kicker">PLAYER CENTER / 05</view>
+      <view class="me-title">我的</view>
+      <view class="me-greet">{{loggedIn ? greeting : '微信身份由小程序自动识别，登录后查看选手名片、报名与出场记录。'}}</view>
+    </view>
+
     <block wx:if="{{!loggedIn}}">
-      <view class="me-hero">
-        <view class="me-kicker">PLAYER CENTER</view>
-        <view class="me-title">选手中心</view>
-        <view class="me-copy">微信身份由小程序自动识别。登录后可查看选手名片、报名与自己的出场记录。</view>
-      </view>
-      <view class="me-card">
-        <button class="primary-button" bindtap="handleLogin">微信登录并完善资料</button>
-        <button wx:if="{{returnTournamentId}}" class="secondary-button me-return" bindtap="returnToRegistration">返回赛事继续报名</button>
-        <button class="secondary-button me-auction-entry" bindtap="openAuction">先看看选手拍卖</button>
-        <view class="caption me-card-note">退出登录不会注销微信，也不会删除历史数据。</view>
+      <view class="me-body">
+        <view class="me-login-card">
+          <button class="primary-button" bindtap="handleLogin">微信登录并完善资料</button>
+          <button wx:if="{{returnTournamentId}}" class="secondary-button me-return" bindtap="returnToRegistration">返回赛事继续报名</button>
+          <button class="secondary-button me-auction-entry" bindtap="openAuction">先看看选手拍卖</button>
+          <view class="caption me-card-note">退出登录不会注销微信，也不会删除历史数据。</view>
+        </view>
       </view>
     </block>
 
     <block wx:else>
-      <view class="me-hero">
-        <view class="me-identity">
-          <image wx:if="{{avatarUrl}}" class="me-avatar" src="{{avatarUrl}}" mode="aspectFill" />
-          <view wx:else class="me-avatar me-avatar-fallback">{{avatarText}}</view>
-          <view class="me-identity-text">
-            <view class="me-nickname">{{profile.nickname || '未命名选手'}}</view>
-            <view class="me-game-id">{{profile.gameId || '未绑定游戏 ID'}}</view>
+      <view class="me-body">
+        <view class="me-hero">
+          <image wx:if="{{avatarUrl}}" class="me-ava" src="{{avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="me-ava me-ava-fallback">{{avatarText}}</view>
+          <view class="me-idbox">
+            <view class="me-name">{{profile.nickname || '未命名选手'}}</view>
+            <view class="me-sub">{{gameIdText}}</view>
           </view>
-          <view class="me-settings" hover-class="me-settings-hover" bindtap="openSettings">个人设置</view>
-        </view>
-      </view>
-
-      <view class="me-card">
-        <view class="me-details">
-          <view class="me-detail">
-            <view class="me-detail-label">主位置</view>
-            <view class="me-detail-value">{{primaryPositionLabel}}</view>
-          </view>
-          <view class="me-detail">
-            <view class="me-detail-label">副位置</view>
-            <view class="me-detail-value">{{secondaryPositionLabel}}</view>
-          </view>
-          <view class="me-detail">
-            <view class="me-detail-label">当前段位</view>
-            <view class="me-detail-value">{{currentRankLabel}}</view>
-          </view>
-          <view class="me-detail">
-            <view class="me-detail-label">历史最高</view>
-            <view class="me-detail-value">{{highestRankLabel}}</view>
+          <view class="me-rank">
+            <text class="me-rank-value">{{currentRankLabel}}</text>
+            <text class="me-rank-label">当前段位</text>
           </view>
         </view>
-        <button wx:if="{{returnTournamentId}}" class="primary-button me-return" bindtap="returnToRegistration">返回赛事继续报名</button>
-      </view>
 
-      <section-header title="我的报名">
-        <view slot="extra" class="me-count num">{{registrations.length}} 条</view>
-      </section-header>
-      <view wx:if="{{!registrations.length}}" class="panel me-block me-empty">暂无报名记录</view>
-      <view wx:else class="panel me-block me-rows">
-        <view wx:for="{{registrations}}" wx:key="id" class="me-row">
-          <view class="me-row-main">
-            <view class="me-row-title">{{item.tournamentName}}</view>
-            <view class="me-row-meta">{{item.positionLabel}}</view>
+        <view class="me-stats">
+          <view class="me-stat">
+            <view class="me-stat-value num">{{winRateText}}<text wx:if="{{winRateText !== '—'}}" class="me-stat-unit">%</text></view>
+            <view class="me-stat-label">胜率</view>
           </view>
-          <view class="status-tag {{item.status === 'active' ? 'win' : 'void'}}">{{statusLabels[item.status]}}</view>
-        </view>
-      </view>
-
-      <section-header title="我的出场">
-        <view slot="extra" class="me-count num">{{matches.length}} 场</view>
-      </section-header>
-      <view wx:if="{{matchesError}}" class="panel me-block">
-        <view class="muted me-error">{{matchesError}}</view>
-        <button class="secondary-button" bindtap="loadMyMatches">重新加载出场</button>
-      </view>
-      <view wx:elif="{{!matches.length}}" class="panel me-block me-empty">暂无已发布出场记录，弃权对局不计入个人出场。</view>
-      <view wx:else class="panel me-block me-rows">
-        <view
-          wx:for="{{matches}}"
-          wx:key="gameId"
-          class="me-row me-row-tap"
-          hover-class="me-row-hover"
-          data-id="{{item.matchId}}"
-          bindtap="openMatch"
-        >
-          <view class="me-row-main">
-            <view class="me-row-title">{{item.tournamentName}} · {{item.round}} · 第 {{item.gameNumber}} 局</view>
-            <view class="me-row-score num">{{item.homeTeamName}} {{item.scoreText}} {{item.awayTeamName}}</view>
-            <view class="me-row-meta">{{item.champion || '英雄未知'}} · K / D / A {{item.kdaText}} · {{item.publishedAtText}}</view>
+          <view class="me-stat">
+            <view class="me-stat-value num">{{kdaText}}</view>
+            <view class="me-stat-label">KDA</view>
           </view>
-          <view class="status-tag {{item.resultType}}">{{item.resultText}}</view>
+          <view class="me-stat">
+            <view class="me-stat-value num">{{matches.length}}</view>
+            <view class="me-stat-label">出场</view>
+          </view>
+          <view class="me-stat">
+            <view class="me-stat-value num">{{registrations.length}}</view>
+            <view class="me-stat-label">报名</view>
+          </view>
         </view>
-      </view>
 
-      <view class="panel me-block">
-        <view class="section-title">战队与邀请</view>
-        <view class="entry-actions">
-          <button class="secondary-button" bindtap="openTeams">我的战队</button>
-          <button class="secondary-button" bindtap="openInvitations">我的邀请</button>
+        <view wx:if="{{returnTournamentId}}" class="me-body-inner">
+          <button class="primary-button me-return" bindtap="returnToRegistration">返回赛事继续报名</button>
         </view>
-      </view>
 
-      <view class="panel me-block me-more">
-        <view class="section-title">更多功能</view>
-        <button class="secondary-button" bindtap="openAuction">选手拍卖</button>
+        <view class="me-sec">
+          <text class="me-sec-idx num">01</text>
+          <text class="me-sec-title">我的报名</text>
+          <text class="me-sec-more">{{registrations.length}} 条</text>
+        </view>
+        <view wx:if="{{!registrations.length}}" class="me-list me-empty">暂无报名记录</view>
+        <view wx:else class="me-list">
+          <view wx:for="{{registrations}}" wx:key="id" class="me-row">
+            <view class="me-row-main">
+              <view class="me-row-title">{{item.tournamentName}}</view>
+              <view class="me-row-meta">{{item.positionLabel}}{{item.edition ? ' · 第 ' + item.edition + ' 届' : ''}}</view>
+            </view>
+            <view class="status-tag {{item.status === 'active' ? 'win' : 'void'}}">{{statusLabels[item.status]}}</view>
+          </view>
+        </view>
+
+        <view class="me-sec">
+          <text class="me-sec-idx num">02</text>
+          <text class="me-sec-title">我的出场</text>
+          <text class="me-sec-more">{{matches.length}} 场</text>
+        </view>
+        <view wx:if="{{matchesError}}" class="me-list me-error-box">
+          <view class="muted me-error">{{matchesError}}</view>
+          <button class="secondary-button" bindtap="loadMyMatches">重新加载出场</button>
+        </view>
+        <view wx:elif="{{!matches.length}}" class="me-list me-empty">暂无已发布出场记录，弃权对局不计入个人出场。</view>
+        <view wx:else class="me-list">
+          <view
+            wx:for="{{matches}}"
+            wx:key="gameId"
+            class="me-row me-row-tap"
+            hover-class="me-row-hover"
+            data-id="{{item.matchId}}"
+            bindtap="openMatch"
+          >
+            <view class="me-row-main">
+              <view class="me-row-title">{{item.champion || '英雄未知'}} · {{item.round}} · 第 {{item.gameNumber}} 局</view>
+              <view class="me-row-meta num">{{item.homeTeamName}} {{item.scoreText}} {{item.awayTeamName}} · KDA {{item.kdaText}}</view>
+            </view>
+            <view class="status-tag {{item.resultType}}">{{item.resultText}}</view>
+          </view>
+        </view>
+
+        <view class="me-sec">
+          <text class="me-sec-idx num">03</text>
+          <text class="me-sec-title">更多</text>
+        </view>
+        <view class="me-list">
+          <view class="me-entry" hover-class="me-entry-hover" bindtap="openTeams">
+            <image class="me-entry-ic" src="/assets/icons/users.svg" />
+            <text class="me-entry-label">我的战队</text>
+            <text class="me-entry-s">{{teamSummary ? teamSummary + ' ›' : '›'}}</text>
+          </view>
+          <view class="me-entry" hover-class="me-entry-hover" bindtap="openInvitations">
+            <image class="me-entry-ic" src="/assets/icons/bell.svg" />
+            <text class="me-entry-label">我的邀请</text>
+            <text class="me-entry-s">{{invitationSummary ? invitationSummary + ' ›' : '›'}}</text>
+          </view>
+          <view class="me-entry" hover-class="me-entry-hover" bindtap="openAuction">
+            <image class="me-entry-ic" src="/assets/icons/ticket.svg" />
+            <text class="me-entry-label">选手拍卖</text>
+            <text class="me-entry-s">{{auctionSummary ? auctionSummary + ' ›' : '›'}}</text>
+          </view>
+          <view class="me-entry" hover-class="me-entry-hover" bindtap="openSettings">
+            <image class="me-entry-ic" src="/assets/icons/gear.svg" />
+            <text class="me-entry-label">个人设置</text>
+            <text class="me-entry-s">›</text>
+          </view>
+        </view>
       </view>
     </block>
   </state-view>

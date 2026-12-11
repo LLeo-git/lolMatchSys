@@ -1,4 +1,5 @@
 const player = require('../../services/player')
+const auction = require('../../services/auction')
 const { getAvatarUrls } = require('../../services/avatar')
 const { POSITIONS } = require('../../utils/options')
 const { formatDateTime, formatMetric } = require('../../utils/format')
@@ -18,10 +19,17 @@ Page({
     secondaryPositionLabel: '未设置',
     currentRankLabel: '暂未设置',
     highestRankLabel: '暂未设置',
+    gameIdText: '',
+    greeting: '',
+    winRateText: '—',
+    kdaText: '—',
     registrations: [],
     matches: [],
     matchesError: '',
     returnTournamentId: '',
+    teamSummary: '',
+    invitationSummary: '',
+    auctionSummary: '',
     statusLabels: { active: '已报名', withdrawn: '已撤回' }
   },
 
@@ -45,7 +53,10 @@ Page({
     try {
       const result = await player.getMe()
       this.applySession(result)
-      if (result.loggedIn) await Promise.all([this.loadRegistrations(), this.loadMyMatches()])
+      if (result.loggedIn) {
+        await Promise.all([this.loadRegistrations(), this.loadMyMatches()])
+        this.loadEntrySummaries()
+      }
       this.setData({ loading: false })
     } catch (error) {
       this.setData({ loading: false, error: error.message || '资料加载失败' })
@@ -67,7 +78,9 @@ Page({
       primaryPositionLabel: primary ? primary.label : '未设置',
       secondaryPositionLabel: secondary ? secondary.label : '未设置',
       currentRankLabel: profile.currentRankLabel || '暂未设置',
-      highestRankLabel: profile.highestRankLabel || '暂未设置'
+      highestRankLabel: profile.highestRankLabel || '暂未设置',
+      gameIdText: profile.gameId ? `${profile.gameId} · 微信已绑定` : '未绑定游戏 ID',
+      greeting: `你好，${profile.nickname || profile.gameId || '选手'}。`
     })
     if (avatarChanged) this.loadAvatar(avatarFileId)
   },
@@ -87,6 +100,7 @@ Page({
       const result = await player.login()
       this.applySession(result)
       await Promise.all([this.loadRegistrations(), this.loadMyMatches()])
+      this.loadEntrySummaries()
     } catch (error) {
       wx.showToast({ title: error.message || '登录失败', icon: 'none' })
     }
@@ -118,17 +132,29 @@ Page({
   async loadMyMatches() {
     try {
       const result = await player.listMyMatches()
+      const matches = result.items.map((item) => ({
+        ...item,
+        champion: championName(item.champion),
+        resultText: item.won === true ? '胜利' : item.won === false ? '失败' : '未知',
+        resultType: item.won === true ? 'win' : item.won === false ? 'loss' : 'done',
+        scoreText: `${item.homeScore} : ${item.awayScore}`,
+        kdaText: `${formatMetric(item.kills)} / ${formatMetric(item.deaths)} / ${formatMetric(item.assists)}`,
+        publishedAtText: formatDateTime(item.publishedAt)
+      }))
+      const decided = matches.filter((item) => item.resultType === 'win' || item.resultType === 'loss')
+      const wins = decided.filter((item) => item.resultType === 'win').length
+      const totals = matches.reduce((sum, item) => ({
+        kills: sum.kills + (Number(item.kills) || 0),
+        deaths: sum.deaths + (Number(item.deaths) || 0),
+        assists: sum.assists + (Number(item.assists) || 0)
+      }), { kills: 0, deaths: 0, assists: 0 })
       this.setData({
         matchesError: '',
-        matches: result.items.map((item) => ({
-          ...item,
-          champion: championName(item.champion),
-          resultText: item.won === true ? '胜利' : item.won === false ? '失败' : '未知',
-          resultType: item.won === true ? 'win' : item.won === false ? 'loss' : 'done',
-          scoreText: `${item.homeScore} : ${item.awayScore}`,
-          kdaText: `${formatMetric(item.kills)} / ${formatMetric(item.deaths)} / ${formatMetric(item.assists)}`,
-          publishedAtText: formatDateTime(item.publishedAt)
-        }))
+        matches,
+        winRateText: decided.length ? String(Math.round((wins / decided.length) * 100)) : '—',
+        kdaText: totals.deaths > 0
+          ? ((totals.kills + totals.assists) / totals.deaths).toFixed(1)
+          : (totals.kills + totals.assists > 0 ? '∞' : '—')
       })
     } catch (error) {
       this.setData({ matches: [], matchesError: error.message || '出场记录加载失败' })
@@ -146,6 +172,29 @@ Page({
         ...item,
         positionLabel: (POSITIONS.find((position) => position.value === item.position) || {}).label || item.position
       }))
+    })
+  },
+
+  // 「更多」入口右侧的一句话摘要：战队 / 待处理邀请 / 拍卖状态。
+  // 三路都是可选信息，任何一路失败都不影响页面，静默退回只有箭头的形态。
+  async loadEntrySummaries() {
+    const registrations = this.data.registrations
+    const current = registrations.find((item) => item.status === 'active') || registrations[0]
+    const [teamResult, invitationResult, sessionResult] = await Promise.all([
+      current && current.tournamentId
+        ? player.getMyTeam(current.tournamentId).catch(() => null)
+        : Promise.resolve(null),
+      player.listMyInvitations({ status: 'pending', limit: 50 }).catch(() => null),
+      auction.listSessions().catch(() => null)
+    ])
+    const team = teamResult && teamResult.team
+    const pending = invitationResult && invitationResult.items ? invitationResult.items.length : 0
+    const sessions = sessionResult && sessionResult.items ? sessionResult.items : []
+    const live = sessions.find((item) => item.status === 'open_auction' || item.status === 'dark_auction')
+    this.setData({
+      teamSummary: team ? `${team.name} · ${team.isCaptain ? '队长' : '队员'}` : '',
+      invitationSummary: pending ? `${pending} 条待处理` : '',
+      auctionSummary: live ? (live.status === 'open_auction' ? '明标中' : '暗标中') : ''
     })
   }
 })

@@ -90,23 +90,68 @@ async function allVisibleTournaments(db) {
   }
 }
 
+// 还没绑定真实战队的对局，用席位占位名，别一律写"待定"
+function heroTeamName(match, side, teamNames) {
+  const name = teamNames.get(match[`${side}TeamId`])
+  if (name) return name
+  const source = match[`${side}Source`]
+  if (source && source.type === 'slot') return `待定战队 ${source.slot}`
+  return '待定'
+}
+
+// scheduledAt 可能是 Date、时间戳或 ISO 字符串，统一成毫秒
+function timeOf(value) {
+  if (value instanceof Date) return value.getTime()
+  const num = Number(value)
+  if (Number.isFinite(num) && num > 0) return num
+  const parsed = Date.parse(value)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+// 对局既按 tournamentId 查，也按 stageId 兜底：早期生成的对局可能缺 tournamentId
+async function heroMatches(context, tournament, stages) {
+  const byId = new Map()
+  const direct = await context.db.collection('esports_matches')
+    .where({ tournamentId: tournament._id })
+    .limit(500).get()
+  direct.data.forEach((doc) => byId.set(doc._id, doc))
+  const stageIds = stages.map((stage) => stage._id)
+  for (let index = 0; index < stageIds.length; index += 50) {
+    const chunk = stageIds.slice(index, index + 50)
+    const result = await context.db.collection('esports_matches')
+      .where({ stageId: context.db.command.in(chunk) })
+      .limit(500).get()
+    result.data.forEach((doc) => byId.set(doc._id, doc))
+  }
+  return [...byId.values()]
+}
+
 async function buildHero(context, tournament) {
-  const [teamResult, counter, matchResult] = await Promise.all([
+  const [teamResult, counter, stageResult] = await Promise.all([
     context.db.collection('esports_teams')
       .where({ tournamentId: tournament._id, status: context.db.command.in(['forming', 'locked']) })
       .limit(500).get(),
     context.findById('esports_registration_counters', tournament._id),
-    context.db.collection('esports_matches')
-      .where({ tournamentId: tournament._id, publishStatus: 'published' })
-      .limit(500).get()
+    context.db.collection('esports_stages')
+      .where({ tournamentId: tournament._id })
+      .limit(200).get()
   ])
   const teams = teamResult.data
+  const stages = stageResult.data
+  const matchDocs = await heroMatches(context, tournament, stages)
   const teamNames = new Map(teams.map((team) => [team._id, team.name]))
-  const playable = matchResult.data.filter((match) => match.status !== 'void' && !match.isBye)
   const now = Date.now()
+  // 与公开赛程同一口径：正式发布的对局，加上已公开"赛程预告"阶段里的草稿对阵
+  const previewStageIds = new Set(stages
+    .filter((stage) => stage.planning && stage.planPublishStatus === 'published')
+    .map((stage) => stage._id))
+  const valid = matchDocs.filter((match) => match.status !== 'void' && !match.isBye)
+  const playable = valid.filter((match) => match.publishStatus === 'published'
+    || (match.publishStatus === 'draft' && previewStageIds.has(match.stageId)))
+  const draftCount = valid.length - playable.length
   const upcoming = playable
-    .filter((match) => match.status === 'scheduled' && Number(match.scheduledAt || 0) > now)
-    .sort((left, right) => Number(left.scheduledAt) - Number(right.scheduledAt))[0] || null
+    .filter((match) => match.status === 'scheduled' && timeOf(match.scheduledAt) > now)
+    .sort((left, right) => timeOf(left.scheduledAt) - timeOf(right.scheduledAt))[0] || null
   return {
     teamCount: teams.length,
     registration: {
@@ -115,14 +160,15 @@ async function buildHero(context, tournament) {
     },
     schedule: {
       done: playable.filter((match) => match.status === 'completed').length,
-      total: playable.length
+      total: playable.length,
+      draft: draftCount
     },
     nextMatch: upcoming
       ? {
         matchId: upcoming._id,
         scheduledAt: toIso(upcoming.scheduledAt),
-        homeTeamName: teamNames.get(upcoming.homeTeamId) || '待定',
-        awayTeamName: teamNames.get(upcoming.awayTeamId) || '待定',
+        homeTeamName: heroTeamName(upcoming, 'home', teamNames),
+        awayTeamName: heroTeamName(upcoming, 'away', teamNames),
         bestOf: upcoming.bestOf || null
       }
       : null,

@@ -28,8 +28,6 @@
       style="height: {{cardHeight}}rpx"
       current="{{activeCardIndex}}"
       duration="260"
-      previous-margin="12px"
-      next-margin="12px"
       bindchange="onCardChange"
     >
       <swiper-item wx:for="{{cards}}" wx:key="id">
@@ -98,7 +96,7 @@
                 <text class="foot-time">{{item.id === activeTournamentId ? countdown : item.nextTime}}</text>
               </block>
               <block wx:else>
-                <text class="foot-empty">赛程待安排</text>
+                <text class="foot-empty">{{item.footText}}</text>
                 <text class="foot-more">查看详情 ›</text>
               </block>
             </view>

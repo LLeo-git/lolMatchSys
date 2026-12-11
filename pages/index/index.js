@@ -198,6 +198,19 @@ const CARD_HEIGHT = { base: 420 }
 const STATUS_LABEL = { registration: '报名中', running: '比赛进行中', finished: '已结束', draft: '筹备中' }
 const STATUS_KEY = { registration: 'reg', running: 'run', finished: 'done', draft: 'idle' }
 
+// 没有"下一场"时，按真实进度给一句准确的说明，不要一律写"待安排"
+function scheduleFootOf(hero, nextMatch) {
+  if (nextMatch) return ''
+  const schedule = (hero && hero.schedule) || {}
+  const total = Number(schedule.total) || 0
+  const done = Number(schedule.done) || 0
+  const draft = Number(schedule.draft) || 0
+  if (draft > 0 && total === 0) return `赛程已编排 · ${draft} 场待发布`
+  if (total > done) return `还有 ${total - done} 场待进行`
+  if (total > 0) return `已完赛 ${total} 场`
+  return '赛程待安排'
+}
+
 function cardViewOf(option, summary) {
   const tournament = (summary && summary.tournament) || option
   const hero = summary && summary.hero ? summary.hero : null
@@ -232,7 +245,8 @@ function cardViewOf(option, summary) {
     nextText: nextMatch
       ? `${nextMatch.homeTeamName} vs ${nextMatch.awayTeamName}${nextMatch.bestOf ? ` · BO${nextMatch.bestOf}` : ''}`
       : '',
-    nextTime: nextMatch ? formatDateTime(nextMatch.scheduledAt).slice(5) : ''
+    nextTime: nextMatch ? formatDateTime(nextMatch.scheduledAt).slice(5) : '',
+    footText: scheduleFootOf(hero, nextMatch)
   }
 }
 
