@@ -162,7 +162,7 @@
   background: var(--acid-fill);
   color: var(--on-acid);
 }
-.pos-btn.full { border-color: rgba(183, 122, 22, 0.4); }
+.pos-btn.full { border-color: rgba(183, 122, 22, 0.4); opacity: 0.55; }
 .pos-btn.full.active {
   border-color: rgba(var(--glow), 0.55);
   background: var(--acid-fill);

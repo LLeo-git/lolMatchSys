@@ -34,7 +34,7 @@
     <view wx:if="{{!loggedIn}}" class="panel tm-block">
       <view class="section-title">登录后参与组队</view>
       <view class="muted tm-copy">完成本届有效报名后可创建战队；被邀请人接受邀请后即可加入。</view>
-      <button class="primary-button" bindtap="goMe">去登录</button>
+      <button class="primary-button" bindtap="goMe">登录并完善资料</button>
     </view>
 
     <view wx:if="{{myTeam.team}}" class="panel tm-block tm-my-team">

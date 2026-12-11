@@ -1,5 +1,6 @@
 const player = require('../../services/player')
 const { formatDateTime } = require('../../utils/format')
+const invitationBadge = require('../../utils/invitation-badge')
 
 Page({
   data: {
@@ -70,6 +71,7 @@ Page({
     this.setData({ actingId: id })
     try {
       await player.respondInvitation({ invitationId: id, decision })
+      invitationBadge.invalidate()
       wx.showToast({ title: decision === 'accept' ? '已加入战队' : '已拒绝邀请', icon: 'success' })
       await this.load(false)
     } catch (error) {

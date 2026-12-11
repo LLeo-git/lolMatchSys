@@ -65,11 +65,15 @@ Page({
       this.initialTournamentId = selectedId
       wx.removeStorageSync(SELECTED_TOURNAMENT_KEY)
     }
-    this.load()
+    // 从战队详情、邀请页返回时静默刷新：我的战队状态要更新，但不闪骨架屏
+    const switching = Boolean(this.initialTournamentId && this.initialTournamentId !== this.data.tournament?.id)
+    this.load({ silent: Boolean(this.loadedAt) && !switching })
   },
 
-  async load() {
-    this.setData({ loading: true, error: '', empty: false })
+  // silent：静默刷新，不显示骨架屏，失败时保留现有内容
+  async load(options) {
+    const silent = Boolean(options && options.silent === true)
+    if (!silent) this.setData({ loading: true, error: '', empty: false })
     try {
       const home = await getHome()
       const tournamentOptions = Array.isArray(home.tournamentOptions) ? home.tournamentOptions : []
@@ -101,8 +105,10 @@ Page({
         myTeam = teamResult
         pendingInvitationCount = myTeam.team ? 0 : invitationResult.items.filter((item) => item.tournamentId === tournamentId).length
       }
+      this.loadedAt = Date.now()
       this.setData({
         loading: false,
+        error: '',
         loggedIn: me.loggedIn,
         myRegistration: registration,
         myTeam,
@@ -116,6 +122,10 @@ Page({
         nextOffset: teams.nextOffset
       })
     } catch (error) {
+      if (silent) {
+        console.warn('战队静默刷新失败', error)
+        return
+      }
       this.setData({ loading: false, error: error.message || '战队加载失败' })
     }
   },
@@ -173,8 +183,8 @@ Page({
   },
 
   goMe() {
-    wx.setStorageSync(SELECTED_TOURNAMENT_KEY, this.data.tournament.id)
-    wx.switchTab({ url: '/pages/me/me' })
+    const tournamentId = this.data.tournament ? this.data.tournament.id : ''
+    wx.navigateTo({ url: `/pages/settings/settings?tournamentId=${encodeURIComponent(tournamentId)}` })
   },
 
   goRegistration() {

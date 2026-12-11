@@ -178,3 +178,35 @@
 .st-account { margin-bottom: 48rpx; }
 .st-logout { margin-top: 24rpx; }
 .st-deactivate-hint { margin-top: 36rpx; }
+
+/* —— 报名流程提示 / 必填标记 / 段位折叠 —— */
+.st-flow-tip {
+  margin-bottom: 8rpx;
+  padding: 18rpx 22rpx;
+  border-radius: var(--r-control);
+  background: var(--win-soft);
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  line-height: 1.7;
+}
+.st-required { color: var(--loss); font-weight: 700; }
+.st-label-note {
+  margin-left: 12rpx;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  font-weight: 400;
+}
+.st-rank-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 24rpx 32rpx 0;
+  padding: 28rpx 32rpx;
+  border: 1rpx solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+.st-rank-toggle-hover { background: var(--surface-2); }
+.st-rank-toggle-copy { display: flex; align-items: baseline; }
+.st-rank-toggle-title { color: var(--ink-1); font-size: var(--fs-sub); font-weight: 600; }
+.st-rank-toggle-action { color: var(--ink-2); font-size: var(--fs-micro); }

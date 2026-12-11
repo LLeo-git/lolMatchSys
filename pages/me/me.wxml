@@ -117,6 +117,7 @@
           <view class="me-entry" hover-class="me-entry-hover" bindtap="openInvitations">
             <image class="me-entry-ic" src="/assets/icons/bell.svg" />
             <text class="me-entry-label">我的邀请</text>
+            <view wx:if="{{invitationSummary}}" class="me-entry-dot"></view>
             <text class="me-entry-s">{{invitationSummary ? invitationSummary + ' ›' : '›'}}</text>
           </view>
           <view class="me-entry" hover-class="me-entry-hover" bindtap="openAuction">

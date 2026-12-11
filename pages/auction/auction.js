@@ -18,6 +18,35 @@ const leadTextMap = {
 }
 
 // now 由调用方传入：倒计时按服务端时间算，不直接信手机本地时钟
+// 规则弹层文案：时长和加价幅度取自当前场次配置，取不到时按默认规则（60 秒 / 重置 10 秒 / +1w）
+function buildRules(timing) {
+  const openSec = (timing && timing.openDurationSec) || 60
+  const extensionSec = (timing && timing.extensionSec) || 10
+  const step = (timing && timing.minIncrement) || 1
+  return [
+    {
+      title: '明标',
+      copy: `拍卖师逐位上架选手，每位倒计时 ${openSec} 秒。每次出价至少比当前最高价高 ${step}w；有人出了更高价，倒计时会重置为 ${extensionSec} 秒。所有人只能看到当前最高价，看不到是哪支战队出的。截止时最高价成交；无人出价则本轮流拍，稍后进入暗标。`
+    },
+    {
+      title: '暗标',
+      copy: '明标流拍的选手按原顺序逐位暗拍。各队长的报价互相保密，截止前可以修改，以最后一次报价为准，截止后最高价成交。'
+    },
+    {
+      title: '反选',
+      copy: '暗标出现最高同价时，由被拍的选手自己在这几支同价战队中选择加入哪一队。'
+    },
+    {
+      title: '本次可出与保底资金',
+      copy: '积分要给还没拍到的名额留底：除了当前这位，每个剩余名额都要预留一份暗标起拍价，所以“本次可出”可能小于“可用”。出价后这笔积分会被冻结，被别人超过后自动释放。'
+    },
+    {
+      title: '积分说明',
+      copy: '积分仅用于赛事内选人，不涉及任何真实货币。成交后从战队积分中扣除，结果以拍卖师确认为准。'
+    }
+  ]
+}
+
 function remainingText(endAt, pausedAt, pausedRemainingMs, now) {
   if (pausedAt) return `暂停 ${Math.ceil((pausedRemainingMs || 0) / 1000)}s`
   if (!endAt) return '--'
@@ -88,6 +117,8 @@ Page({
     foldOpen: false,
     foldSummary: '',
     sessionDrawer: false,
+    rulesVisible: false,
+    rules: buildRules(null),
     hammerVisible: false,
     hammerKind: 'sold',
     hammerTitle: '',
@@ -218,6 +249,15 @@ Page({
     clearTimeout(this.hammerTimer)
     clearTimeout(this.bidDoneTimer)
     this.stopLiveWatch()
+  },
+
+  onShareAppMessage() {
+    const session = this.data.session
+    const sessionId = this.data.sessionId
+    return {
+      title: session && session.name ? `${session.name} · 选手拍卖` : '社区赛事 · 选手拍卖',
+      path: sessionId ? `/pages/auction/auction?sessionId=${sessionId}` : '/pages/auction/auction'
+    }
   },
 
   onPullDownRefresh() {
@@ -614,6 +654,14 @@ Page({
     } else {
       this.settlePollCount = 0
     }
+  },
+
+  openRules() {
+    this.setData({ rulesVisible: true, rules: buildRules(this.data.session && this.data.session.timing) })
+  },
+
+  closeRules() {
+    this.setData({ rulesVisible: false })
   },
 
   openSessions() {

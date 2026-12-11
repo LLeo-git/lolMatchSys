@@ -261,3 +261,12 @@
     opacity: 0.72;
   }
 }
+
+/* 待处理邀请红点 */
+.me-entry-dot {
+  flex-shrink: 0;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #E5484D;
+}

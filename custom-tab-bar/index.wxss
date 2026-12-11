@@ -61,6 +61,19 @@
   filter: brightness(0.42) saturate(1.35);
 }
 
+/* 待处理邀请红点：压在图标右上角 */
+.tab-dot {
+  position: absolute;
+  top: 14rpx;
+  left: 50%;
+  width: 14rpx;
+  height: 14rpx;
+  margin-left: 14rpx;
+  border: 3rpx solid var(--tb-bg);
+  border-radius: 50%;
+  background: #E5484D;
+}
+
 @media (prefers-color-scheme: dark) {
   .tab-bar {
     --tb-bg: rgba(9, 13, 11, 0.78);

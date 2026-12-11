@@ -1,6 +1,8 @@
 const { listPlayers } = require('../../services/public')
+const invitationBadge = require('../../utils/invitation-badge')
 const { POSITIONS } = require('../../utils/options')
 const { formatMetric } = require('../../utils/format')
+const { shouldSilentRefreshList } = require('../../utils/page-refresh')
 
 function positionIcon(position) {
   return POSITIONS.some((item) => item.value === position)
@@ -30,11 +32,19 @@ Page({
   onShow() {
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setData({ selected: 3 })
-    this.load()
+    invitationBadge.sync(this)
+    // 首次进入完整加载；之后回到选手页不再闪骨架屏，数据过期且没翻页时才静默刷新
+    if (!this.loadedAt) {
+      this.load()
+      return
+    }
+    if (shouldSilentRefreshList(this.loadedAt, this.data.items.length)) this.load({ silent: true })
   },
 
-  async load() {
-    this.setData({ loading: true, error: '', empty: false })
+  // silent：静默刷新，不显示骨架屏，失败时保留现有内容
+  async load(options) {
+    const silent = Boolean(options && options.silent === true)
+    if (!silent) this.setData({ loading: true, error: '', empty: false })
     try {
       const result = await listPlayers({
         position: this.data.position,
@@ -42,8 +52,10 @@ Page({
         limit: 20
       })
       const items = result.items.map((item) => this.mapPlayer(item))
+      this.loadedAt = Date.now()
       this.setData({
         loading: false,
+        error: '',
         items,
         rows: items.map((item) => this.toRow(item)),
         total: result.total,
@@ -51,6 +63,10 @@ Page({
         empty: result.items.length === 0
       })
     } catch (error) {
+      if (silent) {
+        console.warn('选手静默刷新失败', error)
+        return
+      }
       this.setData({ loading: false, error: error.message || '选手加载失败' })
     }
   },

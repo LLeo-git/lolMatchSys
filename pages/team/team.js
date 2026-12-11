@@ -61,15 +61,18 @@ Page({
   },
 
   onShow() {
-    this.load()
+    // 从邀请页、设置页返回时静默刷新，不闪骨架屏
+    this.load({ silent: Boolean(this.loadedAt) })
   },
 
-  async load() {
+  // silent：静默刷新，不显示骨架屏、不覆盖正在编辑的队名，失败时保留现有内容
+  async load(options) {
+    const silent = Boolean(options && options.silent === true)
     if (!this.data.teamId) {
       this.setData({ loading: false, error: '缺少战队 ID' })
       return
     }
-    this.setData({ loading: true, error: '' })
+    if (!silent) this.setData({ loading: true, error: '' })
     try {
       const detail = await getTeamDetail(this.data.teamId)
       const me = await player.getMe()
@@ -80,8 +83,10 @@ Page({
       const canLeave = Boolean(isMember && !myTeam.team.isCaptain && myTeam.team.status === 'forming' && !myTeam.team.groupId)
       const members = isMember ? myTeam.members : detail.members
       const positionGroups = buildPositionRows(members || [])
+      this.loadedAt = Date.now()
       this.setData({
         loading: false,
+        error: '',
         team: detail.team,
         members,
         positionRows: positionGroups.rows,
@@ -92,11 +97,15 @@ Page({
         isMember,
         canEdit,
         canLeave,
-        editName: isMember ? myTeam.team.name : detail.team.name
+        ...(silent ? {} : { editName: isMember ? myTeam.team.name : detail.team.name })
       })
       if (canEdit) await this.loadInvitablePlayers()
       else this.setData({ inviteCandidates: [], inviteCandidateIndex: -1, candidatesLoading: false, candidatesError: '' })
     } catch (error) {
+      if (silent) {
+        console.warn('战队详情静默刷新失败', error)
+        return
+      }
       this.setData({ loading: false, error: error.message || '战队加载失败' })
     }
   },
@@ -179,7 +188,7 @@ Page({
     try {
       await action()
       wx.showToast({ title: successText, icon: 'success' })
-      await this.load()
+      await this.load({ silent: true })
     } catch (error) {
       wx.showModal({ title: '操作失败', content: error.message || '请稍后重试', showCancel: false })
     } finally {
@@ -272,7 +281,21 @@ Page({
     wx.navigateTo({ url: '/pages/invitations/invitations' })
   },
 
+  // 队长把战队卡片转发到微信群招募队友；满员或已锁定时分享的是阵容
+  onShareAppMessage() {
+    const team = this.data.team
+    const path = `/pages/team/team?id=${this.data.teamId}`
+    if (!team) return { title: '社区赛事 · 战队', path }
+    const missing = (team.maxMembers || 0) - (team.memberCount || 0)
+    const recruiting = team.status === 'forming' && missing > 0
+    return {
+      title: recruiting ? `「${team.name}」还差 ${missing} 人，邀请你一起参赛` : `「${team.name}」战队阵容`,
+      path
+    }
+  },
+
   goMe() {
-    wx.switchTab({ url: '/pages/me/me' })
+    const tournamentId = this.data.team ? this.data.team.tournamentId : ''
+    wx.navigateTo({ url: `/pages/settings/settings?tournamentId=${encodeURIComponent(tournamentId || '')}` })
   }
 })

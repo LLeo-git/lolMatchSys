@@ -10,6 +10,8 @@ Component({
   options: { addGlobalClass: true },
   data: {
     selected: 0,
+    // 「我的」上的红点：有待处理战队邀请时显示，由 utils/invitation-badge 同步
+    meDot: false,
     list: TABS
   },
   methods: {

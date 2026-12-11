@@ -106,6 +106,12 @@
       </swiper-item>
     </swiper>
 
+    <view wx:if="{{pendingInvitationCount > 0}}" class="home-invite" hover-class="home-invite-hover" bindtap="openInvitations">
+      <view class="home-invite-dot"></view>
+      <text class="home-invite-text">你有 {{pendingInvitationCount}} 条战队邀请待处理</text>
+      <text class="home-invite-action">去处理 ›</text>
+    </view>
+
     <view class="home-hub">
       <view wx:if="{{communityStats.length}}" class="hub-block">
         <section-header title="全站累计"></section-header>

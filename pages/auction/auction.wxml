@@ -13,7 +13,10 @@
       </view>
       <view class="auction-topbar-side">
         <view class="auction-role">{{modeLabel}}</view>
-        <button class="auction-switch" bindtap="openSessions">切换场次</button>
+        <view class="auction-topbar-actions">
+          <button class="auction-switch" bindtap="openRules">规则</button>
+          <button class="auction-switch" bindtap="openSessions">切换场次</button>
+        </view>
       </view>
     </view>
 
@@ -72,7 +75,7 @@
         <view wx:if="{{extendHint}}" class="auction-extend-chip">{{extendText}}</view>
       </view>
 
-      <button wx:if="{{mode === 'captain' && session.status === 'open_auction'}}" class="primary-button auction-bid-button {{bidDone ? 'is-done' : ''}}" disabled="{{session.pausedAt || bidDone || settling}}" data-kind="open" data-id="{{currentLot.id}}" bindtap="openBid">{{bidDone ? '已出价 ✓' : currentLot.leading ? '提高我的报价' : '私密出价'}}</button>
+      <button wx:if="{{mode === 'captain' && session.status === 'open_auction'}}" class="primary-button auction-bid-button {{bidDone ? 'is-done' : ''}}" disabled="{{session.pausedAt || bidDone || settling}}" data-kind="open" data-id="{{currentLot.id}}" bindtap="openBid">{{bidDone ? '已出价 ✓' : currentLot.leading ? '提高我的报价' : '出价'}}</button>
       <view wx:elif="{{mode !== 'captain'}}" class="auction-public-note">观战仅公开当前选手与最高价，不显示队长资金或私密报价。</view>
 
       <view wx:if="{{settling}}" class="auction-stage-mask">
@@ -161,6 +164,19 @@
       </view>
     </view>
   </state-view>
+
+  <view wx:if="{{rulesVisible}}" class="auction-modal-mask" catchtouchmove="noop" bindtap="closeRules">
+    <view class="auction-sheet" catchtap="noop">
+      <view class="auction-sheet-title">拍卖规则</view>
+      <scroll-view scroll-y="{{true}}" enhanced="{{true}}" class="auction-rules">
+        <view wx:for="{{rules}}" wx:key="title" class="auction-rule">
+          <view class="auction-rule-title">{{item.title}}</view>
+          <view class="auction-rule-copy">{{item.copy}}</view>
+        </view>
+      </scroll-view>
+      <button class="secondary-button auction-sheet-close" bindtap="closeRules">我知道了</button>
+    </view>
+  </view>
 
   <view wx:if="{{sessionDrawer}}" class="auction-modal-mask" catchtouchmove="noop" bindtap="closeSessions">
     <view class="auction-sheet" catchtap="noop">

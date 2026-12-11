@@ -1,4 +1,5 @@
 const { getHome, listPublicRegistrations } = require('../../services/public')
+const invitationBadge = require('../../utils/invitation-badge')
 const player = require('../../services/player')
 const { POSITIONS } = require('../../utils/options')
 const { formatDateTime } = require('../../utils/format')
@@ -48,9 +49,18 @@ function toChoices(eligiblePositions, slots) {
       icon: positionIcon(position.value),
       count,
       limit,
-      full: limit > 0 && count >= limit
+      // 与服务端一致：名额未配置（limit <= 0）的位置同样不能报名
+      full: !(limit > 0) || count >= limit
     }
   })
+}
+
+// 默认选中用户的主位置；主位置已满时退到第一个还有名额的位置
+function defaultChoiceIndex(choices, primaryPosition) {
+  const primary = choices.findIndex((choice) => choice.value === primaryPosition && !choice.full)
+  if (primary >= 0) return primary
+  const open = choices.findIndex((choice) => !choice.full)
+  return open >= 0 ? open : 0
 }
 
 Page({
@@ -73,6 +83,7 @@ Page({
     teamNextLabel: '去创建或加入战队',
     eligiblePositions: [],
     eligibleIndex: 0,
+    selectedFull: false,
     positionChoices: [],
     willingSubstitute: false,
     submitting: false,
@@ -100,11 +111,21 @@ Page({
     }
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setData({ selected: 2 })
-    this.load()
+    invitationBadge.sync(this)
+    // 首次进入或切换了赛事才完整加载；从设置页、选手页返回时只静默刷新“我的状态”和名额，
+    // 公开名单、滚动位置和已加载的分页都保持不动
+    const switching = Boolean(this.initialTournamentId && this.initialTournamentId !== this.data.tournament?.id)
+    if (!this.loadedAt || switching) {
+      this.load()
+      return
+    }
+    this.initialTournamentId = ''
+    this.refreshMyState()
   },
 
   async load() {
     this.setData({ loading: true, error: '', empty: false })
+    this.positionTouched = false
     try {
       const home = await getHome()
       const tournamentOptions = Array.isArray(home.tournamentOptions) ? home.tournamentOptions : []
@@ -133,10 +154,10 @@ Page({
         myRegistration,
         myTeam,
         teamNextLabel: myTeam && myTeam.team ? '查看我的战队' : '去创建或加入战队',
-        eligibleIndex: 0,
         eligiblePositions: me.profile ? POSITIONS : []
       })
       await this.loadList(false)
+      this.loadedAt = Date.now()
       this.setData({ loading: false })
     } catch (error) {
       this.setData({ loading: false, error: error.message || '报名信息加载失败' })
@@ -160,6 +181,17 @@ Page({
       offset: append ? this.data.nextOffset : 0,
       limit: 20
     })
+    this.applySummary(result)
+    const items = (append ? this.data.items : []).concat(result.items.map(mapItem))
+    this.setData({
+      items,
+      rows: items.map(toRow),
+      nextOffset: result.nextOffset
+    })
+  },
+
+  // 赛事状态与各位置名额：完整加载和静默刷新共用
+  applySummary(result) {
     const tournament = result.tournament
     const counts = result.positionCounts || {}
     const profile = this.data.profile
@@ -169,18 +201,54 @@ Page({
       count: counts[position.value] || 0,
       limit: (tournament.slots && tournament.slots[position.value]) || 0
     }))
-    const items = (append ? this.data.items : []).concat(result.items.map(mapItem))
     const eligiblePositions = profile ? POSITIONS : []
+    const positionChoices = toChoices(eligiblePositions, slots)
+    let eligibleIndex = this.data.eligibleIndex
+    // 用户还没手动点过位置（或原选择已失效）时，跟随主位置和最新名额重新选
+    if (!this.positionTouched || !positionChoices[eligibleIndex]) {
+      eligibleIndex = defaultChoiceIndex(positionChoices, profile && profile.primaryPosition)
+    }
     this.setData({
       tournament,
       deadline: formatDateTime(tournament.registrationEndAt),
       slots,
-      items,
-      rows: items.map(toRow),
-      nextOffset: result.nextOffset,
       eligiblePositions,
-      positionChoices: toChoices(eligiblePositions, slots)
+      positionChoices,
+      eligibleIndex,
+      selectedFull: Boolean(positionChoices[eligibleIndex] && positionChoices[eligibleIndex].full)
     })
+  },
+
+  // 静默刷新：登录状态、资料、报名回执、我的战队和名额，不动公开名单
+  async refreshMyState() {
+    const tournamentId = this.data.tournament && this.data.tournament.id
+    if (!tournamentId) return
+    try {
+      const me = await player.getMe()
+      let myRegistration = null
+      let myTeam = null
+      if (me.loggedIn) {
+        ;[myRegistration, myTeam] = await Promise.all([
+          player.getMyRegistration(tournamentId),
+          player.getMyTeam(tournamentId)
+        ])
+      }
+      const previousPrimary = this.data.profile && this.data.profile.primaryPosition
+      const nextPrimary = me.profile && me.profile.primaryPosition
+      // 刚在设置页改了主位置：重新按主位置预选
+      if (previousPrimary !== nextPrimary) this.positionTouched = false
+      this.setData({
+        loggedIn: me.loggedIn,
+        profile: me.profile,
+        myRegistration,
+        myTeam,
+        teamNextLabel: myTeam && myTeam.team ? '查看我的战队' : '去创建或加入战队'
+      })
+      const summary = await listPublicRegistrations({ tournamentId, limit: 1 })
+      if (this.data.tournament && this.data.tournament.id === tournamentId) this.applySummary(summary)
+    } catch (error) {
+      console.warn('报名状态静默刷新失败', error)
+    }
   },
 
   onFilterPosition(event) {
@@ -205,17 +273,24 @@ Page({
 
   onEligibleTap(event) {
     const eligibleIndex = Number(event.currentTarget.dataset.index)
-    if (!this.data.positionChoices[eligibleIndex]) return
-    this.setData({ eligibleIndex })
+    const choice = this.data.positionChoices[eligibleIndex]
+    if (!choice) return
+    if (choice.full) {
+      wx.showToast({ title: `${choice.label}名额已满`, icon: 'none' })
+      return
+    }
+    this.positionTouched = true
+    this.setData({ eligibleIndex, selectedFull: false })
   },
 
   onSubstituteChange(event) {
     this.setData({ willingSubstitute: event.detail.value })
   },
 
-  goMe() {
-    wx.setStorageSync(SELECTED_TOURNAMENT_KEY, this.data.tournament.id)
-    wx.switchTab({ url: '/pages/me/me' })
+  // 登录与资料完善都在设置页完成，保存后 navigateBack 回到这里，onShow 会刷新报名资格
+  goProfile() {
+    const tournamentId = this.data.tournament ? this.data.tournament.id : ''
+    wx.navigateTo({ url: `/pages/settings/settings?tournamentId=${encodeURIComponent(tournamentId)}` })
   },
 
   openTeams() {
@@ -241,7 +316,7 @@ Page({
   },
 
   async submit() {
-    if (this.data.submitting || !this.data.eligiblePositions.length) return
+    if (this.data.submitting || !this.data.eligiblePositions.length || this.data.selectedFull) return
     this.setData({ submitting: true })
     try {
       const position = this.data.eligiblePositions[this.data.eligibleIndex].value

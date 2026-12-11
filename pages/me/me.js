@@ -1,4 +1,5 @@
 const player = require('../../services/player')
+const invitationBadge = require('../../utils/invitation-badge')
 const auction = require('../../services/auction')
 const { getAvatarUrls } = require('../../services/avatar')
 const { POSITIONS } = require('../../utils/options')
@@ -46,11 +47,15 @@ Page({
     this.setData({ returnTournamentId })
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setData({ selected: 4 })
-    this.loadMe()
+    invitationBadge.sync(this)
+    // 首次进入显示骨架屏；之后回到「我的」只静默刷新，不闪屏、不跳回顶部
+    this.loadMe({ silent: Boolean(this.loadedAt) })
   },
 
-  async loadMe() {
-    this.setData({ loading: true, error: '' })
+  // silent：静默刷新，不显示骨架屏，失败时保留现有内容
+  async loadMe(options) {
+    const silent = Boolean(options && options.silent === true)
+    if (!silent) this.setData({ loading: true, error: '' })
     try {
       const result = await player.getMe()
       this.applySession(result)
@@ -58,8 +63,13 @@ Page({
         await Promise.all([this.loadRegistrations(), this.loadMyMatches()])
         this.loadEntrySummaries()
       }
-      this.setData({ loading: false })
+      this.loadedAt = Date.now()
+      this.setData({ loading: false, error: '' })
     } catch (error) {
+      if (silent) {
+        console.warn('「我的」静默刷新失败', error)
+        return
+      }
       this.setData({ loading: false, error: error.message || '资料加载失败' })
     }
   },
@@ -104,6 +114,18 @@ Page({
     try {
       const result = await player.login()
       this.applySession(result)
+      invitationBadge.invalidate()
+      invitationBadge.sync(this)
+      // 按钮写的是“登录并完善资料”：资料不全时直接带去设置页，不让用户自己找齿轮
+      const profile = result.profile || {}
+      if (!profile.gameId || !profile.primaryPosition) {
+        const tournamentId = this.data.returnTournamentId
+        wx.navigateTo({
+          url: tournamentId
+            ? `/pages/settings/settings?tournamentId=${encodeURIComponent(tournamentId)}`
+            : '/pages/settings/settings'
+        })
+      }
       await Promise.all([this.loadRegistrations(), this.loadMyMatches()])
       this.loadEntrySummaries()
     } catch (error) {
