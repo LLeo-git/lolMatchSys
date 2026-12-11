@@ -86,6 +86,8 @@ async function readPublicAuction(db, sessionId, includeVersion = true) {
     : progressSource.filter((lot) => ['dark_auction', 'pending_reverse'].includes(lot.status)).length
   return {
     session: mapSession(session),
+    // 服务端时间：前端据此算出手机本地时钟的偏差，再用偏差后的时间算倒计时
+    serverNow: Date.now(),
     progress: { current: session.isDemo ? 1 : completedCount + inProgressCount, total: progressSource.length },
     currentLot: current ? {
       id: current._id,

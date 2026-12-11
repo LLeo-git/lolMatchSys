@@ -1,6 +1,7 @@
 const player = require('../../services/player')
 const { getAvatarUrls } = require('../../services/avatar')
 const { POSITIONS, RANK_TIERS, DIVISIONS } = require('../../utils/options')
+const { hasAccepted } = require('../../utils/agreement')
 
 const OPTIONAL_POSITIONS = [{ value: '', label: '暂不设置' }, ...POSITIONS]
 const OPTIONAL_TIERS = [{ value: '', label: '暂不设置', hasDivisions: false }, ...RANK_TIERS]
@@ -134,6 +135,11 @@ Page({
       const upload = await uploadAvatar(cloudPath, file.tempFilePath)
       const profile = await player.updateMyAvatar(upload.fileID)
       this.applySession({ loggedIn: true, profile })
+      if (profile.avatarPending) {
+        // 新头像进入内容安全审核，审核通过前对外仍展示原头像；旧文件由云函数在审核通过后清理
+        wx.showToast({ title: '头像已提交审核', icon: 'none' })
+        return
+      }
       if (previousFileId && previousFileId !== upload.fileID) {
         wx.cloud.deleteFile({
           fileList: [previousFileId],
@@ -150,6 +156,10 @@ Page({
   },
 
   async handleLogin() {
+    if (!hasAccepted()) {
+      wx.showToast({ title: '请先阅读并同意协议', icon: 'none' })
+      return
+    }
     try {
       const result = await player.login()
       this.applySession(result)
@@ -169,6 +179,24 @@ Page({
           this.setData({ loggedIn: false })
         } catch (error) {
           wx.showToast({ title: error.message || '退出失败', icon: 'none' })
+        }
+      }
+    })
+  },
+
+  handleDeactivate() {
+    wx.showModal({
+      title: '注销账号',
+      content: '注销后昵称、头像、游戏 ID、段位等个人资料会被清除并匿名化，历史比赛记录保留为匿名统计；同一微信再次登录会得到一份空白资料。确认注销？',
+      confirmText: '确认注销',
+      success: async (modal) => {
+        if (!modal.confirm) return
+        try {
+          await player.deactivateAccount()
+          this.setData({ loggedIn: false })
+          wx.showToast({ title: '账号已注销', icon: 'success' })
+        } catch (error) {
+          wx.showModal({ title: '暂时无法注销', content: error.message || '请稍后重试', showCancel: false })
         }
       }
     })

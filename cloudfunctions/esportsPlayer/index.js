@@ -3,6 +3,7 @@ const cloud = require('wx-server-sdk')
 const tcb = require('@cloudbase/node-sdk')
 const { ApiError, playerIdForOpenid } = require('./lib/shared')
 const profile = require('./lib/profile')
+const account = require('./lib/account')
 const identityClaims = require('./lib/identity-claims')
 const registrations = require('./lib/registrations')
 const teams = require('./lib/teams')
@@ -11,6 +12,7 @@ const auctionOpen = require('./lib/auction-open-core')
 const auctionDark = require('./lib/auction-dark-core')
 const auctionRoster = require('./lib/auction-roster')
 const auctionLiveState = require('./lib/auction-live-state')
+const contentSecurity = require('./lib/content-security')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const app = tcb.init({ env: 'cloud1-d9geumc61a10a9703' })
@@ -21,6 +23,7 @@ const actions = {
   login: profile.login,
   logout: profile.logout,
   updateMyProfile: profile.updateMyProfile,
+  deactivateMyAccount: account.deactivateMyAccount,
   previewGameIdentityClaim: identityClaims.previewGameIdentityClaim,
   requestGameIdentityClaim: identityClaims.requestGameIdentityClaim,
   updateMyAvatar: profile.updateMyAvatar,
@@ -54,6 +57,10 @@ const actions = {
 exports.main = async (event) => {
   const requestId = crypto.randomUUID()
   try {
+    // 微信内容安全异步审核回调（控制台「消息推送」指向本函数）：没有用户身份，必须在身份校验前处理
+    if (event && typeof event.Event === 'string' && /media_check/i.test(event.Event)) {
+      return await contentSecurity.handleMediaCheckCallback(event, { db, requestId })
+    }
     const { OPENID } = cloud.getWXContext()
     if (!OPENID) throw new ApiError('UNAUTHENTICATED', '无法确认微信身份')
     const handler = actions[event && event.action]

@@ -12,7 +12,8 @@
     "pages/invitations/invitations",
     "pages/match/match",
     "pages/player/player",
-    "pages/auction/auction"
+    "pages/auction/auction",
+    "pages/agreement/agreement"
   ],
   "window": {
     "navigationStyle": "custom",

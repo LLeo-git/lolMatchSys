@@ -1,7 +1,10 @@
-const { ApiError, toIso } = require('./shared')
+const { ApiError, toIso, visibleAvatarFileId } = require('./shared')
 
 const METRICS = ['kills', 'deaths', 'assists', 'cs', 'damage', 'gold']
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+// 全站已发布对局是列表和详情共用的重活，缓存 60s
+const RECORDS_CACHE_TTL_MS = 60 * 1000
+let recordsCache = null
 
 // 能力雷达的六个维度：全部是「均 / 率」，不受出场次数影响，可以和同位置任何人对标
 const RADAR_DIMENSIONS = ['dpm', 'kp', 'gpm', 'cspm', 'kda', 'vspm']
@@ -28,7 +31,7 @@ function publicProfile(value) {
   return {
     nickname: profile.nickname || '未命名选手',
     gameId: profile.displayGameId || profile.gameId || '未绑定游戏 ID',
-    avatarFileId: profile.avatarFileId || '',
+    avatarFileId: visibleAvatarFileId(profile),
     currentRankLabel: profile.currentRankLabel || '暂未设置'
   }
 }
@@ -56,31 +59,73 @@ async function allPublishedGames(db, tournamentId) {
   }
 }
 
-async function publishedRecords(context, tournamentId, tournamentName = '') {
-  const games = await allPublishedGames(context.db, tournamentId)
-  const records = []
-  for (const game of games) {
-    const match = await context.findById('esports_matches', game.matchId)
-    if (!match || match.publishStatus !== 'published' || match.status === 'void') continue
-    const [homeTeam, awayTeam] = await Promise.all([
-      context.findById('esports_teams', match.homeTeamId),
-      context.findById('esports_teams', match.awayTeamId)
-    ])
-    const participants = game.replayJobId ? await context.db.collection('esports_game_participants')
-      .where({ replayJobId: game.replayJobId }).limit(20).get() : { data: [] }
-    records.push({
-      game,
-      match,
-      homeTeamName: homeTeam?.name || '战队不存在',
-      awayTeamName: awayTeam?.name || '战队不存在',
-      tournamentName,
-      participants: participants.data
-    })
+// 按 _id 批量取文档：100 个 id 一批用 in 查询，每个 id 最多一条，一次 get 正好取全
+async function findByIds(db, collection, ids) {
+  const unique = [...new Set(ids.filter(Boolean))]
+  const map = new Map()
+  for (let start = 0; start < unique.length; start += 100) {
+    const result = await db.collection(collection)
+      .where({ _id: db.command.in(unique.slice(start, start + 100)) })
+      .limit(100)
+      .get()
+    for (const doc of result.data) map.set(doc._id, doc)
   }
-  return records
+  return map
 }
 
-async function allPublicPublishedRecords(context) {
+// 对局参与者按 replayJobId 批量取：每局最多 20 人，5 局一批正好 100 条，不超过单次 get 上限
+async function participantsByReplayJob(db, jobIds) {
+  const unique = [...new Set(jobIds.filter(Boolean))]
+  const map = new Map()
+  for (let start = 0; start < unique.length; start += 5) {
+    const result = await db.collection('esports_game_participants')
+      .where({ replayJobId: db.command.in(unique.slice(start, start + 5)) })
+      .limit(100)
+      .get()
+    for (const doc of result.data) {
+      const list = map.get(doc.replayJobId) || []
+      list.push(doc)
+      map.set(doc.replayJobId, list)
+    }
+  }
+  return map
+}
+
+async function publishedRecords(context, tournamentId, tournamentName = '') {
+  const db = context.db
+  const games = await allPublishedGames(db, tournamentId)
+  if (!games.length) return []
+  const matches = await findByIds(db, 'esports_matches', games.map((game) => game.matchId))
+  const valid = games.filter((game) => {
+    const match = matches.get(game.matchId)
+    return match && match.publishStatus === 'published' && match.status !== 'void'
+  })
+  if (!valid.length) return []
+  const teamIds = []
+  for (const game of valid) {
+    const match = matches.get(game.matchId)
+    teamIds.push(match.homeTeamId, match.awayTeamId)
+  }
+  const [teams, participants] = await Promise.all([
+    findByIds(db, 'esports_teams', teamIds),
+    participantsByReplayJob(db, valid.map((game) => game.replayJobId))
+  ])
+  return valid.map((game) => {
+    const match = matches.get(game.matchId)
+    const homeTeam = teams.get(match.homeTeamId)
+    const awayTeam = teams.get(match.awayTeamId)
+    return {
+      game,
+      match,
+      homeTeamName: homeTeam ? homeTeam.name : '战队不存在',
+      awayTeamName: awayTeam ? awayTeam.name : '战队不存在',
+      tournamentName,
+      participants: participants.get(game.replayJobId) || []
+    }
+  })
+}
+
+async function loadAllPublicPublishedRecords(context) {
   const tournaments = []
   let offset = 0
   for (;;) {
@@ -94,6 +139,16 @@ async function allPublicPublishedRecords(context) {
     publishedRecords(context, tournament._id, tournament.name)
   )))
   return groups.flat()
+}
+
+// 全站已发布对局是选手列表和选手详情共用的重活，缓存 60s：
+// 列表翻页、详情页、雷达对标都直接复用同一份，不再各扫一遍
+async function allPublicPublishedRecords(context) {
+  const now = Date.now()
+  if (recordsCache && now - recordsCache.at < RECORDS_CACHE_TTL_MS) return recordsCache.records
+  const records = await loadAllPublicPublishedRecords(context)
+  recordsCache = { at: now, records }
+  return records
 }
 
 function emptyStats() {
@@ -375,12 +430,21 @@ async function listPlayers(data, context) {
   const stats = statsFromRecords(records, { since: weekStart })
   const playerMap = new Map(players.map((item) => [item._id, item]))
   const ids = new Set([...playerMap.keys(), ...stats.keys()])
+  // 每个选手最近一次出场：先一次扫完建 Map，不在选手循环里反复 flatMap
+  const latestByPlayer = new Map()
+  for (const record of records) {
+    for (const participant of record.participants) {
+      if (!participant.playerId) continue
+      const current = latestByPlayer.get(participant.playerId)
+      if (!current || (participant.publishedAt || 0) > (current.publishedAt || 0)) {
+        latestByPlayer.set(participant.playerId, participant)
+      }
+    }
+  }
   const items = []
   for (const playerId of ids) {
     const player = playerMap.get(playerId)
-    const latestParticipant = records.flatMap((record) => record.participants)
-      .filter((participant) => participant.playerId === playerId)
-      .sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0))[0]
+    const latestParticipant = latestByPlayer.get(playerId)
     const profile = publicProfile(player || latestParticipant?.profileSnapshot)
     const primaryPosition = player?.primaryPosition || latestParticipant?.position || null
     if (position && primaryPosition !== position) continue

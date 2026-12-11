@@ -1,0 +1,24 @@
+<view class="page agreement-page">
+  <nav-bar title="{{doc.title}}" back="{{true}}" />
+  <view class="agreement-tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="agreement-tab {{active === item.key ? 'on' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="switchTab"
+    >{{item.label}}</view>
+  </view>
+  <view class="agreement-doc">
+    <view class="agreement-updated">更新日期：{{doc.updatedAt}}</view>
+    <view wx:for="{{doc.sections}}" wx:key="heading" class="agreement-section">
+      <view class="agreement-heading">{{item.heading}}</view>
+      <view
+        wx:for="{{item.paragraphs}}"
+        wx:for-item="paragraph"
+        wx:key="*this"
+        class="agreement-paragraph"
+      >{{paragraph}}</view>
+    </view>
+  </view>
+</view>

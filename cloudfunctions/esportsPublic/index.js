@@ -1,6 +1,6 @@
 const crypto = require('node:crypto')
 const cloud = require('wx-server-sdk')
-const { ApiError, toIso } = require('./lib/shared')
+const { ApiError, toIso, visibleAvatarFileId } = require('./lib/shared')
 const teams = require('./lib/teams')
 const matchHandlers = require('./lib/matches')
 const statsHandlers = require('./lib/stats')
@@ -53,12 +53,13 @@ async function resolvePlayerAvatars(data) {
     .filter((id) => typeof id === 'string' && id.trim())
     .slice(0, 100))]
   if (!ids.length) return { urls: {} }
-  const result = await db.collection('esports_players').where({ _id: db.command.in(ids) }).field({ avatarFileId: true }).get()
+  const result = await db.collection('esports_players').where({ _id: db.command.in(ids) }).field({ avatarFileId: true, avatarReview: true }).get()
   const players = result.data || []
-  const urls = await getAvatarUrls(players.map((player) => player && player.avatarFileId))
+  const urls = await getAvatarUrls(players.map((player) => visibleAvatarFileId(player)))
   const map = {}
   for (const player of players) {
-    if (player && player.avatarFileId && urls[player.avatarFileId]) map[player._id] = urls[player.avatarFileId]
+    const fileId = visibleAvatarFileId(player)
+    if (fileId && urls[fileId]) map[player._id] = urls[fileId]
   }
   return { urls: map }
 }
@@ -186,7 +187,7 @@ async function listPublicRegistrations(data) {
   const players = await Promise.all(result.data.map((item) => findById('esports_players', item.playerId)))
   let avatarUrls = {}
   try {
-    avatarUrls = await getAvatarUrls(players.map((player) => player && player.avatarFileId))
+    avatarUrls = await getAvatarUrls(players.map((player) => visibleAvatarFileId(player)))
   } catch (error) {
     console.warn(`[esportsPublic] registration avatar resolution failed: ${error.message}`)
   }
@@ -195,7 +196,7 @@ async function listPublicRegistrations(data) {
     playerId: item.playerId,
     nickname: item.profileSnapshot.nickname,
     gameId: item.profileSnapshot.displayGameId,
-    avatarUrl: avatarUrls[players[index] && players[index].avatarFileId] || '',
+    avatarUrl: avatarUrls[visibleAvatarFileId(players[index])] || '',
     position: item.position,
     willingSubstitute: item.willingSubstitute,
     currentRankLabel: item.profileSnapshot.currentRankLabel,

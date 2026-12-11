@@ -1,0 +1,9 @@
+{
+  "triggers": [
+    {
+      "name": "auction-settlement",
+      "type": "timer",
+      "config": "0 * * * * * *"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+<view class="agreement-check">
+  <view class="agreement-box {{checked ? 'on' : ''}}" bindtap="toggle">
+    <text wx:if="{{checked}}" class="agreement-tick">✓</text>
+  </view>
+  <view class="agreement-copy" bindtap="toggle">
+    <text>我已阅读并同意</text>
+    <text class="agreement-link" data-type="terms" catchtap="openDoc">《用户服务协议》</text>
+    <text>与</text>
+    <text class="agreement-link" data-type="privacy" catchtap="openDoc">《隐私政策》</text>
+  </view>
+</view>

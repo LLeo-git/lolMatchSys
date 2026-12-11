@@ -1,4 +1,8 @@
 {
   "navigationBarTitleText": "个人设置",
-  "usingComponents": { "nav-bar": "/components/nav-bar/index", "state-view": "/components/state-view/index" }
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index",
+    "state-view": "/components/state-view/index",
+    "agreement-check": "/components/agreement-check/index"
+  }
 }

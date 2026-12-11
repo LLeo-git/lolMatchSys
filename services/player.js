@@ -12,6 +12,10 @@ function logout() {
   return call('esportsPlayer', 'logout')
 }
 
+function deactivateAccount() {
+  return call('esportsPlayer', 'deactivateMyAccount')
+}
+
 function updateMyProfile(input) {
   return call('esportsPlayer', 'updateMyProfile', { input })
 }
@@ -100,6 +104,7 @@ module.exports = {
   getMe,
   login,
   logout,
+  deactivateAccount,
   updateMyProfile,
   previewGameIdentityClaim,
   requestGameIdentityClaim,

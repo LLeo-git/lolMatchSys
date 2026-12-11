@@ -2,6 +2,7 @@
   "navigationBarTitleText": "我的",
   "usingComponents": {
     "nav-bar": "/components/nav-bar/index",
-    "state-view": "/components/state-view/index"
+    "state-view": "/components/state-view/index",
+    "agreement-check": "/components/agreement-check/index"
   }
 }

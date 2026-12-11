@@ -5,6 +5,7 @@ const { POSITIONS } = require('../../utils/options')
 const { formatDateTime, formatMetric } = require('../../utils/format')
 const { championName } = require('../../utils/champion-names')
 const { SELECTED_TOURNAMENT_KEY } = require('../../utils/tournament-flow')
+const { hasAccepted } = require('../../utils/agreement')
 
 Page({
   data: {
@@ -96,6 +97,10 @@ Page({
   },
 
   async handleLogin() {
+    if (!hasAccepted()) {
+      wx.showToast({ title: '请先阅读并同意协议', icon: 'none' })
+      return
+    }
     try {
       const result = await player.login()
       this.applySession(result)

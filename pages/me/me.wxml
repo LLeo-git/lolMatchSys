@@ -14,6 +14,7 @@
     <block wx:if="{{!loggedIn}}">
       <view class="me-body">
         <view class="me-login-card">
+          <agreement-check />
           <button class="primary-button" bindtap="handleLogin">微信登录并完善资料</button>
           <button wx:if="{{returnTournamentId}}" class="secondary-button me-return" bindtap="returnToRegistration">返回赛事继续报名</button>
           <button class="secondary-button me-auction-entry" bindtap="openAuction">先看看选手拍卖</button>

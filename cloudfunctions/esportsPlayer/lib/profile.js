@@ -6,6 +6,7 @@ const {
   requiredString,
   toIso
 } = require('./shared')
+const contentSecurity = require('./content-security')
 
 function isDuplicateKey(error) {
   return Boolean(error) && (error.code === 'DUPLICATE_KEY' || error.code === 'ALREADY_EXISTS'
@@ -109,6 +110,7 @@ function mapPlayer(document) {
     gameTag: document.gameTag,
     gameIdKey: document.gameIdKey,
     avatarFileId: document.avatarFileId || '',
+    avatarPending: Boolean(document.avatarPendingFileId),
     primaryPosition: document.primaryPosition,
     secondaryPosition: document.secondaryPosition,
     currentRank: document.currentRank,
@@ -144,6 +146,26 @@ async function login(data, context) {
       loggedOutAt: null,
       schemaVersion: 1, createdAt: now, updatedAt: now
     })
+  } else if (player.deactivatedAt) {
+    // 注销过的账号重新登录：给一份空白资料，等同新用户；
+    // 历史对局记录仍按同一 playerId 保留（已匿名化），playerId 由 openid 派生，无法与同一微信解绑
+    await context.db.collection('esports_players').doc(context.playerId).update({
+      $set: {
+        nickname: '',
+        gameName: '', gameTag: '', displayGameId: '', gameIdKey: null,
+        avatarFileId: '',
+        avatarPendingFileId: null, avatarPendingTraceId: null, avatarPendingAt: null, avatarReview: null,
+        primaryPosition: null, secondaryPosition: null,
+        currentRank: null, highestRank: null,
+        currentRankLabel: '暂未设置', highestRankLabel: '暂未设置',
+        loggedOutAt: null, deactivatedAt: null, updatedAt: now
+      }
+    })
+    try {
+      await context.db.collection('esports_players').doc(context.playerId).update({ _openid: context.openid })
+    } catch (error) {
+      console.warn(`[esportsPlayer] 重新登录补写 _openid 失败: ${String(error.message || error).slice(0, 200)}`)
+    }
   } else if (player.loggedOutAt) {
     await context.db.collection('esports_players').doc(context.playerId).update({ loggedOutAt: null, updatedAt: now })
   }
@@ -167,19 +189,41 @@ async function updateMyAvatar(data, context) {
   if (!match || !match[1].startsWith(prefix) || !/\.(jpe?g|png|webp)$/i.test(match[1])) {
     throw new ApiError('VALIDATION_ERROR', '头像文件无效')
   }
+  const players = context.db.collection('esports_players')
   const player = await findById(context.db, 'esports_players', context.playerId)
   if (!player || player.loggedOutAt) throw new ApiError('UNAUTHENTICATED', '请先登录')
   const now = Date.now()
-  await context.db.collection('esports_players').doc(context.playerId).update({
-    avatarFileId,
-    updatedAt: now
-  })
-  await audit(context.db, context, 'updateMyAvatar', 'player', context.playerId, ['avatarFileId'])
+  const previousPending = player.avatarPendingFileId || ''
+  const check = await contentSecurity.requestAvatarCheck(avatarFileId, context)
+  if (check.checked) {
+    // 新头像进入待审状态，审核通过前对外仍展示原头像（回调里转正并清理旧头像）
+    await players.doc(context.playerId).update({
+      avatarPendingFileId: avatarFileId,
+      avatarPendingTraceId: check.traceId,
+      avatarPendingAt: now,
+      updatedAt: now
+    })
+    await audit(context.db, context, 'updateMyAvatar', 'player', context.playerId, ['avatarPendingFileId'])
+  } else {
+    // 审核服务不可用（未授权/未配置/异常）：按原逻辑直接生效，避免头像永远不展示
+    await players.doc(context.playerId).update({
+      avatarFileId,
+      avatarPendingFileId: null,
+      avatarPendingTraceId: null,
+      avatarPendingAt: null,
+      updatedAt: now
+    })
+    await audit(context.db, context, 'updateMyAvatar', 'player', context.playerId, ['avatarFileId'])
+  }
+  if (previousPending && previousPending !== avatarFileId) {
+    await contentSecurity.deleteFileQuietly(previousPending)
+  }
   return mapPlayer(await findById(context.db, 'esports_players', context.playerId))
 }
 
 async function updateMyProfile(data, context) {
   const values = normalizeProfile(data.input)
+  await contentSecurity.assertTextSafe(values.nickname, context, '昵称')
   const now = Date.now()
   const players = context.db.collection('esports_players')
   const identities = context.db.collection('esports_game_identities')

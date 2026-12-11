@@ -14,6 +14,24 @@ const SCHEDULE_LIMIT = 4
 const SLOT_MINUTES_BY_BEST_OF = { 1: 60, 3: 120, 5: 180 }
 // 「已进行」= 已开赛或已结束；报名中、草稿不算
 const HELD_STAGES = ['running', 'finished']
+// 首页聚合要遍历所有赛事 × 所有对局，缓存 60s：容器复用期间同一份结果直接复用
+const HOME_CACHE_TTL_MS = 60 * 1000
+const HOME_CACHE_MAX = 20
+const homeCache = new Map()
+
+function homeCacheKey(data) {
+  return typeof data.tournamentId === 'string' && data.tournamentId ? data.tournamentId : '__default__'
+}
+
+function readHomeCache(key, now) {
+  const hit = homeCache.get(key)
+  return hit && now - hit.at < HOME_CACHE_TTL_MS ? hit.value : null
+}
+
+function writeHomeCache(key, value, now) {
+  if (homeCache.size >= HOME_CACHE_MAX) homeCache.delete(homeCache.keys().next().value)
+  homeCache.set(key, { at: now, value })
+}
 
 function normalizeStage(stage) {
   return stage === 'signup' || stage === 'teaming' ? 'registration' : stage
@@ -316,7 +334,7 @@ async function buildCommunity(context, tournaments) {
   return { games, durationMs, cupCount: held('cup'), internalCount: held('internal') }
 }
 
-async function getHomePortal(data, context) {
+async function buildHomePortal(data, context) {
   const [settings, tournaments] = await Promise.all([
     context.findById('esports_settings', 'global'),
     allVisibleTournaments(context.db)
@@ -374,6 +392,17 @@ async function getHomePortal(data, context) {
     standings,
     modules: { ranking: null, weekly: null, players: null, hall }
   }
+}
+
+// 缓存按 tournamentId 分键：切换赛事各算一次，之后 60s 内直接命中
+async function getHomePortal(data, context) {
+  const key = homeCacheKey(data)
+  const now = Date.now()
+  const cached = readHomeCache(key, now)
+  if (cached) return cached
+  const value = await buildHomePortal(data, context)
+  writeHomeCache(key, value, now)
+  return value
 }
 
 async function getHomeSummary(data, context) {

@@ -177,3 +177,4 @@
 }
 .st-account { margin-bottom: 48rpx; }
 .st-logout { margin-top: 24rpx; }
+.st-deactivate-hint { margin-top: 36rpx; }

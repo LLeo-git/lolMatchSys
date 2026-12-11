@@ -5,6 +5,7 @@ const publicService = require('../../services/public')
 const { prefetchPlayerSheet } = require('../../services/player-detail')
 const { positionLabel } = require('../../utils/options')
 const { formatDateTime } = require('../../utils/format')
+const { hasAccepted } = require('../../utils/agreement')
 
 const sessionStatus = { open_auction: '明标中', dark_auction: '暗标中', completed: '已完成' }
 const lotStatus = { sold: '已成交', open_unsold: '明标流拍', unsold: '最终流拍', dark_auction: '暗标中', pending_reverse: '等待反选' }
@@ -16,10 +17,11 @@ const leadTextMap = {
   bidding: '明标进行中 · 出价保密'
 }
 
-function remainingText(endAt, pausedAt, pausedRemainingMs) {
+// now 由调用方传入：倒计时按服务端时间算，不直接信手机本地时钟
+function remainingText(endAt, pausedAt, pausedRemainingMs, now) {
   if (pausedAt) return `暂停 ${Math.ceil((pausedRemainingMs || 0) / 1000)}s`
   if (!endAt) return '--'
-  const seconds = Math.max(0, Math.ceil((Date.parse(endAt) - Date.now()) / 1000))
+  const seconds = Math.max(0, Math.ceil((Date.parse(endAt) - now) / 1000))
   const minutes = Math.floor(seconds / 60)
   return minutes ? `${minutes}:${String(seconds % 60).padStart(2, '0')}` : `${seconds}s`
 }
@@ -118,6 +120,12 @@ Page({
     this.initialSessionId = options.sessionId || ''
     this.requestSerial = 0
     this.avatarMap = {}
+    this.clockOffset = 0
+  },
+
+  // 服务端时间 = 手机时间 + 偏差；偏差在每次拿到接口返回的 serverNow 时重算
+  serverNow() {
+    return Date.now() + (this.clockOffset || 0)
   },
 
   avatarUrlFor(playerId) {
@@ -265,6 +273,10 @@ Page({
         bidResult = { items: state.bids }
       } else {
         publicData = await auction.getPublic(sessionId)
+      }
+      // 手机时间不准时倒计时会误导队长：按接口返回的服务端时间校准一次
+      if (Number.isFinite(publicData.serverNow)) {
+        this.clockOffset = publicData.serverNow - Date.now()
       }
       const currentLot = captain ? openData?.currentLot || null : publicData.currentLot
       if (serial !== this.requestSerial || publicData.liveVersion < this.data.liveVersion) return
@@ -561,14 +573,15 @@ Page({
     const lot = this.data.currentLot
     const darkLot = this.data.darkLots.find((item) => item.status === 'dark_auction')
     const reverse = this.data.reverseChoices[0]
-    const clock = this.computeClock(lot, Date.now())
+    const now = this.serverNow()
+    const clock = this.computeClock(lot, now)
     const sessionPaused = Boolean(this.data.session?.pausedAt)
     const settling = Boolean(lot && !this.data.session?.isDemo && !lot.pausedAt && !sessionPaused && clock.seconds === 0)
     const pausedMask = Boolean(lot && (sessionPaused || lot.pausedAt))
     const bidLot = this.data.bidVisible ? this.data.bidLot : null
     const sameLot = Boolean(bidLot && lot && bidLot.id === lot.id)
     const bidClock = bidLot
-      ? (sameLot && this.data.bidKind === 'open' ? clock.text : remainingText(bidLot.endAt, bidLot.pausedAt, bidLot.pausedRemainingMs))
+      ? (sameLot && this.data.bidKind === 'open' ? clock.text : remainingText(bidLot.endAt, bidLot.pausedAt, bidLot.pausedRemainingMs, now))
       : '--'
     const bidLiveAmount = this.data.bidKind === 'open' && bidLot
       ? Number(sameLot ? lot.currentAmount : bidLot.currentAmount) || 0
@@ -582,8 +595,8 @@ Page({
       pausedMask,
       bidClock,
       bidLiveAmount,
-      darkCountdown: darkLot ? remainingText(darkLot.endAt, darkLot.pausedAt, darkLot.pausedRemainingMs) : '--',
-      reverseCountdown: reverse ? remainingText(reverse.reverseEndAt, reverse.pausedAt, reverse.pausedRemainingMs) : '--'
+      darkCountdown: darkLot ? remainingText(darkLot.endAt, darkLot.pausedAt, darkLot.pausedRemainingMs, now) : '--',
+      reverseCountdown: reverse ? remainingText(reverse.reverseEndAt, reverse.pausedAt, reverse.pausedRemainingMs, now) : '--'
     })
     if (clock.urgent && clock.seconds && clock.seconds <= 5) {
       if (clock.seconds !== this.lastVibrateSecond) {
@@ -781,6 +794,10 @@ Page({
   },
 
   async handleLogin() {
+    if (!hasAccepted()) {
+      wx.showToast({ title: '请先阅读并同意协议', icon: 'none' })
+      return
+    }
     try {
       await player.login()
       this.setData({ loggedIn: true })

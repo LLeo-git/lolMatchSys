@@ -10,6 +10,7 @@ const {
   toIso
 } = require('./shared')
 const { normalizeGameId, POSITIONS } = require('./profile')
+const contentSecurity = require('./content-security')
 
 function hashId(prefix, values) {
   return `${prefix}_${crypto.createHash('sha256').update(values.join(':')).digest('hex').slice(0, 32)}`
@@ -219,6 +220,7 @@ async function createTeam(data, context) {
   const tournamentId = tournamentIdFrom(data)
   const clientActionId = requiredString(data.clientActionId, 'clientActionId', 128)
   const values = nameValues(data.name)
+  await contentSecurity.assertTextSafe(values.name, context, '队名')
   const id = teamIdFor(tournamentId, context.playerId, clientActionId)
   const now = Date.now()
   const transaction = await context.db.startTransaction()
@@ -285,6 +287,7 @@ async function createTeam(data, context) {
 async function updateMyTeam(data, context) {
   const teamId = teamIdFrom(data)
   const values = nameValues(data.name)
+  await contentSecurity.assertTextSafe(values.name, context, '队名')
   const now = Date.now()
   const transaction = await context.db.startTransaction()
   try {

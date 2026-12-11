@@ -8,6 +8,7 @@
         <view class="st-copy">登录后可修改头像、游戏资料和段位信息。</view>
       </view>
       <view class="st-card">
+        <agreement-check />
         <button class="primary-button" bindtap="handleLogin">微信登录</button>
       </view>
     </block>
@@ -113,6 +114,8 @@
         <view class="section-title">账号操作</view>
         <view class="caption st-hint">退出登录不会注销微信，也不会删除历史数据。</view>
         <button class="danger-button st-logout" bindtap="handleLogout">退出登录</button>
+        <view class="caption st-hint st-deactivate-hint">注销账号会清除并匿名化个人资料，历史比赛记录保留为匿名统计；再次登录会得到空白资料。</view>
+        <button class="danger-button st-logout" bindtap="handleDeactivate">注销账号</button>
       </view>
     </block>
   </state-view>

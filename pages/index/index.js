@@ -194,6 +194,8 @@ function tournamentView(tournament) {
 // 横滑卡片：每场赛事一张，数据来自该赛事的 summary 缓存
 // swiper 必须定高，卡片内容节奏固定，所以高度是常量而不是逐卡累加
 const CARD_HEIGHT = { base: 420 }
+// 首页聚合很重：30 秒内回到首页不再重新拉取，只把倒计时接回去
+const PORTAL_FRESH_MS = 30 * 1000
 
 const STATUS_LABEL = { registration: '报名中', running: '比赛进行中', finished: '已结束', draft: '筹备中' }
 const STATUS_KEY = { registration: 'reg', running: 'run', finished: 'done', draft: 'idle' }
@@ -296,21 +298,29 @@ Page({
   onLoad() {
     this.summaryCache = {}
     this.switchSerial = 0
+    this.portalLoadedAt = 0
+    this.lastCountdownTarget = ''
   },
 
   onShow() {
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setData({ selected: 0 })
+    // 30 秒内已经加载过：只把倒计时接回去，不再拉一次全量聚合
+    if (this.data.tournament && Date.now() - (this.portalLoadedAt || 0) < PORTAL_FRESH_MS) {
+      this.countdownTarget = this.lastCountdownTarget || ''
+      this.startCountdown(this.countdownTarget)
+      return
+    }
     // 已有内容时静默刷新，避免每次回到首页都闪骨架屏
     this.loadPortal({ silent: Boolean(this.data.tournament || this.data.matches.length) })
   },
 
   onHide() {
-    this.stopCountdown()
+    this.stopCountdown(true)
   },
 
   onUnload() {
-    this.stopCountdown()
+    this.stopCountdown(true)
   },
 
   // 只写入真正变化的字段，避免列表与卡片无谓重渲染
@@ -354,6 +364,7 @@ Page({
       }
       this.refreshCards()
       this.prefetchSummaries(options, activeId)
+      this.portalLoadedAt = Date.now()
       if (!silent || !this.hubLoaded) {
         this.hubLoaded = true
         this.loadHub()
@@ -363,7 +374,7 @@ Page({
         wx.showToast({ title: error.message || '刷新失败', icon: 'none' })
         return
       }
-      this.stopCountdown()
+      this.stopCountdown(true)
       this.setData({ loading: false, error: error.message || '内容加载失败' })
     }
   },
@@ -512,6 +523,8 @@ Page({
 
   syncCountdown(target) {
     const next = target || ''
+    // 目标单独留一份：onHide 会清掉 countdownTarget，回来时靠它把倒计时接回去
+    this.lastCountdownTarget = next
     if (next === this.countdownTarget) return
     this.countdownTarget = next
     this.startCountdown(next)
@@ -528,11 +541,14 @@ Page({
     this.countdownTimer = setInterval(tick, 1000)
   },
 
-  stopCountdown() {
+  // resetTarget：离开页面或加载失败时连目标一起清掉，
+  // 否则回来后 syncCountdown 发现目标没变会直接 return，倒计时不再重启
+  stopCountdown(resetTarget) {
     if (this.countdownTimer) {
       clearInterval(this.countdownTimer)
       this.countdownTimer = null
     }
+    if (resetTarget) this.countdownTarget = null
   },
 
   openTournament() {

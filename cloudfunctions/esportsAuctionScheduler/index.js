@@ -7,7 +7,13 @@ const app = tcb.init({ env: 'cloud1-d9geumc61a10a9703' })
 const auth = app.auth()
 const db = app.database()
 
-exports.main = async () => {
+exports.main = async (event) => {
+  // 只接受定时触发器调用。小程序端、管理端或任意其它来源一律拒绝，
+  // 否则任何人都能触发全表扫描与到期结算。
+  if (!event || event.Type !== 'Timer') {
+    console.warn(`[esportsAuctionScheduler] rejected non-timer call: ${JSON.stringify(event || null).slice(0, 300)}`)
+    return { ok: false, code: 'FORBIDDEN', message: '调度函数只接受定时触发器调用' }
+  }
   const identity = auth.getUserInfo()
   if (identity && identity.uid) return { ok: false, code: 'FORBIDDEN', message: '调度函数不接受用户调用' }
   const requestId = crypto.randomUUID()

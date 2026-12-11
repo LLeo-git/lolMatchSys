@@ -4,6 +4,7 @@
   "usingComponents": {
     "nav-bar": "/components/nav-bar/index",
     "state-view": "/components/state-view/index",
-    "player-sheet": "/components/player-sheet/index"
+    "player-sheet": "/components/player-sheet/index",
+    "agreement-check": "/components/agreement-check/index"
   }
 }

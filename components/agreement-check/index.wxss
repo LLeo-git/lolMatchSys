@@ -1,0 +1,17 @@
+.agreement-check { display: flex; align-items: flex-start; gap: 12rpx; margin: 0 0 20rpx; }
+.agreement-box {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32rpx;
+  height: 32rpx;
+  margin-top: 2rpx;
+  border: 2rpx solid var(--line-2);
+  border-radius: 8rpx;
+  background: transparent;
+}
+.agreement-box.on { border-color: var(--acid-fill); background: var(--acid-fill); }
+.agreement-tick { color: var(--on-acid); font-size: 22rpx; font-weight: 700; line-height: 1; }
+.agreement-copy { flex: 1; min-width: 0; color: var(--ink-3); font-size: var(--fs-micro); line-height: 1.7; }
+.agreement-link { color: var(--ink-1); text-decoration: underline; }

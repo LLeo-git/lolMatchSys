@@ -1,0 +1,41 @@
+{
+  "envId": "cloud1-d9geumc61a10a9703",
+  "exportedAt": "2026-12-11",
+  "note": "数据库集合权限（ACL）。ADMINONLY=仅云函数可读写；READONLY=所有用户可读、仅云函数可写。",
+  "storage": {
+    "acl": "ONLY_CREATOR_AND_ADMIN",
+    "note": "仅创建者与管理员可读写（cloudbase storage get-acl 的 Only creator and admin can read and write）"
+  },
+  "collections": {
+    "auction_bids": "ADMINONLY",
+    "auction_events": "ADMINONLY",
+    "auction_live_public": "READONLY",
+    "auction_lots": "ADMINONLY",
+    "auction_players": "ADMINONLY",
+    "auction_point_ledger": "ADMINONLY",
+    "auction_roster": "ADMINONLY",
+    "auction_sessions": "ADMINONLY",
+    "auction_teams": "ADMINONLY",
+    "auction_value_ledger": "ADMINONLY",
+    "esports_admins": "ADMINONLY",
+    "esports_announcements": "ADMINONLY",
+    "esports_audit_logs": "ADMINONLY",
+    "esports_game_identities": "ADMINONLY",
+    "esports_game_participants": "ADMINONLY",
+    "esports_games": "ADMINONLY",
+    "esports_groups": "ADMINONLY",
+    "esports_honors": "ADMINONLY",
+    "esports_identity_claims": "ADMINONLY",
+    "esports_matches": "ADMINONLY",
+    "esports_players": "ADMINONLY",
+    "esports_registration_counters": "ADMINONLY",
+    "esports_registrations": "ADMINONLY",
+    "esports_replay_jobs": "ADMINONLY",
+    "esports_settings": "ADMINONLY",
+    "esports_stages": "ADMINONLY",
+    "esports_team_invitations": "ADMINONLY",
+    "esports_team_members": "ADMINONLY",
+    "esports_teams": "ADMINONLY",
+    "esports_tournaments": "ADMINONLY"
+  }
+}

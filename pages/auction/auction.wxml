@@ -17,7 +17,9 @@
       </view>
     </view>
 
+    <view class="auction-disclaimer">积分仅用于赛事内选人，不涉及任何真实货币。</view>
     <view wx:if="{{session.isDemo}}" class="auction-demo-banner">本页全部选手、战队、积分和成交结果均为演示数据，不会产生真实出价，也不会修改正式阵容。</view>
+    <agreement-check wx:if="{{!loggedIn && !session.isDemo}}" />
     <button wx:if="{{!loggedIn && !session.isDemo}}" class="auction-login" bindtap="handleLogin">微信登录后参与</button>
 
     <view wx:if="{{reverseChoices.length}}" class="auction-reverse-section">
