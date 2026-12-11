@@ -1,6 +1,6 @@
 {
   "enablePullDownRefresh": true,
-  "navigationBarTitleText": "报名",
+  "navigationBarTitleText": "参赛",
   "usingComponents": {
     "nav-bar": "/components/nav-bar/index",
     "state-view": "/components/state-view/index",

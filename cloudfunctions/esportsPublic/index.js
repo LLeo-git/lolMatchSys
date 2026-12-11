@@ -1,6 +1,6 @@
 const crypto = require('node:crypto')
 const cloud = require('wx-server-sdk')
-const { ApiError, toIso, visibleAvatarFileId } = require('./lib/shared')
+const { ApiError, toIso, visibleAvatarFileId, parseSearch, escapeRegExp } = require('./lib/shared')
 const teams = require('./lib/teams')
 const matchHandlers = require('./lib/matches')
 const statsHandlers = require('./lib/stats')
@@ -165,19 +165,22 @@ async function listPublicRegistrations(data) {
     if (!positions.includes(data.position)) throw new ApiError('VALIDATION_ERROR', '位置无效')
     filter.position = data.position
   }
-  if (data.search) {
-    if (typeof data.search !== 'string'
-      || !/^[\u4e00-\u9fa5a-zA-Z0-9+]{3,16}#[a-zA-Z0-9]{3,5}$/.test(data.search)) {
-      throw new ApiError('VALIDATION_ERROR', '请输入完整游戏 ID')
-    }
-    const [name, tag] = data.search.split('#')
-    filter.gameIdKey = `${name.normalize('NFKC')}#${tag.normalize('NFKC')}`.toLowerCase()
-  }
+  const keyword = parseSearch(data.search)
+  // 游戏名前缀（gameIdKey 已是 NFKC 小写）或昵称包含；关键字已转义，只做字面匹配
+  const where = keyword
+    ? db.command.and([
+      filter,
+      db.command.or([
+        { gameIdKey: db.RegExp({ regexp: `^${escapeRegExp(keyword)}` }) },
+        { 'profileSnapshot.nickname': db.RegExp({ regexp: escapeRegExp(keyword), options: 'i' }) }
+      ])
+    ])
+    : filter
   const offset = Number.isInteger(data.offset) && data.offset >= 0 ? data.offset : 0
   const limit = Number.isInteger(data.limit) && data.limit > 0 ? Math.min(data.limit, 50) : 20
   const [result, counter] = await Promise.all([
     db.collection('esports_registrations')
-      .where(filter)
+      .where(where)
       .orderBy('submittedAt', 'asc')
       .skip(offset)
       .limit(limit)

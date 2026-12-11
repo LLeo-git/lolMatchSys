@@ -1,4 +1,5 @@
-const { getHome, listPublicRegistrations } = require('../../services/public')
+const { getHome, listPublicRegistrations, listMatches } = require('../../services/public')
+const { buildEntryJourney, findNextMatch } = require('../../utils/entry-journey')
 const invitationBadge = require('../../utils/invitation-badge')
 const player = require('../../services/player')
 const { POSITIONS } = require('../../utils/options')
@@ -96,7 +97,10 @@ Page({
     ],
     filterPositionIndex: 0,
     search: '',
-    positionLabels: POSITION_LABELS
+    positionLabels: POSITION_LABELS,
+    // 参赛中心「我的参赛」：报名 → 组队 → 比赛
+    journey: [],
+    invitationCount: 0
   },
 
   onLoad(options) {
@@ -111,7 +115,9 @@ Page({
     }
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setData({ selected: 2 })
-    invitationBadge.sync(this)
+    invitationBadge.sync(this).then((count) => {
+      if (count !== this.data.invitationCount) this.setData({ invitationCount: count }, () => this.updateJourney())
+    })
     // 首次进入或切换了赛事才完整加载；从设置页、选手页返回时只静默刷新“我的状态”和名额，
     // 公开名单、滚动位置和已加载的分页都保持不动
     const switching = Boolean(this.initialTournamentId && this.initialTournamentId !== this.data.tournament?.id)
@@ -156,6 +162,8 @@ Page({
         teamNextLabel: myTeam && myTeam.team ? '查看我的战队' : '去创建或加入战队',
         eligiblePositions: me.profile ? POSITIONS : []
       })
+      this.updateJourney()
+      this.loadNextMatch()
       await this.loadList(false)
       this.loadedAt = Date.now()
       this.setData({ loading: false })
@@ -260,10 +268,58 @@ Page({
         myTeam,
         teamNextLabel: myTeam && myTeam.team ? '查看我的战队' : '去创建或加入战队'
       })
+      this.updateJourney()
+      this.loadNextMatch()
       const summary = await listPublicRegistrations({ tournamentId, limit: 1 })
       if (this.data.tournament && this.data.tournament.id === tournamentId) this.applySummary(summary)
     } catch (error) {
       console.warn('报名状态静默刷新失败', error)
+    }
+  },
+
+  updateJourney() {
+    const nextMatch = this.nextMatch || null
+    this.setData({
+      journey: buildEntryJourney({
+        loggedIn: this.data.loggedIn,
+        tournament: this.data.tournament,
+        myRegistration: this.data.myRegistration,
+        myTeam: this.data.myTeam,
+        invitationCount: this.data.invitationCount,
+        nextMatch,
+        nextMatchTimeText: nextMatch && nextMatch.scheduledAt ? formatDateTime(nextMatch.scheduledAt) : ''
+      })
+    })
+  },
+
+  // 有战队时找本队下一场比赛；失败不影响页面，只是不显示
+  async loadNextMatch() {
+    const tournamentId = this.data.tournament && this.data.tournament.id
+    const teamId = this.data.myTeam && this.data.myTeam.team && this.data.myTeam.team.id
+    if (!tournamentId || !teamId) {
+      this.nextMatch = null
+      this.updateJourney()
+      return
+    }
+    try {
+      const result = await listMatches({ tournamentId, limit: 50 })
+      if (this.data.tournament && this.data.tournament.id !== tournamentId) return
+      this.nextMatch = findNextMatch(result.items, teamId)
+    } catch (error) {
+      console.warn('下一场比赛加载失败', error)
+      this.nextMatch = null
+    }
+    this.updateJourney()
+  },
+
+  onJourneyTap(event) {
+    const { action, matchId } = event.currentTarget.dataset
+    if (action === 'team' || action === 'teams') this.openTeams()
+    else if (action === 'invitations') this.openInvitations()
+    else if (action === 'match' && matchId) wx.navigateTo({ url: `/pages/match/match?id=${encodeURIComponent(matchId)}` })
+    else if (action === 'schedule') {
+      if (this.data.tournament) wx.setStorageSync(SELECTED_TOURNAMENT_KEY, this.data.tournament.id)
+      wx.switchTab({ url: '/pages/schedule/schedule' })
     }
   },
 

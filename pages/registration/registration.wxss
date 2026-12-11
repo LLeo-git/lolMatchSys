@@ -265,3 +265,46 @@
   width: auto;
   margin: 32rpx 32rpx 0;
 }
+
+/* —— 参赛中心：我的参赛进度 —— */
+.reg-journey .section-title { margin-bottom: 8rpx; }
+.journey-step {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx 0;
+  border-top: 1rpx solid var(--line);
+}
+.reg-journey .journey-step:nth-child(2) { border-top: 0; }
+.journey-step-hover { opacity: 0.72; }
+.journey-mark {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  border: 2rpx solid var(--line-2);
+  border-radius: 50%;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  line-height: 44rpx;
+  text-align: center;
+}
+.journey-step.is-done .journey-mark { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+.journey-step.is-current .journey-mark { border-color: transparent; background: var(--acid-fill); color: var(--on-acid); }
+.journey-main { flex: 1; min-width: 0; }
+.journey-label { color: var(--ink-1); font-size: var(--fs-sub); font-weight: 600; }
+.journey-step.is-todo .journey-label { color: var(--ink-3); }
+.journey-detail { margin-top: 4rpx; color: var(--ink-2); font-size: var(--fs-micro); line-height: 1.5; }
+.journey-arrow { flex-shrink: 0; color: var(--ink-3); font-size: var(--fs-sub); }
+.entry-badge {
+  display: inline-block;
+  min-width: 32rpx;
+  margin-left: 8rpx;
+  padding: 0 8rpx;
+  border-radius: var(--r-pill);
+  background: var(--loss);
+  color: #fff;
+  font-size: 20rpx;
+  line-height: 32rpx;
+  text-align: center;
+}

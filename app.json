@@ -44,7 +44,7 @@
       },
       {
         "pagePath": "pages/registration/registration",
-        "text": "报名",
+        "text": "参赛",
         "iconPath": "assets/tabbar/registration.png",
         "selectedIconPath": "assets/tabbar/registration-active.png"
       },

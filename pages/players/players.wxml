@@ -32,8 +32,8 @@
         bindinput="onSearchInput"
         confirm-type="search"
         bindconfirm="load"
-        maxlength="22"
-        placeholder="输入游戏名#编号"
+        maxlength="24"
+        placeholder="搜索游戏名或昵称"
         placeholder-class="search-placeholder"
       />
       <button class="search-button" bindtap="load">查询</button>

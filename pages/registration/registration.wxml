@@ -1,5 +1,5 @@
 <view class="page registration-page">
-  <nav-bar title="报名" />
+  <nav-bar title="参赛" />
   <view wx:if="{{tournament}}" class="reg-head">
     <view class="reg-head-top">
       <view class="status-tag {{tournament.registrationOpen ? '' : 'done'}}">
@@ -33,6 +33,26 @@
     emptyCopy="管理员公开赛事后，这里会显示报名入口与公开名单。"
     bindretry="load"
   >
+    <view wx:if="{{tournament && loggedIn && journey.length}}" class="panel reg-block reg-journey">
+      <view class="section-title">我的参赛</view>
+      <view
+        wx:for="{{journey}}"
+        wx:key="key"
+        class="journey-step is-{{item.state}}"
+        hover-class="{{item.action ? 'journey-step-hover' : 'none'}}"
+        data-action="{{item.action}}"
+        data-match-id="{{item.matchId}}"
+        bindtap="onJourneyTap"
+      >
+        <view class="journey-mark num">{{item.state === 'done' ? '✓' : index + 1}}</view>
+        <view class="journey-main">
+          <view class="journey-label">{{item.label}}</view>
+          <view class="journey-detail">{{item.detail}}</view>
+        </view>
+        <text wx:if="{{item.action}}" class="journey-arrow">›</text>
+      </view>
+    </view>
+
     <view wx:if="{{tournament}}" class="reg-card">
       <view class="reg-card-title">各位置名额</view>
       <slot-meter slots="{{slots}}"></slot-meter>
@@ -104,8 +124,8 @@
       <view class="section-title">战队与邀请</view>
       <view class="muted registration-copy">查看公开战队、管理自己的队伍，或处理收到的邀请。</view>
       <view class="entry-actions">
-        <button class="secondary-button" bindtap="openTeams">浏览战队</button>
-        <button class="secondary-button" bindtap="openInvitations">我的邀请</button>
+        <button class="secondary-button" bindtap="openTeams">{{myTeam && myTeam.team ? '我的战队' : '浏览战队'}}</button>
+        <button class="secondary-button" bindtap="openInvitations">我的邀请<text wx:if="{{invitationCount > 0}}" class="entry-badge num">{{invitationCount}}</text></button>
       </view>
     </view>
 
@@ -133,7 +153,8 @@
           bindinput="onSearchInput"
           confirm-type="search"
           bindconfirm="search"
-          placeholder="输入完整游戏 ID"
+          maxlength="24"
+          placeholder="搜索游戏名或昵称"
           placeholder-class="search-placeholder"
         />
         <button class="search-button" bindtap="search">搜索</button>

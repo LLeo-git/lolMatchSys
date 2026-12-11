@@ -1,4 +1,4 @@
-const { ApiError, toIso, visibleAvatarFileId } = require('./shared')
+const { ApiError, toIso, visibleAvatarFileId, parseSearch, matchesSearch } = require('./shared')
 
 const METRICS = ['kills', 'deaths', 'assists', 'cs', 'damage', 'gold']
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
@@ -418,10 +418,7 @@ async function listPlayers(data, context) {
   if (position && !['top', 'jungle', 'mid', 'bot', 'support'].includes(position)) {
     throw new ApiError('VALIDATION_ERROR', '位置无效')
   }
-  const search = data.search || ''
-  if (search && !/^[\u4e00-\u9fa5a-zA-Z0-9+]{3,16}#[a-zA-Z0-9]{3,5}$/.test(search)) {
-    throw new ApiError('VALIDATION_ERROR', '请输入完整游戏 ID')
-  }
+  const search = parseSearch(data.search)
   const [players, records] = await Promise.all([
     allRegisteredPlayers(context.db),
     allPublicPublishedRecords(context)
@@ -448,12 +445,11 @@ async function listPlayers(data, context) {
     const profile = publicProfile(player || latestParticipant?.profileSnapshot)
     const primaryPosition = player?.primaryPosition || latestParticipant?.position || null
     if (position && primaryPosition !== position) continue
-    if (search) {
-      const [name, tag] = search.split('#')
-      const key = `${name.normalize('NFKC')}#${tag.normalize('NFKC')}`.toLowerCase()
-      const currentKey = player?.gameIdKey || latestParticipant?.profileSnapshot?.gameIdKey
-      if (currentKey !== key) continue
-    }
+    if (search && !matchesSearch(search, {
+      gameIdKey: player?.gameIdKey || latestParticipant?.profileSnapshot?.gameIdKey,
+      // 用原始昵称匹配，避免“未命名选手”这类兜底文案被搜中
+      nickname: (player || latestParticipant?.profileSnapshot || {}).nickname
+    })) continue
     items.push({
       id: playerId,
       profile,

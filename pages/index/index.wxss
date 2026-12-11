@@ -726,3 +726,24 @@
   color: var(--ink-2);
   font-size: var(--fs-micro);
 }
+
+/* —— 拍卖直播横幅 —— */
+.home-live {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin: 24rpx 32rpx 0;
+  padding: 22rpx 28rpx;
+  border: 1rpx solid rgba(var(--glow), 0.35);
+  border-radius: var(--r-control);
+  background: var(--accent-soft);
+}
+.home-live-tag {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8rpx;
+  color: var(--accent);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+}

@@ -1,8 +1,9 @@
-<view class="sec-head {{focus ? 'focus' : ''}}">
+<view class="sec-head {{focus ? 'focus' : ''}}" style="{{inset ? 'padding-left: ' + inset + '; padding-right: ' + inset + ';' : ''}}">
   <view class="sec-title">
     <view class="sec-bar"></view>
     <text class="sec-text">{{title}}</text>
     <slot name="extra"></slot>
   </view>
   <view wx:if="{{moreText}}" class="sec-more" hover-class="sec-more-hover" bindtap="onMore">{{moreText}} ›</view>
+  <view wx:elif="{{meta}}" class="sec-meta">{{meta}}</view>
 </view>

@@ -193,9 +193,9 @@
 
   <view wx:if="{{mode === 'captain' && session.status === 'open_auction' && currentLot && team}}" class="auction-captain-bar">
     <view class="auction-captain-funds">
-      <view class="auction-captain-fund"><text>可用</text><text class="num">{{team.availablePoints}}w</text></view>
-      <view class="auction-captain-fund is-key"><text>本次可出</text><text class="num">{{funding.maxBid}}w</text></view>
-      <view class="auction-captain-fund"><text>名额</text><text class="num">{{team.acquiredCount}}/{{team.rosterSize}}</text></view>
+      <view class="auction-captain-fund"><text class="auction-captain-fund-label">可用</text><text class="auction-captain-fund-value num">{{team.availablePoints}}w</text></view>
+      <view class="auction-captain-fund is-key"><text class="auction-captain-fund-label">本次可出</text><text class="auction-captain-fund-value num">{{funding.maxBid}}w</text></view>
+      <view class="auction-captain-fund"><text class="auction-captain-fund-label">名额</text><text class="auction-captain-fund-value num">{{team.acquiredCount}}/{{team.rosterSize}}</text></view>
     </view>
     <button class="primary-button auction-captain-bid {{bidDone ? 'is-done' : ''}}" disabled="{{session.pausedAt || bidDone || settling}}" data-kind="open" data-id="{{currentLot.id}}" bindtap="openBid">{{bidDone ? '已出价 ✓' : currentLot.leading ? '提高报价' : '出价'}}</button>
   </view>

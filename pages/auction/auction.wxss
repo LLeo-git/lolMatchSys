@@ -285,6 +285,9 @@
 
 /* —— 规则弹层 —— */
 .auction-topbar-actions { display: flex; gap: 12rpx; }
+/* 微信 button 默认 width: 184px（button:not([size=mini])，优先级高于单个类名），
+   这里用两级类名压过去，否则两个按钮并排会把左侧场次名挤成竖排 */
+.auction-topbar-actions .auction-switch { flex-shrink: 0; width: auto; white-space: nowrap; }
 .auction-rules { max-height: 60vh; margin: 20rpx 0 24rpx; }
 .auction-rule { padding: 20rpx 0; border-top: 1rpx solid var(--line); }
 .auction-rule:first-child { border-top: 0; padding-top: 0; }
@@ -309,8 +312,8 @@
 }
 .auction-captain-funds { display: flex; flex: 1; min-width: 0; gap: 20rpx; }
 .auction-captain-fund { min-width: 0; }
-.auction-captain-fund text { display: block; color: var(--ink-3); font-size: 20rpx; white-space: nowrap; }
-.auction-captain-fund .num { margin-top: 4rpx; color: var(--ink-1); font-size: var(--fs-sub); font-weight: 700; }
-.auction-captain-fund.is-key text { color: var(--accent); }
+.auction-captain-fund-label { display: block; color: var(--ink-3); font-size: 20rpx; white-space: nowrap; }
+.auction-captain-fund-value { display: block; margin-top: 4rpx; color: var(--ink-1); font-size: var(--fs-sub); font-weight: 700; white-space: nowrap; }
+.auction-captain-fund.is-key .auction-captain-fund-label { color: var(--accent); }
 .auction-captain-bid { flex-shrink: 0; width: 240rpx !important; min-height: 84rpx; margin: 0; line-height: 84rpx; }
 .auction-captain-bid.is-done { background: var(--accent-press); opacity: .92; }

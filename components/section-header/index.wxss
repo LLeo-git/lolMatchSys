@@ -34,3 +34,9 @@
   line-height: 1.4;
 }
 .sec-more-hover { opacity: 0.7; }
+.sec-meta {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+}

@@ -1,5 +1,6 @@
 const { getHomePortal, getHomeSummary, listPlayers } = require('../../services/public')
 const invitationBadge = require('../../utils/invitation-badge')
+const liveAuction = require('../../utils/live-auction')
 const { formatDateTime } = require('../../utils/format')
 const { toMatchView } = require('../../utils/match-view')
 const { POSITIONS } = require('../../utils/options')
@@ -275,6 +276,7 @@ Page({
     error: '',
     empty: false,
     pendingInvitationCount: 0,
+    liveAuctionSession: null,
     switching: false,
     tournament: null,
     tournamentOptions: [],
@@ -310,6 +312,7 @@ Page({
     invitationBadge.sync(this).then((count) => {
       if (count !== this.data.pendingInvitationCount) this.setData({ pendingInvitationCount: count })
     })
+    this.syncLiveAuction()
     // 30 秒内已经加载过：只把倒计时接回去，不再拉一次全量聚合
     if (this.data.tournament && Date.now() - (this.portalLoadedAt || 0) < PORTAL_FRESH_MS) {
       this.countdownTarget = this.lastCountdownTarget || ''
@@ -572,6 +575,23 @@ Page({
 
   openInvitations() {
     wx.navigateTo({ url: '/pages/invitations/invitations' })
+  },
+
+  // 拍卖进行中：首页顶部显示直播入口
+  syncLiveAuction() {
+    const tournamentId = this.data.tournament && this.data.tournament.id
+    liveAuction.find(tournamentId).then((session) => {
+      const liveAuctionSession = session
+        ? { id: session.id, name: session.name || '选手拍卖', phase: session.status === 'dark_auction' ? '暗标' : '明标', paused: Boolean(session.pausedAt) }
+        : null
+      const current = this.data.liveAuctionSession
+      if (JSON.stringify(current) !== JSON.stringify(liveAuctionSession)) this.setData({ liveAuctionSession })
+    })
+  },
+
+  openLiveAuction() {
+    const session = this.data.liveAuctionSession
+    if (session) wx.navigateTo({ url: `/pages/auction/auction?sessionId=${encodeURIComponent(session.id)}` })
   },
 
   openTournament() {

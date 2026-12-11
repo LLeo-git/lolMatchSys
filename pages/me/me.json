@@ -4,6 +4,7 @@
   "usingComponents": {
     "nav-bar": "/components/nav-bar/index",
     "state-view": "/components/state-view/index",
-    "agreement-check": "/components/agreement-check/index"
+    "agreement-check": "/components/agreement-check/index",
+    "section-header": "/components/section-header/index"
   }
 }

@@ -61,11 +61,7 @@
           <button class="primary-button me-return" bindtap="returnToRegistration">返回赛事继续报名</button>
         </view>
 
-        <view class="me-sec">
-          <text class="me-sec-idx num">01</text>
-          <text class="me-sec-title">我的报名</text>
-          <text class="me-sec-more">{{registrations.length}} 条</text>
-        </view>
+        <section-header title="我的报名" meta="{{registrations.length}} 条" inset="36rpx"></section-header>
         <view wx:if="{{!registrations.length}}" class="me-list me-empty">暂无报名记录</view>
         <view wx:else class="me-list">
           <view
@@ -84,11 +80,7 @@
           </view>
         </view>
 
-        <view class="me-sec">
-          <text class="me-sec-idx num">02</text>
-          <text class="me-sec-title">我的出场</text>
-          <text class="me-sec-more">{{matches.length}} 局</text>
-        </view>
+        <section-header title="我的出场" meta="{{matches.length}} 局" inset="36rpx"></section-header>
         <view wx:if="{{matchesError}}" class="me-list me-error-box">
           <view class="muted me-error">{{matchesError}}</view>
           <button class="secondary-button" bindtap="loadMyMatches">重新加载出场</button>
@@ -114,10 +106,7 @@
           </view>
         </view>
 
-        <view class="me-sec">
-          <text class="me-sec-idx num">03</text>
-          <text class="me-sec-title">更多</text>
-        </view>
+        <section-header title="更多" inset="36rpx"></section-header>
         <view class="me-list">
           <view class="me-entry" hover-class="me-entry-hover" bindtap="openTeams">
             <image class="me-entry-ic" src="/assets/icons/users.svg" />
