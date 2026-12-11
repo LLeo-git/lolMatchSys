@@ -5,7 +5,7 @@
       <view class="st-hero">
         <view class="st-kicker">SETTINGS</view>
         <view class="st-title">个人设置</view>
-        <view class="st-copy">登录后可修改头像、游戏资料和段位信息。</view>
+        <view class="st-copy">{{forRegistration ? '登录后填写游戏 ID 和主位置，即可返回继续报名。' : '登录后可修改头像、游戏资料和段位信息。'}}</view>
       </view>
       <view class="st-card">
         <agreement-check />
@@ -27,15 +27,16 @@
       </view>
 
       <view class="st-card">
+        <view wx:if="{{forRegistration}}" class="st-flow-tip">报名只需要填写带 <text class="st-required">*</text> 的两项：游戏 ID 和主位置。保存后自动返回报名。</view>
         <view class="section-title">基本资料</view>
         <view class="caption st-tip">支持 JPG、PNG、WebP，图片不超过 5MB</view>
         <view class="st-label">昵称</view>
         <input class="st-input" value="{{form.nickname}}" data-field="nickname" bindinput="onInput" maxlength="40" placeholder="请输入昵称" placeholder-class="st-input-placeholder" />
-        <view class="st-label">游戏 ID</view>
+        <view class="st-label">游戏 ID <text class="st-required">*</text><text class="st-label-note">报名必填</text></view>
         <input class="st-input" value="{{form.gameId}}" data-field="gameId" bindinput="onInput" maxlength="22" placeholder="游戏名#编号，例如：召唤师小明#1234" placeholder-class="st-input-placeholder" />
         <view class="caption st-hint">游戏名 3-16 位中文、字母、数字或 +；编号 3-5 位字母或数字。</view>
 
-        <view class="st-label">主位置</view>
+        <view class="st-label">主位置 <text class="st-required">*</text><text class="st-label-note">报名必填</text></view>
         <view class="st-pos-grid">
           <view
             wx:for="{{positionOptions}}"
@@ -51,7 +52,7 @@
           </view>
         </view>
 
-        <view class="st-label">副位置</view>
+        <view class="st-label">副位置<text class="st-label-note">选填</text></view>
         <view class="st-pos-grid">
           <view
             wx:for="{{positionOptions}}"
@@ -68,6 +69,15 @@
         </view>
       </view>
 
+      <view class="st-rank-toggle" hover-class="st-rank-toggle-hover" bindtap="toggleRank">
+        <view class="st-rank-toggle-copy">
+          <text class="st-rank-toggle-title">段位信息</text>
+          <text class="st-label-note">选填，不影响报名</text>
+        </view>
+        <text class="st-rank-toggle-action">{{rankExpanded ? '收起 ▴' : '展开填写 ▾'}}</text>
+      </view>
+
+      <block wx:if="{{rankExpanded}}">
       <view class="panel st-block">
         <view class="section-title">当前段位</view>
         <picker range="{{tierOptions}}" range-key="label" value="{{currentTierIndex}}" data-kind="current" bindchange="onTierChange">
@@ -107,8 +117,9 @@
           <input class="st-input" type="number" value="{{highestLp}}" data-kind="highest" bindinput="onLpInput" placeholder="请输入 LP" placeholder-class="st-input-placeholder" />
         </block>
       </view>
+      </block>
 
-      <button class="primary-button st-save" loading="{{saving}}" bindtap="saveProfile">保存资料</button>
+      <button class="primary-button st-save" loading="{{saving}}" bindtap="saveProfile">{{forRegistration ? '保存并返回报名' : '保存资料'}}</button>
 
       <view class="panel st-block st-account">
         <view class="section-title">账号操作</view>

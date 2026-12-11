@@ -1,4 +1,5 @@
 const { getHomePortal, getHomeSummary, listPlayers } = require('../../services/public')
+const invitationBadge = require('../../utils/invitation-badge')
 const { formatDateTime } = require('../../utils/format')
 const { toMatchView } = require('../../utils/match-view')
 const { POSITIONS } = require('../../utils/options')
@@ -273,6 +274,7 @@ Page({
     loading: true,
     error: '',
     empty: false,
+    pendingInvitationCount: 0,
     switching: false,
     tournament: null,
     tournamentOptions: [],
@@ -305,6 +307,9 @@ Page({
   onShow() {
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setData({ selected: 0 })
+    invitationBadge.sync(this).then((count) => {
+      if (count !== this.data.pendingInvitationCount) this.setData({ pendingInvitationCount: count })
+    })
     // 30 秒内已经加载过：只把倒计时接回去，不再拉一次全量聚合
     if (this.data.tournament && Date.now() - (this.portalLoadedAt || 0) < PORTAL_FRESH_MS) {
       this.countdownTarget = this.lastCountdownTarget || ''
@@ -549,6 +554,24 @@ Page({
       this.countdownTimer = null
     }
     if (resetTarget) this.countdownTarget = null
+  },
+
+  shareTitle() {
+    const name = this.data.tournament && this.data.tournament.name
+    return name ? `${name} · 报名、赛程与战绩` : '社区赛事 · 报名、赛程与战绩'
+  },
+
+  onShareAppMessage() {
+    return { title: this.shareTitle(), path: '/pages/index/index' }
+  },
+
+  // 朋友圈打开的是单页模式：需要在云开发控制台开启「未登录用户访问权限」，否则首页数据拉不到
+  onShareTimeline() {
+    return { title: this.shareTitle(), query: '' }
+  },
+
+  openInvitations() {
+    wx.navigateTo({ url: '/pages/invitations/invitations' })
   },
 
   openTournament() {

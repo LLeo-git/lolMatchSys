@@ -1,4 +1,5 @@
 const player = require('../../services/player')
+const invitationBadge = require('../../utils/invitation-badge')
 const { getAvatarUrls } = require('../../services/avatar')
 const { POSITIONS, RANK_TIERS, DIVISIONS } = require('../../utils/options')
 const { hasAccepted } = require('../../utils/agreement')
@@ -58,10 +59,15 @@ Page({
     currentLp: 0,
     highestTierIndex: 0,
     highestDivisionIndex: 0,
-    highestLp: 0
+    highestLp: 0,
+    forRegistration: false,
+    rankExpanded: false
   },
 
-  onShow() {
+  // 只在进入页面时加载：选头像会触发 onHide/onShow，
+  // 如果在 onShow 里重新拉资料，用户已输入但未保存的内容会被覆盖
+  onLoad(options) {
+    this.setData({ forRegistration: Boolean(options && options.tournamentId) })
     this.loadMe()
   },
 
@@ -102,7 +108,9 @@ Page({
       currentLp: current.lp || 0,
       highestTierIndex: Math.max(0, OPTIONAL_TIERS.findIndex((item) => item.value === (highest.tier || ''))),
       highestDivisionIndex: Math.max(0, DIVISIONS.findIndex((item) => item.value === (highest.division || 'IV'))),
-      highestLp: highest.lp || 0
+      highestLp: highest.lp || 0,
+      // 段位是选填项：没填过就默认收起，已填过则展开方便修改
+      rankExpanded: this.data.rankExpanded || Boolean(current.tier || highest.tier)
     })
     if (avatarChanged) this.loadAvatar(avatarFileId)
   },
@@ -177,6 +185,7 @@ Page({
         try {
           await player.logout()
           this.setData({ loggedIn: false })
+          invitationBadge.invalidate()
         } catch (error) {
           wx.showToast({ title: error.message || '退出失败', icon: 'none' })
         }
@@ -194,6 +203,7 @@ Page({
         try {
           await player.deactivateAccount()
           this.setData({ loggedIn: false })
+          invitationBadge.invalidate()
           wx.showToast({ title: '账号已注销', icon: 'success' })
         } catch (error) {
           wx.showModal({ title: '暂时无法注销', content: error.message || '请稍后重试', showCancel: false })
@@ -214,6 +224,10 @@ Page({
       [`${kind}Index`]: index,
       [`form.${kind === 'primary' ? 'primaryPosition' : 'secondaryPosition'}`]: OPTIONAL_POSITIONS[index].value
     })
+  },
+
+  toggleRank() {
+    this.setData({ rankExpanded: !this.data.rankExpanded })
   },
 
   onTierChange(event) {
@@ -244,7 +258,7 @@ Page({
       highestRank: this.buildRank('highest')
     })
     this.applySession({ loggedIn: true, profile })
-    wx.showToast({ title: '资料已保存', icon: 'success', duration: 1200 })
+    wx.showToast({ title: this.data.forRegistration ? '已保存，返回报名' : '资料已保存', icon: 'success', duration: 1200 })
     setTimeout(() => {
       const pages = getCurrentPages()
       if (pages.length > 1) wx.navigateBack()
@@ -254,6 +268,17 @@ Page({
 
   async saveProfile() {
     if (this.data.saving) return
+    // 从报名流程进来时，游戏 ID 和主位置是报名的硬性条件，缺了就不放行
+    if (this.data.forRegistration) {
+      if (!this.data.form.gameId.trim()) {
+        wx.showToast({ title: '报名需要填写游戏 ID', icon: 'none' })
+        return
+      }
+      if (!this.data.form.primaryPosition) {
+        wx.showToast({ title: '报名需要选择主位置', icon: 'none' })
+        return
+      }
+    }
     this.setData({ saving: true })
     try {
       const gameId = this.data.form.gameId.trim()

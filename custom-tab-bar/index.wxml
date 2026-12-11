@@ -8,6 +8,7 @@
     bindtap="switchTab"
   >
     <image class="tab-icon" src="/assets/tabbar/{{item.icon}}{{selected === index ? '-active' : ''}}.png" mode="aspectFit" />
+    <view wx:if="{{item.icon === 'me' && meDot}}" class="tab-dot"></view>
     <text class="tab-text">{{item.text}}</text>
   </view>
 </view>

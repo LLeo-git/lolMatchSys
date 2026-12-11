@@ -17,8 +17,10 @@ function buildTournamentAction({ tournament, loggedIn, profile, registration, my
   if (tournament.stage === 'running') {
     return { key: 'schedule', label: '查看赛程', path: `/pages/tournament/tournament?id=${tournamentId}`, type: 'navigate', tournamentId }
   }
+  // 登录和资料完善都在设置页完成，保存后 navigateBack 回到发起页面
+  const profilePath = `/pages/settings/settings?tournamentId=${tournamentId}`
   if (!loggedIn) {
-    return { key: 'profile', label: '登录后报名', path: '/pages/me/me', type: 'tab', tournamentId }
+    return { key: 'profile', label: '登录后报名', path: profilePath, type: 'navigate', tournamentId }
   }
 
   const team = myTeam && myTeam.team
@@ -40,7 +42,7 @@ function buildTournamentAction({ tournament, loggedIn, profile, registration, my
     return { key: 'manage-team', label: '查看我的战队', path: `/pages/team/team?id=${team.id}`, type: 'navigate', tournamentId }
   }
   if (!profile || !profile.gameId || !profile.primaryPosition) {
-    return { key: 'profile', label: '完善资料后报名', path: '/pages/me/me', type: 'tab', tournamentId }
+    return { key: 'profile', label: '完善资料后报名', path: profilePath, type: 'navigate', tournamentId }
   }
   if (tournament.stage === 'registration' && registrationWindowOpen(tournament)) {
     return { key: 'register', label: '立即报名', path: '/pages/registration/registration', type: 'tab', tournamentId }
@@ -69,8 +71,10 @@ async function resolveTournamentAction(tournament) {
 
 function goTournamentAction(action) {
   if (!action) return
-  wx.setStorageSync(SELECTED_TOURNAMENT_KEY, action.tournamentId)
+  // switchTab 不能带参数，只有切 tab 时才借 storage 传递赛事；
+  // navigateTo 的目标页都从 URL 取赛事，写 storage 反而会被「我的」页误读成待返回的赛事
   if (action.type === 'tab') {
+    wx.setStorageSync(SELECTED_TOURNAMENT_KEY, action.tournamentId)
     wx.switchTab({ url: action.path })
     return
   }

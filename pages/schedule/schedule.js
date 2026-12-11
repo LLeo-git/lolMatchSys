@@ -1,5 +1,7 @@
 const { getHome, listMatches } = require('../../services/public')
+const invitationBadge = require('../../utils/invitation-badge')
 const { toMatchView, groupByDay } = require('../../utils/match-view')
+const { shouldSilentRefreshList } = require('../../utils/page-refresh')
 
 Page({
   data: {
@@ -27,7 +29,13 @@ Page({
   onShow() {
     const tabBar = this.getTabBar && this.getTabBar()
     if (tabBar) tabBar.setData({ selected: 1 })
-    this.load()
+    invitationBadge.sync(this)
+    // 首次进入完整加载；之后回到赛程不再闪骨架屏，数据过期且没翻页时才静默刷新
+    if (!this.loadedAt) {
+      this.load()
+      return
+    }
+    if (shouldSilentRefreshList(this.loadedAt, this.data.items.length)) this.load({ silent: true })
   },
 
   matchQuery(offset) {
@@ -36,8 +44,10 @@ Page({
     return query
   },
 
-  async load() {
-    this.setData({ loading: true, error: '', empty: false })
+  // silent：静默刷新，不显示骨架屏，失败时保留现有内容
+  async load(options) {
+    const silent = Boolean(options && options.silent === true)
+    if (!silent) this.setData({ loading: true, error: '', empty: false })
     try {
       const home = await getHome()
       const allTournaments = Array.isArray(home.tournamentOptions) ? home.tournamentOptions : []
@@ -63,19 +73,26 @@ Page({
         headerSubtitle
       })
       if (filterType !== 'all' && !tournament) {
+        this.loadedAt = Date.now()
         this.setData({ loading: false, empty: true, items: [], groups: [], nextOffset: null })
         return
       }
       const result = await listMatches(this.matchQuery(0))
       const items = result.items.map((item) => toMatchView(item))
+      this.loadedAt = Date.now()
       this.setData({
         loading: false,
+        error: '',
         items,
         groups: groupByDay(items),
         nextOffset: result.nextOffset,
         empty: items.length === 0
       })
     } catch (error) {
+      if (silent) {
+        console.warn('赛程静默刷新失败', error)
+        return
+      }
       this.setData({ loading: false, error: error.message || '赛程加载失败' })
     }
   },

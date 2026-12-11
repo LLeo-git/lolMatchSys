@@ -12,8 +12,14 @@
 
     <view wx:if="{{!loggedIn}}" class="panel tn-block">
       <view class="section-title">当前为游客视图</view>
-      <view class="muted tn-copy">登录并完成本届报名后，可以创建或加入战队。</view>
-      <button class="primary-button" bindtap="goMe">去登录</button>
+      <view class="muted tn-copy">登录并完成本届报名后，可以创建战队，或接受队长的邀请加入这支战队。</view>
+      <button class="primary-button" bindtap="goMe">登录并完善资料</button>
+    </view>
+
+    <view wx:if="{{loggedIn && !isMember && team.status === 'forming'}}" class="panel tn-block">
+      <view class="section-title">想加入这支战队？</view>
+      <view class="muted tn-copy">战队成员由队长邀请加入：完成本届报名后，把你的游戏 ID 发给队长；队长发出邀请后，在「我的邀请」里接受即可。</view>
+      <button class="secondary-button tn-action" bindtap="openInvitations">查看我的邀请</button>
     </view>
 
     <block wx:if="{{canEdit}}">
@@ -25,6 +31,10 @@
 
       <view class="panel tn-block">
         <view class="section-title">邀请选手</view>
+        <block wx:if="{{team.status === 'forming' && team.memberCount < team.maxMembers}}">
+          <button class="secondary-button tn-action" open-type="share">分享到微信群，招募队友</button>
+          <view class="caption tn-copy">队友打开分享卡片、完成本届报名后，就会出现在下方的可邀请列表里。</view>
+        </block>
         <view class="caption tn-copy">从本届有效报名中选择选手。已加入战队或本队已有待处理邀请的选手会自动排除。</view>
         <view class="tn-label">选择选手</view>
         <picker range="{{inviteCandidates}}" range-key="label" value="{{inviteCandidateIndex < 0 ? 0 : inviteCandidateIndex}}" disabled="{{acting || candidatesLoading || candidatesError || !inviteCandidates.length}}" bindchange="onInviteCandidate">

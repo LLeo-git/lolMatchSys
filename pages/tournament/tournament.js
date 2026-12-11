@@ -94,6 +94,11 @@ Page({
     this.loadDetail()
   },
 
+  // 从设置页、报名页、战队页返回时，用户状态可能已变（刚报名、刚建队），只刷新主按钮
+  onShow() {
+    if (this.detailLoadedAt && this.data.tournament) this.resolvePrimaryAction(this.data.tournament)
+  },
+
   async loadDetail() {
     if (!this.data.tournamentId) {
       this.setData({ loading: false, error: '缺少赛事 ID' })
@@ -130,6 +135,7 @@ Page({
         selectedStageId
       })
       this.applyStage(selectedStageId)
+      this.detailLoadedAt = Date.now()
       await this.resolvePrimaryAction(tournament)
     } catch (error) {
       this.setData({ loading: false, error: error.message || '赛事加载失败' })

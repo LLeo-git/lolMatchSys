@@ -695,3 +695,34 @@
   font-size: var(--fs-micro);
   line-height: 1.6;
 }
+
+/* —— 待处理邀请提醒条 —— */
+.home-invite {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin: 24rpx 32rpx 0;
+  padding: 22rpx 28rpx;
+  border: 1rpx solid var(--loss-line);
+  border-radius: var(--r-control);
+  background: var(--loss-soft);
+}
+.home-invite-hover { opacity: 0.8; }
+.home-invite-dot {
+  flex-shrink: 0;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #E5484D;
+}
+.home-invite-text {
+  flex: 1;
+  color: var(--ink-1);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+.home-invite-action {
+  flex-shrink: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+}

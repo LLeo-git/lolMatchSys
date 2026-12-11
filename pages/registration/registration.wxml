@@ -41,14 +41,14 @@
     <view wx:if="{{!loggedIn}}" class="panel reg-block">
       <view class="section-title">选手报名</view>
       <view class="muted registration-copy">查看名单无需登录。报名前请先登录并绑定游戏 ID、设置主位置。</view>
-      <button class="primary-button" bindtap="goMe">去完善资料</button>
+      <button class="primary-button" bindtap="goProfile">登录并完善资料</button>
     </view>
 
     <block wx:else>
       <view wx:if="{{!profile.gameId || !profile.primaryPosition}}" class="panel reg-block warning-panel">
         <view class="section-title">资料尚未完善</view>
         <view class="muted registration-copy">绑定游戏 ID 并设置主位置后才能报名。</view>
-        <button class="primary-button" bindtap="goMe">去绑定游戏 ID</button>
+        <button class="primary-button" bindtap="goProfile">去绑定游戏 ID</button>
       </view>
 
       <view wx:if="{{myRegistration}}" class="panel reg-block receipt-panel {{myRegistration.status === 'active' ? 'is-active' : ''}}">
@@ -78,7 +78,7 @@
             wx:for="{{positionChoices}}"
             wx:key="value"
             class="pos-btn {{eligibleIndex === index ? 'active' : ''}} {{item.full ? 'full' : ''}}"
-            hover-class="pos-btn-hover"
+            hover-class="{{item.full ? 'none' : 'pos-btn-hover'}}"
             data-index="{{index}}"
             bindtap="onEligibleTap"
           >
@@ -88,7 +88,7 @@
             <text wx:if="{{item.full}}" class="pos-btn-full">已满</text>
           </view>
         </view>
-        <view class="caption position-hint">五个位置均可报名，提交时校验对应位置的剩余名额。</view>
+        <view class="caption position-hint">已默认选中你的主位置，也可以改报其他位置；已满的位置不能选择。</view>
         <view class="substitute-row">
           <view class="substitute-copy">
             <text class="substitute-title">愿意担任替补</text>
@@ -96,7 +96,7 @@
           </view>
           <switch checked="{{willingSubstitute}}" bindchange="onSubstituteChange" color="#0f766e" />
         </view>
-        <button class="primary-button" loading="{{submitting}}" disabled="{{!eligiblePositions.length}}" bindtap="submit">确认报名</button>
+        <button class="primary-button" loading="{{submitting}}" disabled="{{!eligiblePositions.length || selectedFull}}" bindtap="submit">{{selectedFull ? '所选位置已满' : '确认报名'}}</button>
       </view>
     </block>
 
