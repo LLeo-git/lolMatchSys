@@ -1,4 +1,4 @@
-<view class="page auction-page">
+<view class="page auction-page {{mode === 'captain' && session.status === 'open_auction' && currentLot && team ? 'has-captain-bar' : ''}}">
   <nav-bar title="选手拍卖" back="{{true}}" />
   <view wx:if="{{refreshing}}" class="auction-refresh-line"></view>
   <view wx:if="{{hammerVisible}}" class="auction-hammer {{hammerKind}} {{hammerClass}}">
@@ -75,7 +75,7 @@
         <view wx:if="{{extendHint}}" class="auction-extend-chip">{{extendText}}</view>
       </view>
 
-      <button wx:if="{{mode === 'captain' && session.status === 'open_auction'}}" class="primary-button auction-bid-button {{bidDone ? 'is-done' : ''}}" disabled="{{session.pausedAt || bidDone || settling}}" data-kind="open" data-id="{{currentLot.id}}" bindtap="openBid">{{bidDone ? '已出价 ✓' : currentLot.leading ? '提高我的报价' : '出价'}}</button>
+      <button wx:if="{{mode === 'captain' && session.status === 'open_auction' && !team}}" class="primary-button auction-bid-button {{bidDone ? 'is-done' : ''}}" disabled="{{session.pausedAt || bidDone || settling}}" data-kind="open" data-id="{{currentLot.id}}" bindtap="openBid">{{bidDone ? '已出价 ✓' : currentLot.leading ? '提高我的报价' : '出价'}}</button>
       <view wx:elif="{{mode !== 'captain'}}" class="auction-public-note">观战仅公开当前选手与最高价，不显示队长资金或私密报价。</view>
 
       <view wx:if="{{settling}}" class="auction-stage-mask">
@@ -102,7 +102,7 @@
       <view class="muted">暗标选手与私密报价在结算前不公开展示，成交结果会在结算后出现。</view>
     </view>
 
-    <view wx:if="{{mode === 'captain' && team}}" class="auction-funding">
+    <view wx:if="{{mode === 'captain' && team && !(session.status === 'open_auction' && currentLot)}}" class="auction-funding">
       <view class="auction-funding-item"><text>可用</text><strong class="num">{{team.availablePoints}}w</strong></view>
       <view class="auction-funding-item"><text>冻结</text><strong class="num">{{team.frozenPoints}}w</strong></view>
       <view class="auction-funding-item is-key"><text>本次可出</text><strong class="num">{{funding.maxBid}}w</strong></view>
@@ -191,7 +191,16 @@
     </view>
   </view>
 
-  <view wx:if="{{bidVisible}}" class="auction-drawer-mask" catchtouchmove="noop" bindtap="closeBid">
+  <view wx:if="{{mode === 'captain' && session.status === 'open_auction' && currentLot && team}}" class="auction-captain-bar">
+    <view class="auction-captain-funds">
+      <view class="auction-captain-fund"><text>可用</text><text class="num">{{team.availablePoints}}w</text></view>
+      <view class="auction-captain-fund is-key"><text>本次可出</text><text class="num">{{funding.maxBid}}w</text></view>
+      <view class="auction-captain-fund"><text>名额</text><text class="num">{{team.acquiredCount}}/{{team.rosterSize}}</text></view>
+    </view>
+    <button class="primary-button auction-captain-bid {{bidDone ? 'is-done' : ''}}" disabled="{{session.pausedAt || bidDone || settling}}" data-kind="open" data-id="{{currentLot.id}}" bindtap="openBid">{{bidDone ? '已出价 ✓' : currentLot.leading ? '提高报价' : '出价'}}</button>
+  </view>
+
+  <view wx:if="{{bidVisible}}" class="auction-drawer-mask" catchtouchmove="noop" bindtap="onBidMaskTap">
     <scroll-view scroll-y="{{true}}" enhanced="{{true}}" class="auction-drawer" catchtap="noop">
       <view class="auction-drawer-handle"></view>
       <view class="auction-drawer-live">

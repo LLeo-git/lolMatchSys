@@ -1,4 +1,5 @@
 {
+  "enablePullDownRefresh": true,
   "navigationBarTitleText": "报名",
   "usingComponents": {
     "nav-bar": "/components/nav-bar/index",

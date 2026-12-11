@@ -32,7 +32,11 @@ Page({
     teamSummary: '',
     invitationSummary: '',
     auctionSummary: '',
-    statusLabels: { active: '已报名', withdrawn: '已撤回' }
+    statusLabels: { active: '已报名', withdrawn: '已撤回' },
+    // 出场记录默认只显示最近几局，避免页面无限变长
+    matchPreviewLimit: 5,
+    matchesExpanded: false,
+    visibleMatches: []
   },
 
   onLoad(options) {
@@ -68,10 +72,17 @@ Page({
     } catch (error) {
       if (silent) {
         console.warn('「我的」静默刷新失败', error)
-        return
+        return false
       }
       this.setData({ loading: false, error: error.message || '资料加载失败' })
     }
+  },
+
+  // 下拉刷新：静默重拉，失败时保留现有内容并提示
+  async onPullDownRefresh() {
+    const ok = await this.loadMe({ silent: true })
+    wx.stopPullDownRefresh()
+    if (ok === false) wx.showToast({ title: '刷新失败，请稍后重试', icon: 'none' })
   },
 
   applySession(result) {
@@ -178,14 +189,29 @@ Page({
       this.setData({
         matchesError: '',
         matches,
+        visibleMatches: this.data.matchesExpanded ? matches : matches.slice(0, this.data.matchPreviewLimit),
         winRateText: decided.length ? String(Math.round((wins / decided.length) * 100)) : '—',
         kdaText: totals.deaths > 0
           ? ((totals.kills + totals.assists) / totals.deaths).toFixed(1)
           : (totals.kills + totals.assists > 0 ? '∞' : '—')
       })
     } catch (error) {
-      this.setData({ matches: [], matchesError: error.message || '出场记录加载失败' })
+      this.setData({ matches: [], visibleMatches: [], matchesError: error.message || '出场记录加载失败' })
     }
+  },
+
+  toggleMatches() {
+    const matchesExpanded = !this.data.matchesExpanded
+    this.setData({
+      matchesExpanded,
+      visibleMatches: matchesExpanded ? this.data.matches : this.data.matches.slice(0, this.data.matchPreviewLimit)
+    })
+  },
+
+  // 报名记录点进对应赛事
+  openRegistrationTournament(event) {
+    const tournamentId = event.currentTarget.dataset.tournamentId
+    if (tournamentId) wx.navigateTo({ url: `/pages/tournament/tournament?id=${encodeURIComponent(tournamentId)}` })
   },
 
   openMatch(event) {

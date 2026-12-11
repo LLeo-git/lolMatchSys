@@ -64,6 +64,7 @@ function buildPlayer(participant, gameVersion) {
   const damage = finite(participant.damage) ? participant.damage : null
   const gold = finite(participant.gold) ? participant.gold : null
   return {
+    playerId: participant.playerId || '',
     name: participant.rawGameId || participant.rawGameName || participant.profile?.nickname || '未知选手',
     rank: participant.profile?.currentRankLabel || '暂未设置',
     champion: championName(champion) || '英雄未知',
@@ -310,6 +311,21 @@ Page({
 
   closePoster() {
     this.setData({ posterVisible: false })
+  },
+
+  // 选手名、队名可点：未映射到选手档案（无 playerId）或轮空（无战队）时不跳转
+  openPlayer(event) {
+    const playerId = event.currentTarget.dataset.playerId
+    if (!playerId) return
+    const tournamentId = this.data.match && this.data.match.tournamentId
+    wx.navigateTo({
+      url: `/pages/player/player?id=${encodeURIComponent(playerId)}${tournamentId ? `&tournamentId=${encodeURIComponent(tournamentId)}` : ''}`
+    })
+  },
+
+  openTeam(event) {
+    const teamId = event.currentTarget.dataset.teamId
+    if (teamId) wx.navigateTo({ url: `/pages/team/team?id=${encodeURIComponent(teamId)}` })
   },
 
   onShareAppMessage() {

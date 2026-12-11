@@ -65,39 +65,69 @@
 }
 .tn-input-placeholder { color: var(--ink-3); }
 
-.tn-picker {
+/* —— 邀请候选：位置筛选 + 搜索 + 卡片列表 —— */
+.tn-filter-scroll { width: 100%; white-space: nowrap; }
+.tn-filters { display: inline-flex; gap: 12rpx; padding-bottom: 4rpx; }
+.tn-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 60rpx;
+  padding: 0 22rpx;
+  border: 1rpx solid var(--line-2);
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+}
+.tn-filter.active { border-color: transparent; background: var(--acid-fill); color: var(--on-acid); font-weight: 600; }
+.tn-filter-hover { background: var(--surface-2); }
+.tn-filter-count { opacity: 0.7; }
+.tn-filter-vacant {
+  padding: 0 8rpx;
+  border-radius: var(--r-pill);
+  background: var(--loss-soft);
+  color: var(--loss);
+  font-size: 18rpx;
+  line-height: 28rpx;
+}
+.tn-filter.active .tn-filter-vacant { background: rgba(10, 13, 12, 0.12); color: var(--on-acid); }
+.tn-search { margin-top: 16rpx; }
+.tn-cand-list { max-height: 560rpx; margin-top: 16rpx; }
+.tn-cand {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16rpx;
-  min-height: 88rpx;
-  padding: 0 24rpx;
+  padding: 18rpx 16rpx;
+  border: 2rpx solid transparent;
   border-radius: var(--r-control);
-  background: var(--surface-2);
 }
-.tn-picker-value {
-  min-width: 0;
-  color: var(--ink-1);
-  font-size: var(--fs-body);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.tn-picker.is-placeholder .tn-picker-value { color: var(--ink-3); }
-.tn-picker-action {
+.tn-cand + .tn-cand { margin-top: 8rpx; }
+.tn-cand.active { border-color: rgba(var(--glow), 0.55); background: var(--accent-soft); }
+.tn-cand-hover { background: var(--surface-2); }
+.tn-cand-ava {
   flex-shrink: 0;
-  color: var(--accent);
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 64rpx;
+  text-align: center;
+}
+.tn-cand-main { flex: 1; min-width: 0; }
+.tn-cand-title {
+  overflow: hidden;
+  color: var(--ink-1);
   font-size: var(--fs-sub);
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.tn-selected {
-  margin-top: 16rpx;
-  padding: 16rpx 20rpx;
-  border-radius: var(--r-control);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: var(--fs-micro);
-  line-height: 1.6;
-}
+.tn-cand-pos { display: flex; flex-shrink: 0; align-items: center; gap: 6rpx; color: var(--ink-2); font-size: var(--fs-micro); }
+.tn-cand-pos-icon { width: 32rpx; height: 32rpx; }
+.tn-cand-check { flex-shrink: 0; width: 32rpx; color: var(--accent); font-size: var(--fs-sub); font-weight: 700; text-align: center; }
 .tn-status {
   margin-top: 16rpx;
   line-height: 1.6;
@@ -238,3 +268,7 @@
   padding-top: 24rpx;
   border-top: 1rpx solid var(--line);
 }
+
+/* —— 成员可点进选手详情 —— */
+.tn-link-hover { opacity: 0.72; }
+.tn-link-arrow { color: var(--ink-3); font-weight: 400; }

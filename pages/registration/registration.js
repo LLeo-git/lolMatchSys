@@ -164,6 +164,22 @@ Page({
     }
   },
 
+  // 下拉刷新：我的状态、名额和公开名单（回到第一页），失败时保留现有内容并提示
+  async onPullDownRefresh() {
+    try {
+      if (!this.data.tournament) {
+        await this.load()
+      } else {
+        await this.refreshMyState()
+        await this.loadList(false)
+      }
+    } catch (error) {
+      wx.showToast({ title: '刷新失败，请稍后重试', icon: 'none' })
+    } finally {
+      wx.stopPullDownRefresh()
+    }
+  },
+
   onTournamentChange(event) {
     const tournamentIndex = Number(event.detail.value)
     const tournament = this.data.tournamentOptions[tournamentIndex]

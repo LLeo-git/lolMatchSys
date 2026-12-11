@@ -1,4 +1,5 @@
 {
+  "enablePullDownRefresh": true,
   "navigationBarTitleText": "战队",
   "usingComponents": {
     "nav-bar": "/components/nav-bar/index",

@@ -578,3 +578,7 @@
   line-height: 1.7;
   text-align: center;
 }
+
+/* —— 可点击的队名、选手名 —— */
+.m-link-hover { opacity: 0.72; }
+.m-link-arrow { opacity: 0.6; font-weight: 400; }

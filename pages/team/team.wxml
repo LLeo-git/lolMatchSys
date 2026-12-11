@@ -37,21 +37,57 @@
         </block>
         <view class="caption tn-copy">从本届有效报名中选择选手。已加入战队或本队已有待处理邀请的选手会自动排除。</view>
         <view class="tn-label">选择选手</view>
-        <picker range="{{inviteCandidates}}" range-key="label" value="{{inviteCandidateIndex < 0 ? 0 : inviteCandidateIndex}}" disabled="{{acting || candidatesLoading || candidatesError || !inviteCandidates.length}}" bindchange="onInviteCandidate">
-          <view class="tn-picker {{inviteCandidateIndex < 0 ? 'is-placeholder' : ''}}">
-            <text class="tn-picker-value">{{inviteCandidateIndex >= 0 ? inviteCandidates[inviteCandidateIndex].label : '请选择要邀请的选手'}}</text>
-            <text class="tn-picker-action">选择 ▾</text>
+        <scroll-view scroll-x class="tn-filter-scroll" show-scrollbar="{{false}}">
+          <view class="tn-filters">
+            <view
+              wx:for="{{inviteFilters}}"
+              wx:key="value"
+              class="tn-filter {{inviteFilter === item.value ? 'active' : ''}}"
+              hover-class="tn-filter-hover"
+              data-value="{{item.value}}"
+              bindtap="onInviteFilterTap"
+            >
+              <text>{{item.label}}</text>
+              <text class="tn-filter-count num">{{item.count}}</text>
+              <text wx:if="{{item.vacant}}" class="tn-filter-vacant">空缺</text>
+            </view>
           </view>
-        </picker>
-        <view wx:if="{{inviteCandidateIndex >= 0}}" class="tn-selected">
-          {{inviteCandidates[inviteCandidateIndex].currentRankLabel}} · 报名位置：{{inviteCandidates[inviteCandidateIndex].positionLabel}}
-        </view>
+        </scroll-view>
+        <input
+          class="tn-input tn-search"
+          value="{{inviteSearch}}"
+          bindinput="onInviteSearch"
+          placeholder="搜索游戏 ID 或昵称"
+          placeholder-class="tn-input-placeholder"
+        />
         <view wx:if="{{candidatesLoading}}" class="caption tn-status">正在加载可邀请选手…</view>
         <view wx:if="{{candidatesError}}" class="tn-status tn-error">
           <view>{{candidatesError}}</view>
           <button class="secondary-button tn-retry" bindtap="loadInvitablePlayers">重新加载</button>
         </view>
         <view wx:if="{{!candidatesLoading && !candidatesError && !inviteCandidates.length}}" class="caption tn-status">本届暂无可邀请选手，请先让选手完成报名。</view>
+        <view wx:elif="{{!candidatesLoading && !candidatesError && !visibleCandidates.length}}" class="caption tn-status">没有符合条件的选手，换个位置或清空搜索再试。</view>
+        <scroll-view wx:if="{{visibleCandidates.length}}" scroll-y class="tn-cand-list">
+          <view
+            wx:for="{{visibleCandidates}}"
+            wx:key="gameId"
+            class="tn-cand {{selectedGameId === item.gameId ? 'active' : ''}}"
+            hover-class="tn-cand-hover"
+            data-game-id="{{item.gameId}}"
+            bindtap="onPickCandidate"
+          >
+            <view class="tn-cand-ava">{{item.avatarText}}</view>
+            <view class="tn-cand-main">
+              <view class="tn-cand-title">{{item.gameId}}</view>
+              <view class="caption">{{item.nickname}} · {{item.currentRankLabel}}</view>
+            </view>
+            <view class="tn-cand-pos">
+              <image wx:if="{{item.position}}" class="tn-cand-pos-icon" src="/assets/match/icons/position-{{item.position}}.png" mode="aspectFit" />
+              <text>{{item.positionLabel}}</text>
+            </view>
+            <view class="tn-cand-check">{{selectedGameId === item.gameId ? '✓' : ''}}</view>
+          </view>
+        </scroll-view>
         <view class="tn-label">指定位置</view>
         <view class="tn-pos-grid">
           <view
@@ -66,7 +102,7 @@
             <text class="tn-pos-label">{{item.label}}</text>
           </view>
         </view>
-        <button class="primary-button tn-action" loading="{{acting}}" disabled="{{acting || candidatesLoading || inviteCandidateIndex < 0}}" bindtap="invitePlayer">发送邀请</button>
+        <button class="primary-button tn-action" loading="{{acting}}" disabled="{{acting || candidatesLoading || !selectedCandidate}}" bindtap="invitePlayer">{{selectedCandidate ? '邀请 ' + selectedCandidate.gameId + ' 打' + positionOptions[invitePositionIndex].label : '先选择要邀请的选手'}}</button>
       </view>
 
       <view wx:if="{{pendingInvitations.length}}" class="panel tn-block">
@@ -91,10 +127,11 @@
             <view class="tn-pos-row-label">{{item.label}}</view>
             <view wx:if="{{!item.members.length}}" class="tn-vacant">空缺</view>
             <view wx:for="{{item.members}}" wx:for-item="member" wx:key="playerId" class="tn-member">
-              <view class="tn-row-main">
+              <view class="tn-row-main" hover-class="{{member.playerId ? 'tn-link-hover' : 'none'}}" data-player-id="{{member.playerId}}" bindtap="openPlayer">
                 <view class="tn-row-title">
                   {{member.profile.gameId}}
                   <text wx:if="{{member.isCaptain}}" class="tn-captain">队长</text>
+                  <text wx:if="{{member.playerId}}" class="tn-link-arrow"> ›</text>
                 </view>
                 <view class="caption">{{member.profile.nickname}} · {{member.profile.currentRankLabel}}</view>
               </view>
@@ -106,10 +143,11 @@
       <view wx:if="{{extraMembers.length}}" class="tn-extra">
         <view class="tn-pos-row-label">其他位置</view>
         <view wx:for="{{extraMembers}}" wx:key="playerId" class="tn-member">
-          <view class="tn-row-main">
+          <view class="tn-row-main" hover-class="{{item.playerId ? 'tn-link-hover' : 'none'}}" data-player-id="{{item.playerId}}" bindtap="openPlayer">
             <view class="tn-row-title">
               {{item.profile.gameId}}
               <text wx:if="{{item.isCaptain}}" class="tn-captain">队长</text>
+              <text wx:if="{{item.playerId}}" class="tn-link-arrow"> ›</text>
             </view>
             <view class="caption">{{item.profile.nickname}} · {{item.profile.currentRankLabel}} · {{positionLabels[item.position] || item.position}}</view>
           </view>

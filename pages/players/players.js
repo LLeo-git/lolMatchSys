@@ -62,13 +62,21 @@ Page({
         nextOffset: result.nextOffset,
         empty: result.items.length === 0
       })
+      return true
     } catch (error) {
       if (silent) {
         console.warn('选手静默刷新失败', error)
-        return
+        return false
       }
       this.setData({ loading: false, error: error.message || '选手加载失败' })
     }
+  },
+
+  // 下拉刷新：静默重拉，失败时保留现有内容并提示
+  async onPullDownRefresh() {
+    const ok = await this.load({ silent: true })
+    wx.stopPullDownRefresh()
+    if (ok === false) wx.showToast({ title: '刷新失败，请稍后重试', icon: 'none' })
   },
 
   mapPlayer(item) {

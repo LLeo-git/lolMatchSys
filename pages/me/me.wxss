@@ -270,3 +270,12 @@
   border-radius: 50%;
   background: #E5484D;
 }
+
+/* 出场记录展开 / 收起 */
+.me-more {
+  padding: 22rpx 0;
+  border-top: 1rpx solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--fs-micro);
+  text-align: center;
+}

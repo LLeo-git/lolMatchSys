@@ -80,6 +80,8 @@ async function getTeamDetail(data, context) {
       updatedAt: toIso(team.updatedAt)
     },
     members: result.data.map((member) => ({
+      // 战队页成员可点进选手详情；playerId 已在公开报名名单中公开
+      playerId: member.playerId,
       position: member.position,
       joinedAt: toIso(member.joinedAt),
       isCaptain: member.playerId === team.captainPlayerId,

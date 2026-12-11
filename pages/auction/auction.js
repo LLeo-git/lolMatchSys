@@ -61,6 +61,18 @@ function stageText(status, pendingReverse) {
   return '明标中'
 }
 
+// 大额出价二次确认：本次新增冻结超过“可用积分 + 已冻结在本拍品上的积分”的一半
+function needsBigBidConfirm(amount, availablePoints, previousHold) {
+  const budget = (Number(availablePoints) || 0) + (Number(previousHold) || 0)
+  return budget > 0 && amount > budget / 2
+}
+
+function confirmModal(title, content, confirmText) {
+  return new Promise((resolve) => {
+    wx.showModal({ title, content, confirmText, success: (result) => resolve(Boolean(result.confirm)), fail: () => resolve(false) })
+  })
+}
+
 function validateBid(amount, minimum, max) {
   if (!Number.isInteger(amount) || amount <= 0) return '出价须为正整数'
   if (amount < minimum) return `不得低于最低价 ${minimum}w`
@@ -727,6 +739,7 @@ Page({
       bidKind: kind,
       bidLot: lot,
       bidAmount: String(amount),
+      bidInitialAmount: String(amount),
       bidMinimum: minimum,
       bidMax: maxBid,
       bidStep: step,
@@ -741,6 +754,17 @@ Page({
 
   closeBid() {
     if (!this.data.bidSubmitting) this.setData({ bidVisible: false, bidError: '' })
+  },
+
+  // 点遮罩：没改过金额直接关；改过金额先确认，避免误触丢掉已输入的报价
+  async onBidMaskTap() {
+    if (this.data.bidSubmitting) return
+    if (this.data.bidAmount === this.data.bidInitialAmount) {
+      this.closeBid()
+      return
+    }
+    const confirmed = await confirmModal('放弃本次出价？', `已输入的 ${this.data.bidAmount || 0}w 不会提交。`, '放弃')
+    if (confirmed) this.closeBid()
   },
 
   onBidInput(event) {
@@ -805,6 +829,16 @@ Page({
     if (invalid) {
       this.setData({ bidError: invalid })
       return
+    }
+    if (this.data.bidSubmitting) return
+    const available = this.data.team ? this.data.team.availablePoints : 0
+    if (needsBigBidConfirm(amount, available, this.data.bidPreviousHold)) {
+      const confirmed = await confirmModal(
+        '确认大额出价',
+        `本次出价 ${amount}w，已超过你可用积分的一半。出价后积分会被冻结，确认继续？`,
+        '确认出价'
+      )
+      if (!confirmed) return
     }
     this.setData({ bidSubmitting: true, bidError: '' })
     try {

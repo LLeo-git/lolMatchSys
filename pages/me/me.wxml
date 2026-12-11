@@ -49,7 +49,7 @@
           </view>
           <view class="me-stat">
             <view class="me-stat-value num">{{matches.length}}</view>
-            <view class="me-stat-label">出场</view>
+            <view class="me-stat-label">出场局数</view>
           </view>
           <view class="me-stat">
             <view class="me-stat-value num">{{registrations.length}}</view>
@@ -68,7 +68,14 @@
         </view>
         <view wx:if="{{!registrations.length}}" class="me-list me-empty">暂无报名记录</view>
         <view wx:else class="me-list">
-          <view wx:for="{{registrations}}" wx:key="id" class="me-row">
+          <view
+            wx:for="{{registrations}}"
+            wx:key="id"
+            class="me-row me-row-tap"
+            hover-class="me-row-hover"
+            data-tournament-id="{{item.tournamentId}}"
+            bindtap="openRegistrationTournament"
+          >
             <view class="me-row-main">
               <view class="me-row-title">{{item.tournamentName}}</view>
               <view class="me-row-meta">{{item.positionLabel}}{{item.edition ? ' · 第 ' + item.edition + ' 届' : ''}}</view>
@@ -80,7 +87,7 @@
         <view class="me-sec">
           <text class="me-sec-idx num">02</text>
           <text class="me-sec-title">我的出场</text>
-          <text class="me-sec-more">{{matches.length}} 场</text>
+          <text class="me-sec-more">{{matches.length}} 局</text>
         </view>
         <view wx:if="{{matchesError}}" class="me-list me-error-box">
           <view class="muted me-error">{{matchesError}}</view>
@@ -89,7 +96,7 @@
         <view wx:elif="{{!matches.length}}" class="me-list me-empty">暂无已发布出场记录，弃权对局不计入个人出场。</view>
         <view wx:else class="me-list">
           <view
-            wx:for="{{matches}}"
+            wx:for="{{visibleMatches}}"
             wx:key="gameId"
             class="me-row me-row-tap"
             hover-class="me-row-hover"
@@ -101,6 +108,9 @@
               <view class="me-row-meta num">{{item.homeTeamName}} {{item.scoreText}} {{item.awayTeamName}} · KDA {{item.kdaText}}</view>
             </view>
             <view class="status-tag {{item.resultType}}">{{item.resultText}}</view>
+          </view>
+          <view wx:if="{{matches.length > matchPreviewLimit}}" class="me-more" hover-class="me-row-hover" bindtap="toggleMatches">
+            {{matchesExpanded ? '收起' : '查看全部 ' + matches.length + ' 局'}}
           </view>
         </view>
 

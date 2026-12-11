@@ -290,3 +290,27 @@
 .auction-rule:first-child { border-top: 0; padding-top: 0; }
 .auction-rule-title { color: var(--ink-1); font-size: var(--fs-sub); font-weight: 700; }
 .auction-rule-copy { margin-top: 8rpx; color: var(--ink-2); font-size: var(--fs-micro); line-height: 1.8; }
+
+/* —— 队长底部操作栏：资金信息紧挨出价按钮 —— */
+.auction-page.has-captain-bar { padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); }
+.auction-captain-bar {
+  position: fixed;
+  z-index: 500;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 -12rpx 32rpx -16rpx rgba(6, 20, 19, 0.3);
+}
+.auction-captain-funds { display: flex; flex: 1; min-width: 0; gap: 20rpx; }
+.auction-captain-fund { min-width: 0; }
+.auction-captain-fund text { display: block; color: var(--ink-3); font-size: 20rpx; white-space: nowrap; }
+.auction-captain-fund .num { margin-top: 4rpx; color: var(--ink-1); font-size: var(--fs-sub); font-weight: 700; }
+.auction-captain-fund.is-key text { color: var(--accent); }
+.auction-captain-bid { flex-shrink: 0; width: 240rpx !important; min-height: 84rpx; margin: 0; line-height: 84rpx; }
+.auction-captain-bid.is-done { background: var(--accent-press); opacity: .92; }

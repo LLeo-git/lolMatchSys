@@ -1,6 +1,7 @@
 const { getTeamDetail, listPublicRegistrations, listTeams } = require('../../services/public')
 const player = require('../../services/player')
 const { POSITIONS } = require('../../utils/options')
+const { buildInviteView } = require('../../utils/invite-candidates')
 
 function gameKey(value) {
   return (value || '').normalize('NFKC').toLowerCase()
@@ -46,7 +47,13 @@ Page({
     canLeave: false,
     editName: '',
     inviteCandidates: [],
-    inviteCandidateIndex: -1,
+    // 邀请候选：按位置筛选（默认停在空缺位置）+ 关键字搜索，选中的人用 gameId 记
+    inviteFilters: [],
+    inviteFilter: '',
+    inviteSearch: '',
+    visibleCandidates: [],
+    selectedGameId: '',
+    selectedCandidate: null,
     candidatesLoading: false,
     candidatesError: '',
     positionOptions: POSITIONS,
@@ -100,7 +107,7 @@ Page({
         ...(silent ? {} : { editName: isMember ? myTeam.team.name : detail.team.name })
       })
       if (canEdit) await this.loadInvitablePlayers()
-      else this.setData({ inviteCandidates: [], inviteCandidateIndex: -1, candidatesLoading: false, candidatesError: '' })
+      else this.setData({ inviteCandidates: [], selectedGameId: '', selectedCandidate: null, candidatesLoading: false, candidatesError: '' })
     } catch (error) {
       if (silent) {
         console.warn('战队详情静默刷新失败', error)
@@ -133,7 +140,6 @@ Page({
   },
 
   async loadInvitablePlayers() {
-    const previousGameId = this.data.inviteCandidates[this.data.inviteCandidateIndex]?.gameId || ''
     this.setData({ candidatesLoading: true, candidatesError: '' })
     try {
       let result
@@ -145,33 +151,65 @@ Page({
       }
       const candidates = result.items.map((candidate) => ({
         ...candidate,
-        label: `${candidate.gameId} · ${candidate.nickname}`,
+        avatarText: (candidate.nickname || candidate.gameId || '选').trim().charAt(0) || '选',
         positionLabel: this.data.positionLabels[candidate.position] || candidate.position
       }))
-      this.setData({
-        inviteCandidates: candidates,
-        inviteCandidateIndex: previousGameId
-          ? candidates.findIndex((candidate) => candidate.gameId === previousGameId)
-          : -1,
-        candidatesLoading: false
-      })
+      this.setData({ inviteCandidates: candidates, candidatesLoading: false })
+      this.refreshInviteView()
     } catch (error) {
       this.setData({
         inviteCandidates: [],
-        inviteCandidateIndex: -1,
+        visibleCandidates: [],
+        selectedGameId: '',
+        selectedCandidate: null,
         candidatesLoading: false,
         candidatesError: error.message || '候选选手加载失败'
       })
     }
   },
 
-  onInviteCandidate(event) {
-    const index = Number(event.detail.value)
-    const candidate = this.data.inviteCandidates[index]
+  // 重新计算筛选项和可见候选；选中的人已不在候选里（被别队邀走等）时清掉选择
+  refreshInviteView() {
+    const view = buildInviteView({
+      candidates: this.data.inviteCandidates,
+      positionRows: this.data.positionRows,
+      filter: this.data.inviteFilter,
+      search: this.data.inviteSearch,
+      touched: Boolean(this.inviteFilterTouched)
+    })
+    const selected = this.data.inviteCandidates.find((item) => item.gameId === this.data.selectedGameId) || null
+    this.setData({
+      inviteFilters: view.filters,
+      inviteFilter: view.filter,
+      visibleCandidates: view.visible,
+      selectedGameId: selected ? selected.gameId : '',
+      selectedCandidate: selected
+    })
+  },
+
+  onInviteFilterTap(event) {
+    const value = event.currentTarget.dataset.value || ''
+    this.inviteFilterTouched = true
+    this.setData({ inviteFilter: value }, () => this.refreshInviteView())
+  },
+
+  onInviteSearch(event) {
+    this.setData({ inviteSearch: event.detail.value }, () => this.refreshInviteView())
+  },
+
+  // 点选候选卡片；再点一次取消。邀请位置默认跟随对方的报名位置
+  onPickCandidate(event) {
+    const gameId = event.currentTarget.dataset.gameId
+    const candidate = this.data.inviteCandidates.find((item) => item.gameId === gameId)
     if (!candidate) return
+    if (this.data.selectedGameId === gameId) {
+      this.setData({ selectedGameId: '', selectedCandidate: null })
+      return
+    }
     const positionIndex = this.data.positionOptions.findIndex((item) => item.value === candidate.position)
     this.setData({
-      inviteCandidateIndex: index,
+      selectedGameId: gameId,
+      selectedCandidate: candidate,
       ...(positionIndex >= 0 ? { invitePositionIndex: positionIndex } : {})
     })
   },
@@ -209,7 +247,7 @@ Page({
   },
 
   invitePlayer() {
-    const candidate = this.data.inviteCandidates[this.data.inviteCandidateIndex]
+    const candidate = this.data.selectedCandidate
     if (!candidate) {
       wx.showToast({ title: '请选择要邀请的选手', icon: 'none' })
       return
@@ -220,7 +258,7 @@ Page({
         gameId: candidate.gameId,
         position: this.data.positionOptions[this.data.invitePositionIndex].value
       })
-      this.setData({ inviteCandidateIndex: -1 })
+      this.setData({ selectedGameId: '', selectedCandidate: null })
     }, '邀请已发出')
   },
 
@@ -279,6 +317,15 @@ Page({
 
   openInvitations() {
     wx.navigateTo({ url: '/pages/invitations/invitations' })
+  },
+
+  openPlayer(event) {
+    const playerId = event.currentTarget.dataset.playerId
+    if (!playerId) return
+    const tournamentId = this.data.team && this.data.team.tournamentId
+    wx.navigateTo({
+      url: `/pages/player/player?id=${encodeURIComponent(playerId)}${tournamentId ? `&tournamentId=${encodeURIComponent(tournamentId)}` : ''}`
+    })
   },
 
   // 队长把战队卡片转发到微信群招募队友；满员或已锁定时分享的是阵容

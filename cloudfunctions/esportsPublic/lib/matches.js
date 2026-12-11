@@ -90,6 +90,8 @@ function publicMatch(match, ctx, tournamentName = '') {
 
 function publicParticipant(participant) {
   return {
+    // 已映射到选手档案时才有 playerId，对局页据此跳转选手详情（playerId 本身已在公开报名名单中公开）
+    playerId: participant.playerId || null,
     rawGameId: participant.rawGameId || null,
     mappingStatus: participant.mappingStatus,
     side: participant.side,
